@@ -12,7 +12,9 @@
     "o": "chasm (a flyer companion crosses; the shadow spirit can dash over a gap one tile wide)",
     "obstacles": "fire (water puts it out), bramble (fire burns it), boulder (earth cracks it), fog (wind clears it). A food or animal on the same tile is hidden until the obstacle is cleared.",
     "things": "coin (money), power (a temporary item that changes your attack for a number of uses), swap (an arch that calls a different creature for coins), shop (the garden stall)",
-    "weather": "a map can have weather: snow (you slide), storm (lightning), sand (gusts and short sight)"
+    "weather": "a map can have weather: snow (you slide), storm (lightning), sand (gusts and short sight)",
+    "healing": "heal (a red heart: heals you), treat (a green leaf: heals your creature), crystal (a heart crystal: one more heart for good, found once)",
+    "building": "site (a build site in the garden: sky, cave or beach), material (cloudstone, darkrock or driftwood found in levels)"
   },
   "garden": {
     "name": "The Garden",
@@ -75,6 +77,24 @@
         "x": 19,
         "y": 4,
         "to": "canyon"
+      },
+      {
+        "type": "site",
+        "area": "sky",
+        "x": 12,
+        "y": 1
+      },
+      {
+        "type": "site",
+        "area": "cave",
+        "x": 7,
+        "y": 12
+      },
+      {
+        "type": "site",
+        "area": "beach",
+        "x": 20,
+        "y": 8
       }
     ]
   },
@@ -330,6 +350,38 @@
         "id": "ember",
         "x": 4,
         "y": 13
+      },
+      {
+        "type": "heal",
+        "x": 19,
+        "y": 4
+      },
+      {
+        "type": "treat",
+        "x": 25,
+        "y": 2
+      },
+      {
+        "type": "heal",
+        "x": 16,
+        "y": 13
+      },
+      {
+        "type": "crystal",
+        "x": 26,
+        "y": 15
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 5,
+        "y": 8
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 20,
+        "y": 7
       }
     ]
   },
@@ -611,6 +663,33 @@
         "id": "storm",
         "x": 15,
         "y": 5
+      },
+      {
+        "type": "heal",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "type": "treat",
+        "x": 18,
+        "y": 11
+      },
+      {
+        "type": "heal",
+        "x": 22,
+        "y": 11
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 13,
+        "y": 9
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 10,
+        "y": 12
       }
     ]
   },
@@ -770,6 +849,28 @@
       {
         "type": "coin",
         "x": 21,
+        "y": 2
+      },
+      {
+        "type": "heal",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "treat",
+        "x": 18,
+        "y": 4
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 2,
+        "y": 1
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 8,
         "y": 2
       }
     ]
@@ -939,6 +1040,28 @@
         "type": "swap",
         "x": 2,
         "y": 7
+      },
+      {
+        "type": "heal",
+        "x": 13,
+        "y": 3
+      },
+      {
+        "type": "treat",
+        "x": 12,
+        "y": 9
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 1,
+        "y": 9
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 13,
+        "y": 6
       }
     ]
   },
@@ -1086,6 +1209,28 @@
         "type": "swap",
         "x": 3,
         "y": 2
+      },
+      {
+        "type": "heal",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "treat",
+        "x": 14,
+        "y": 5
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 2,
+        "y": 1
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 5,
+        "y": 3
       }
     ]
   },
@@ -1138,6 +1283,11 @@
         "id": "luckleaf",
         "x": 16,
         "y": 1
+      },
+      {
+        "type": "heal",
+        "x": 4,
+        "y": 2
       }
     ]
   },
@@ -1184,6 +1334,11 @@
         "id": "brainroot",
         "x": 3,
         "y": 1
+      },
+      {
+        "type": "heal",
+        "x": 4,
+        "y": 2
       }
     ]
   },
@@ -1343,6 +1498,39 @@
         "type": "swap",
         "x": 3,
         "y": 2
+      },
+      {
+        "type": "heal",
+        "x": 17,
+        "y": 3
+      },
+      {
+        "type": "treat",
+        "x": 19,
+        "y": 6
+      },
+      {
+        "type": "crystal",
+        "x": 24,
+        "y": 7
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 11,
+        "y": 7
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 21,
+        "y": 4
       }
     ]
   },
@@ -1502,6 +1690,34 @@
         "type": "swap",
         "x": 3,
         "y": 2
+      },
+      {
+        "type": "heal",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "treat",
+        "x": 19,
+        "y": 6
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 4,
+        "y": 1
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 6,
+        "y": 4
       }
     ]
   },
@@ -1655,6 +1871,28 @@
       {
         "type": "swap",
         "x": 3,
+        "y": 2
+      },
+      {
+        "type": "heal",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "treat",
+        "x": 19,
+        "y": 6
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 6,
+        "y": 2
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 19,
         "y": 2
       }
     ]
@@ -1840,6 +2078,33 @@
         "x": 17,
         "y": 1,
         "hidden": true
+      },
+      {
+        "type": "heal",
+        "x": 17,
+        "y": 2
+      },
+      {
+        "type": "treat",
+        "x": 18,
+        "y": 9
+      },
+      {
+        "type": "crystal",
+        "x": 26,
+        "y": 5
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 20,
+        "y": 4
       }
     ]
   },
@@ -2036,6 +2301,38 @@
         "x": 13,
         "y": 1,
         "hidden": true
+      },
+      {
+        "type": "heal",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "treat",
+        "x": 17,
+        "y": 1
+      },
+      {
+        "type": "heal",
+        "x": 9,
+        "y": 3
+      },
+      {
+        "type": "crystal",
+        "x": 17,
+        "y": 3
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 3,
+        "y": 8
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 8,
+        "y": 3
       }
     ]
   },
@@ -2083,6 +2380,11 @@
         "id": "storm",
         "x": 2,
         "y": 8
+      },
+      {
+        "type": "heal",
+        "x": 3,
+        "y": 9
       }
     ]
   },
@@ -2216,6 +2518,34 @@
         "x": 14,
         "y": 7,
         "hidden": true
+      },
+      {
+        "type": "heal",
+        "x": 16,
+        "y": 4
+      },
+      {
+        "type": "treat",
+        "x": 20,
+        "y": 5
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 3,
+        "y": 7
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 12,
+        "y": 6
+      },
+      {
+        "type": "material",
+        "id": "cloudstone",
+        "x": 20,
+        "y": 6
       }
     ],
     "weather": "snow"
@@ -2346,6 +2676,28 @@
         "x": 14,
         "y": 1,
         "hidden": true
+      },
+      {
+        "type": "heal",
+        "x": 16,
+        "y": 5
+      },
+      {
+        "type": "treat",
+        "x": 21,
+        "y": 4
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 7,
+        "y": 4
+      },
+      {
+        "type": "material",
+        "id": "driftwood",
+        "x": 18,
+        "y": 2
       }
     ],
     "weather": "storm"
@@ -2480,8 +2832,126 @@
         "x": 8,
         "y": 7,
         "hidden": true
+      },
+      {
+        "type": "heal",
+        "x": 16,
+        "y": 5
+      },
+      {
+        "type": "treat",
+        "x": 21,
+        "y": 4
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 5,
+        "y": 3
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 12,
+        "y": 3
+      },
+      {
+        "type": "material",
+        "id": "darkrock",
+        "x": 21,
+        "y": 3
       }
     ],
     "weather": "sand"
+  },
+  "sky": {
+    "name": "Sky Garden",
+    "kind": "garden",
+    "theme": "skygarden",
+    "start": {
+      "x": 4,
+      "y": 4
+    },
+    "tiles": [
+      "####################",
+      "#..................#",
+      "#...~~.......,.....#",
+      "#...~~.............#",
+      "#..........==......#",
+      "#.....,....==......#",
+      "#..................#",
+      "#..T.........~~~...#",
+      "#............~~~...#",
+      "#..................#",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 2,
+        "y": 5,
+        "to": "garden"
+      }
+    ]
+  },
+  "cave": {
+    "name": "Hollow Garden",
+    "kind": "garden",
+    "theme": "cavegarden",
+    "start": {
+      "x": 4,
+      "y": 4
+    },
+    "tiles": [
+      "####################",
+      "#......#...........#",
+      "#......#.....~~....#",
+      "#............~~....#",
+      "#..........==......#",
+      "#..#.......==...#..#",
+      "#..#............#..#",
+      "#.......,..........#",
+      "#....T.........,...#",
+      "#..................#",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 3,
+        "to": "garden"
+      }
+    ]
+  },
+  "beach": {
+    "name": "Tide Garden",
+    "kind": "garden",
+    "theme": "beach",
+    "start": {
+      "x": 4,
+      "y": 4
+    },
+    "tiles": [
+      "####################",
+      "#..T...........T...#",
+      "#..................#",
+      "#.....,....==......#",
+      "#..........==......#",
+      "#..................#",
+      "#...........,......#",
+      "#~~~~~~~~~~~~~~~~~~#",
+      "#~~~~~~~~~~~~~~~~~~#",
+      "#~~~~~~~~~~~~~~~~~~#",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 2,
+        "y": 4,
+        "to": "garden"
+      }
+    ]
   }
 }

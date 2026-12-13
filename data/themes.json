@@ -103,5 +103,50 @@
       "trunk": "#5a3a22",
       "flower": "#e86a3a"
     }
+  },
+  "skygarden": {
+    "name": "Sky garden",
+    "colors": {
+      "grass": "#eaf4ff",
+      "grassAlt": "#dfeeff",
+      "path": "#ffe9a8",
+      "water": "#8fc4ff",
+      "waterAlt": "#ffffff",
+      "wall": "#f0cf7a",
+      "wallTop": "#fff0c0",
+      "tree": "#ffc6e4",
+      "trunk": "#c9a070",
+      "flower": "#ffb3d9"
+    }
+  },
+  "cavegarden": {
+    "name": "Hollow garden",
+    "colors": {
+      "grass": "#4a4458",
+      "grassAlt": "#443e52",
+      "path": "#6a6278",
+      "water": "#2a5a7a",
+      "waterAlt": "#5fb8d8",
+      "wall": "#2a2533",
+      "wallTop": "#3f384c",
+      "tree": "#8a5ad0",
+      "trunk": "#2a2030",
+      "flower": "#b07cff"
+    }
+  },
+  "beach": {
+    "name": "Beach",
+    "colors": {
+      "grass": "#f0dca0",
+      "grassAlt": "#ead496",
+      "path": "#d9b36c",
+      "water": "#3fb0d8",
+      "waterAlt": "#c8f0ff",
+      "wall": "#c9a070",
+      "wallTop": "#e0bd8a",
+      "tree": "#3f9a5a",
+      "trunk": "#8a6a3a",
+      "flower": "#ff8a6a"
+    }
   }
 }

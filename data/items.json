@@ -366,6 +366,95 @@
     {
       "kind": "egg",
       "price": 250
+    },
+    {
+      "kind": "heart",
+      "price": 400
+    },
+    {
+      "kind": "material",
+      "id": "cloudstone",
+      "price": 60
+    },
+    {
+      "kind": "material",
+      "id": "darkrock",
+      "price": 60
+    },
+    {
+      "kind": "material",
+      "id": "driftwood",
+      "price": 60
+    }
+  ],
+  "materials": [
+    {
+      "id": "cloudstone",
+      "name": "Cloudstone",
+      "shape": "cloud",
+      "color": "#dff0ff"
+    },
+    {
+      "id": "darkrock",
+      "name": "Darkrock",
+      "shape": "rock",
+      "color": "#5a4a78"
+    },
+    {
+      "id": "driftwood",
+      "name": "Driftwood",
+      "shape": "wood",
+      "color": "#b98d62"
+    }
+  ],
+  "areas": [
+    {
+      "id": "sky",
+      "map": "sky",
+      "name": "Sky Garden",
+      "way": "up",
+      "color": "#bfe3ff",
+      "material": "cloudstone",
+      "need": 6,
+      "builder": "light",
+      "align": "light",
+      "types": [
+        "fly"
+      ],
+      "mult": 1.25,
+      "about": "A garden on the clouds, reached by a ladder of light."
+    },
+    {
+      "id": "cave",
+      "map": "cave",
+      "name": "Hollow Garden",
+      "way": "down",
+      "color": "#7a5cff",
+      "material": "darkrock",
+      "need": 6,
+      "builder": "dark",
+      "align": "dark",
+      "types": [
+        "climb"
+      ],
+      "mult": 1.25,
+      "about": "A glowing cave dug under the garden."
+    },
+    {
+      "id": "beach",
+      "map": "beach",
+      "name": "Tide Garden",
+      "way": "out",
+      "color": "#ffd98a",
+      "material": "driftwood",
+      "need": 6,
+      "builder": "neutral",
+      "align": "neutral",
+      "types": [
+        "swim"
+      ],
+      "mult": 1.25,
+      "about": "A boardwalk out to a quiet beach."
     }
   ]
 }

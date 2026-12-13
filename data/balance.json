@@ -138,5 +138,10 @@
     "gustTime": 1.6,
     "gustPush": 42,
     "sandSight": 85
+  },
+  "hearts": {
+    "heal": 1,
+    "treat": 2,
+    "maxExtra": 5
   }
 }

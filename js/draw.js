@@ -324,6 +324,47 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
       if (S.shade) { ctx.fillStyle = lighten(c, 0.45); poly(ctx, [x, y - 10, x + 2, y - 3, x, y - 1, x - 1, y - 4]); ctx.fill(); }
       break;
     }
+    case 'heal': case 'treat': case 'crystal': {
+      const b = Math.sin(t * 3 + x) * 1.4, big = o.type === 'crystal', c = o.type === 'treat' ? '#5fd07a' : big ? '#ff7ad1' : '#ff5470', k = big ? 1.5 : 1;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 9, 5 * k, 1.8); ctx.fill();
+      if (big) { ctx.globalAlpha = 0.3 + Math.sin(t * 4) * 0.12; ctx.fillStyle = '#ffd6f2'; circ(ctx, x, y + b, 13); ctx.fill(); ctx.globalAlpha = 1; }
+      const hy = y + b - 1;
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, hy + 6 * k); ctx.bezierCurveTo(x - 9 * k, hy - 1 * k, x - 4 * k, hy - 8 * k, x, hy - 3 * k); ctx.bezierCurveTo(x + 4 * k, hy - 8 * k, x + 9 * k, hy - 1 * k, x, hy + 6 * k); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = lighten(c, 0.6); ell(ctx, x - 2.2 * k, hy - 2.6 * k, 1.5 * k, 1 * k, -0.5); ctx.fill();
+      if (o.type === 'treat') { ctx.strokeStyle = darken(c, 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, hy - 2); ctx.lineTo(x, hy + 5); ctx.stroke(); }
+      if (big) { ctx.fillStyle = '#ffffff'; star(ctx, x + 6, hy - 7, 2.4, 4, 0.4); ctx.fill(); }
+      break;
+    }
+    case 'material': {
+      const K = extra.def || { shape: 'rock', color: '#8b8f9c' }, c = K.color, b = Math.sin(t * 3 + x) * 1.2;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 9, 7, 2.2); ctx.fill();
+      ctx.globalAlpha = 0.25 + Math.sin(t * 4) * 0.1; ctx.fillStyle = '#fff6b0'; circ(ctx, x, y + b, 11); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = c;
+      if (K.shape === 'cloud') { for (const [dx, dy, r] of [[-4, 2, 4.5], [1, -1, 5.5], [5, 3, 3.8]]) { circ(ctx, x + dx, y + dy + b, r); ctx.fill(); stroke(ctx); } ctx.fillStyle = c; rr(ctx, x - 7, y + 2 + b, 14, 4.5, 2); ctx.fill(); }
+      else if (K.shape === 'wood') { ctx.save(); ctx.translate(x, y + b + 2); ctx.rotate(-0.35); rr(ctx, -9, -3, 18, 6, 3); ctx.fill(); stroke(ctx); ctx.fillStyle = lighten(c, 0.4); ell(ctx, 8, 0, 1.6, 2.4); ctx.fill(); ctx.restore(); }
+      else { poly(ctx, [x - 7, y + 6 + b, x - 5, y - 3 + b, x, y - 7 + b, x + 6, y - 2 + b, x + 7, y + 6 + b]); ctx.fill(); stroke(ctx); ctx.fillStyle = lighten(c, 0.35); poly(ctx, [x - 3, y - 2 + b, x, y - 5 + b, x + 2, y - 1 + b]); ctx.fill(); }
+      break;
+    }
+    case 'site': {
+      const A = extra.def || { way: 'up', color: '#bfe3ff' }, c = A.color;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 11, 12, 3); ctx.fill();
+      if (!extra.built) { // a build site: posts, a plank and a sign in the area's color
+        ctx.fillStyle = '#8a5a2b'; ctx.fillRect(x - 10, y - 8, 2.5, 19); ctx.fillRect(x + 7.5, y - 8, 2.5, 19); rr(ctx, x - 11, y - 3, 22, 3, 1); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = c; rr(ctx, x - 6, y - 13, 12, 9, 2); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = darken(c, 0.5); const ay = y - 8.5; if (A.way === 'up') poly(ctx, [x, ay - 3, x + 3.5, ay + 2, x - 3.5, ay + 2]); else if (A.way === 'down') poly(ctx, [x, ay + 3, x + 3.5, ay - 2, x - 3.5, ay - 2]); else poly(ctx, [x + 3.5, ay, x - 2, ay - 3, x - 2, ay + 3]); ctx.fill();
+      } else if (A.way === 'up') { // a ladder of light into a cloud
+        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 4, y + 11); ctx.lineTo(x - 4, y - 8); ctx.moveTo(x + 4, y + 11); ctx.lineTo(x + 4, y - 8); for (let i = 0; i < 5; i++) { ctx.moveTo(x - 4, y + 8 - i * 4); ctx.lineTo(x + 4, y + 8 - i * 4); } ctx.stroke();
+        ctx.fillStyle = c; for (const [dx, dy, r] of [[-6, -10, 5], [0, -13, 6.5], [7, -10, 5]]) { circ(ctx, x + dx, y + dy + Math.sin(t * 2) * 0.8, r); ctx.fill(); stroke(ctx); }
+      } else if (A.way === 'down') { // steps into a glowing hole
+        ctx.fillStyle = '#1a1626'; ell(ctx, x, y + 3, 11, 8); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = darken(c, 0.2); for (let i = 0; i < 3; i++) ctx.fillRect(x - 6 + i * 2, y + 6 - i * 3.5, 12 - i * 4, 2.5);
+        ctx.globalAlpha = 0.5 + Math.sin(t * 3) * 0.2; ctx.fillStyle = c; circ(ctx, x, y - 2, 2.5); ctx.fill(); ctx.globalAlpha = 1;
+      } else { // a boardwalk
+        ctx.fillStyle = '#b98d62'; for (let i = 0; i < 5; i++) { rr(ctx, x - 11 + i * 4.6, y - 2 + (i % 2), 4, 12, 1); ctx.fill(); stroke(ctx, 0.7); }
+        ctx.fillStyle = c; ctx.fillRect(x + 8, y - 12, 1.5, 11); poly(ctx, [x + 9.5, y - 12, x + 9.5, y - 6, x + 3, y - 9]); ctx.fill();
+      }
+      break;
+    }
     case 'coin': {
       const b = Math.sin(t * 4 + x) * 1.2, w = Math.abs(Math.cos(t * 3 + x)) * 3.4 + 1.2;
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ell(ctx, x, y + 8, 4, 1.5); ctx.fill();
