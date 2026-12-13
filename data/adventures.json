@@ -30,11 +30,12 @@
     "sections": [
       "level2",
       "level2b",
+      "side3",
       "level2c"
     ],
     "requires": null,
     "about": "A high ridge split by water, vines and a chasm. The main path is open to anyone; each kind of evolved creature reaches a different side area with extra finds.",
-    "parTime": 280,
+    "parTime": 380,
     "parSwitches": 4,
     "ranks": {
       "bronze": 1200,
@@ -46,11 +47,12 @@
     "id": "lake",
     "name": "Crystal Lake",
     "sections": [
+      "side4",
       "lake1"
     ],
     "requires": null,
     "about": "The bright path. Clear water, pale shores and a guardian of glass.",
-    "parTime": 150,
+    "parTime": 250,
     "parSwitches": 3,
     "ranks": {
       "bronze": 900,
@@ -63,11 +65,12 @@
     "id": "dusk",
     "name": "Twilight Marsh",
     "sections": [
+      "side6",
       "dusk1"
     ],
     "requires": null,
     "about": "The middle path, for those who walk evenly between light and dark.",
-    "parTime": 150,
+    "parTime": 250,
     "parSwitches": 3,
     "ranks": {
       "bronze": 900,
@@ -80,11 +83,12 @@
     "id": "ruins",
     "name": "Sunken Ruins",
     "sections": [
+      "side5",
       "ruins1"
     ],
     "requires": null,
     "about": "The dark path. Drowned stone, deep cracks and something old on watch.",
-    "parTime": 150,
+    "parTime": 250,
     "parSwitches": 3,
     "ranks": {
       "bronze": 900,
@@ -121,11 +125,12 @@
     "id": "frost",
     "name": "Frostcap Rim",
     "sections": [
+      "side7",
       "frost1"
     ],
     "requires": null,
     "about": "Snow on the canyon rim. Once you are up to speed you slide, so move in short steps near trouble.",
-    "parTime": 150,
+    "parTime": 250,
     "parSwitches": 3,
     "ranks": {
       "bronze": 900,
@@ -155,11 +160,12 @@
     "id": "dust",
     "name": "Dust Hollow",
     "sections": [
+      "side8",
       "dust1"
     ],
     "requires": null,
     "about": "A sandstorm fills the hollow. You cannot see far, and gusts shove you sideways.",
-    "parTime": 150,
+    "parTime": 250,
     "parSwitches": 3,
     "ranks": {
       "bronze": 900,
