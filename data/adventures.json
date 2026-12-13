@@ -191,5 +191,24 @@
       "silver": 2200,
       "gold": 3000
     }
+  },
+  {
+    "id": "keep",
+    "name": "Moonwell Keep",
+    "sections": [
+      "keep1",
+      "keep2",
+      "keep3",
+      "keep4"
+    ],
+    "requires": null,
+    "about": "Four hand-built side-on levels: a gallery of mirrors, bridges you can only cross by switching in mid-air, a dark belfry full of sleeping bats, and a stair under falling rocks.",
+    "parTime": 480,
+    "parSwitches": 14,
+    "ranks": {
+      "bronze": 1200,
+      "silver": 1900,
+      "gold": 2600
+    }
   }
 ]

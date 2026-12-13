@@ -37,21 +37,24 @@
       "name": "Sprout Cup",
       "rivalLevel": 1,
       "spread": 1,
-      "prize": 1
+      "prize": 1,
+      "trophy": false
     },
     {
       "id": "medium",
       "name": "Bloom Cup",
       "rivalLevel": 5,
       "spread": 2,
-      "prize": 2
+      "prize": 2,
+      "trophy": false
     },
     {
       "id": "hard",
       "name": "Thorn Cup",
       "rivalLevel": 11,
       "spread": 3,
-      "prize": 3
+      "prize": 3,
+      "trophy": true
     }
   ],
   "rivalNames": [
@@ -106,7 +109,8 @@
         "color": "#f4f4f4",
         "rivalLevel": 1,
         "speed": 1,
-        "prize": 20
+        "prize": 20,
+        "trophy": false
       },
       {
         "id": "green",
@@ -114,7 +118,8 @@
         "color": "#4fae5a",
         "rivalLevel": 5,
         "speed": 1.25,
-        "prize": 45
+        "prize": 45,
+        "trophy": false
       },
       {
         "id": "black",
@@ -122,7 +127,8 @@
         "color": "#2a2533",
         "rivalLevel": 11,
         "speed": 1.55,
-        "prize": 90
+        "prize": 90,
+        "trophy": true
       }
     ]
   }

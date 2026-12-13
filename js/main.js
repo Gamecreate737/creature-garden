@@ -1,6 +1,6 @@
 // The game. Content (creatures, items, maps, races, styles) is read from the data folder,
 // which the Studio edits. Nothing about content is written into this file.
-import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten } from './draw.js';
+import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten, drawAward, AWARD_COLORS } from './draw.js';
 import * as CR from './creature.js';
 import { input, initInput, readMove, endFrame } from './input.js';
 
@@ -342,10 +342,21 @@ function step(p, dx, dy, dt) {
   }
 }
 // Taking a hit knocks you back. At zero hearts the trip ends without a score.
+// A hit knocks some coins out of your purse (never below zero).
+function spillCoins(x, y, lo, hi) {
+  lo = lo || 0; hi = Math.max(lo, hi || 0);
+  const n = Math.min(save.coins || 0, lo + Math.floor(Math.random() * (hi - lo + 1)));
+  if (n <= 0) return 0;
+  save.coins -= n; if (scene.run) scene.run.coins = (scene.run.coins || 0) - n;
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() * 2 - 1) * 1.1, v = 45 + Math.random() * 30; scene.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9, color: '#f2c230', kind: 'coin' }); }
+  scene.parts.push({ x, y: y - 12, vx: 0, vy: -14, life: 1.2, color: '#ffe27a', kind: 'text', text: '−' + n, float: true });
+  updateHud(); return n;
+}
 function hurt(src) {
   const C = D.balance.combat, p = scene.player;
   scene.hearts--; scene.invuln = C.hurtInvuln; beep(110, 0.25, 'sawtooth', 0.06);
   burst(p.x, p.y - 10, '#ff5470', 10);
+  spillCoins(p.x, p.y - 12, D.balance.money.hitLossMin, D.balance.money.hitLossMax);
   if (scene.hearts <= 0 && bossAlive() && scene.run) {
     const r = scene.run, cost = D.balance.score.bossRetry, name = bossAlive().def.name;
     r.hearts = null; r.hps = null; r.score = Math.max(0, r.score - cost); r.retries++;
@@ -672,6 +683,7 @@ function hurtBuddy(n = 1) {
   if (!scene.buddy || scene.buddyInv > 0) return;
   scene.buddyHp -= n; scene.buddyInv = D.balance.companion.hurtInvuln || 1.5;
   burst(scene.bx, scene.by - 8, '#ff9db0', 8); beep(160, 0.15, 'triangle', 0.05);
+  spillCoins(scene.bx, scene.by - 10, D.balance.money.buddyHitLossMin, D.balance.money.buddyHitLossMax);
   if (scene.buddyHp <= 0) {
     const c = scene.buddy; if (scene.run) scene.run.out.push(c.id);
     scene.buddy = null; scene.buddyHp = 0; unstick(); chime([392, 330, 262]);
@@ -1044,6 +1056,7 @@ function updateCreatures(dt) {
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const a = all[i], b = all[j];
       if (a.cocoon > 0 || b.cocoon > 0 || Math.hypot(a.x - b.x, a.y - b.y) > B.near) continue;
+      if ([[a, b], [b, a]].some(([x, y]) => x._act && x._act.kind === 'brag' && x._act.rival && x._act.to === y)) continue; // showing off to a rival is not time spent as friends
       const opp = opposed(a, b), k = bondKey(a, b);
       const toy = placedKeeps().map(o => ({ o, e: keepDef(o.id).effect || {} })).find(q => q.e.kind === 'friend' && Math.hypot(q.o.px - a.x, q.o.py - a.y) < D.balance.keepsakes.radius);
       save.bonds[k] = clamp((save.bonds[k] || 0) + (opp ? -B.rivalRate : B.friendRate * (toy ? toy.e.mult : 1)), -100, 100);
@@ -1058,6 +1071,13 @@ function updateCreatures(dt) {
       c._t = 2 + Math.random() * 4; c._gx = null; c._go = null;
       let nx = null, ny = null;
       const others = all.filter(o => o !== c && !(o.cocoon > 0)), o = others.length ? pick(others) : null;
+      if ((c.awards || []).length && Math.random() < (c.newAward ? 1 : D.balance.awards.showChance)) { // go and show off a medal or trophy, to a rival first
+        const free = others.filter(q => !q._act), rivals = free.filter(q => opposed(c, q) || bondOf(c, q) < -10);
+        const to = rivals.length && Math.random() < D.balance.awards.rivalFirst ? pick(rivals) : free.length ? pick(free) : null;
+        if (!to) { bragStart(c, null); continue; }
+        const sx = c.x < to.x ? -1 : 1, bx = to.x + sx * 20, by = to.y + 1;
+        if (!hitAt(bx, by, false)) { c._gx = bx; c._gy = by; c._go = { brag: to }; c._t = 14; continue; }
+      }
       if (o) {
         const d = Math.hypot(o.x - c.x, o.y - c.y) || 1, rival = opposed(c, o) || bondOf(c, o) < -10;
         if (rival && d < 70 && Math.random() < 0.7) { nx = c.x + (c.x - o.x) / d * 45; ny = c.y + (c.y - o.y) / d * 45; }      // keep away
@@ -1069,11 +1089,33 @@ function updateCreatures(dt) {
       if (nx != null && !hitAt(nx, ny, false)) { c._gx = nx; c._gy = ny; }
     }
     if (c._gx != null) {
+      if (c._go && c._go.brag) { const o = c._go.brag, sx = c.x < o.x ? -1 : 1; c._gx = o.x + sx * 20; c._gy = o.y + 1; }
       const dx = c._gx - c.x, dy = c._gy - c.y, d = Math.hypot(dx, dy);
-      if (d < 1) { c._gx = null; if (c._go && !c._go.gone) playStart(c, c._go); c._go = null; }
+      if (d < 1) { c._gx = null; if (c._go && c._go.brag) { const o = c._go.brag; bragStart(c, homeOf(o) === homeOf(c) && !(o.cocoon > 0) && Math.hypot(o.x - c.x, o.y - c.y) < 60 ? o : null); } else if (c._go && !c._go.gone) playStart(c, c._go); c._go = null; }
       else { const nx = c.x + dx / d * 16 * dt, ny = c.y + dy / d * 16 * dt; if (hitAt(nx, ny, false)) c._gx = null; else { c.x = nx; c.y = ny; } }
     }
   }
+}
+
+// ---------- medals and trophies ----------
+const TIER = ['bronze', 'silver', 'gold', 'trophy'], TIER_NAME = { trophy: 'trophy', gold: 'gold medal', silver: 'silver medal', bronze: 'bronze medal' };
+function giveAward(c, kind, id, name, tier, ribbon) {
+  c.awards = c.awards || [];
+  const a = c.awards.find(q => q.kind === kind && q.id === id && q.tier === tier);
+  if (a) a.n = (a.n || 1) + 1; else c.awards.push({ kind, id, name, tier, ribbon, n: 1 });
+  c.newAward = true; // it will want to show this one off soon
+  return `<div class="award"><b>${c.name}</b> earns the <b>${name} ${TIER_NAME[tier]}</b>!</div>`;
+}
+const bestAward = c => (c.awards || []).reduce((b, a) => !b || TIER.indexOf(a.tier) > TIER.indexOf(b.tier) ? a : b, null);
+const awardText = a => `the ${a.name} ${TIER_NAME[a.tier]}`;
+// A creature walks up to another one (a rival, if it has one here) and shows off what it won.
+function bragStart(c, o) {
+  const A = D.balance.awards, a = c.newAward ? c.awards[c.awards.length - 1] : (Math.random() < 0.6 ? bestAward(c) : pick(c.awards));
+  const rival = o && (opposed(c, o) || bondOf(c, o) < -10);
+  c._act = { kind: 'brag', o: o || c, to: o, rival, award: a, t: A.showTime * (0.8 + Math.random() * 0.4), x0: c.x, y0: c.y, ph: Math.random() * 6 };
+  c.newAward = false; c.happy = Math.min(100, (c.happy || 0) + A.happy);
+  if (o) { const k = bondKey(c, o); save.bonds[k] = clamp((save.bonds[k] || 0) + (rival ? -A.rivalBond : A.friendBond), -100, 100); o._gx = null; o._t = Math.max(o._t || 0, A.showTime); }
+  if (!scene.bragSaid && Math.hypot(c.x - scene.player.x, c.y - scene.player.y) < 170) { scene.bragSaid = true; toast(o ? `${c.name} shows off ${awardText(a)} to ${rival ? 'its rival ' : ''}${o.name}.` : `${c.name} shows off ${awardText(a)}.`, 3000); }
 }
 
 // ---------- garden actions ----------
@@ -1089,6 +1131,14 @@ function playStart(c, o) {
 function playStep(c, dt) {
   const a = c._act, o = a.o, puff = (color, kind = 'spark', n = 0.06) => { if (Math.random() < n) scene.parts.push({ x: c.x + (Math.random() * 2 - 1) * 8, y: c.y - 16 - (c._lift || 0), vx: (Math.random() * 2 - 1) * 8, vy: -14, life: 0.9, color, kind, float: true }); };
   a.t -= dt; const w = time * 6 + a.ph; c._lift = 0; c._tilt = 0;
+  if (a.kind === 'brag') { // hold the prize up high; a rival fumes, a friend cheers
+    c._lift = Math.abs(Math.sin(w * 0.7)) * 4; puff('#ffd95a', 'spark', 0.08);
+    const o = a.to; if (o && Math.random() < 0.035) scene.parts.push({ x: o.x, y: o.y - 28, vx: 0, vy: -9, life: 1.1, color: a.rival ? '#e0263c' : '#ff7aa8', kind: a.rival ? 'cross' : 'heart', float: true });
+    if (o && a.rival) o._tilt = Math.sin(time * 18) * 0.12; // the rival shakes with envy
+    if (o && (homeOf(o) !== homeOf(c) || o.cocoon > 0)) a.t = 0;
+    if (a.t <= 0) { if (o) o._tilt = 0; c._act = null; c._lift = 0; c._t = 1 + Math.random() * 3; }
+    return;
+  }
   if (a.kind === 'sit') { c._lift = 5; puff('#ff7aa8', 'heart', 0.012); }
   else if (a.kind === 'perch') { c._lift = 17 + Math.sin(w * 0.4) * 0.8; puff('#ffffff', 'spark', 0.02); }
   else if (a.kind === 'climb') { c._lift = 4 + (Math.sin(w * 0.35) * 0.5 + 0.5) * 12; }
@@ -1166,10 +1216,11 @@ function karateEnd() {
   const k = karate, K = D.balance.karate, { c, belt, me, foe } = k, win = foe.hp <= 0 || (me.hp > 0 && me.hp / me.max >= foe.hp / foe.max);
   k.over = true;
   for (const st of ['endurance', 'jump']) c.stats[st].xp += win ? K.winXp : K.loseXp;
-  if (win) { addCoins(belt.prize); save.medals['karate_' + belt.id] = true; c.happy = Math.min(100, (c.happy || 0) + 10); chime([523, 659, 784, 1047]); }
+  let aw = '';
+  if (win) { aw = giveAward(c, 'karate', belt.id, 'Karate ' + belt.name, belt.trophy ? 'trophy' : 'gold', belt.color); addCoins(belt.prize); save.medals['karate_' + belt.id] = true; c.happy = Math.min(100, (c.happy || 0) + 10); chime([523, 659, 784, 1047]); }
   persist();
   const back = () => { closePanel(); karate = null; mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false; $('btnB').hidden = false; updateHud(); };
-  openPanel(win ? `${me.name} wins the ${belt.name} match!` : `${foe.name} wins this time`, win ? `<div>Prize: <span class="coin">● ${belt.prize}</span> coins.</div><div class="dim">${me.name} also trained its Endurance and Jump.</div>` : `<div class="dim">${me.name} still trained a little. Feed it fruit to raise its stats, then try again.</div>`, [
+  openPanel(win ? `${me.name} wins the ${belt.name} match!` : `${foe.name} wins this time`, win ? `<div>Prize: <span class="coin">● ${belt.prize}</span> coins.</div>${aw}<div class="dim">${me.name} also trained its Endurance and Jump.</div>` : `<div class="dim">${me.name} still trained a little. Feed it fruit to raise its stats, then try again.</div>`, [
     { label: 'Spar again', fn: () => { closePanel(); startKarate(c, belt); } }, { label: 'Back to the garden', fn: back }]);
 }
 function updateKarate(dt) {
@@ -1480,7 +1531,12 @@ function give(c, it) {
 function statsPanel(c) {
   const body = document.createElement('div'); body.className = 'stats';
   body.innerHTML = CR.STATS.map(s => `<span>${CR.STAT_NAMES[s]}</span><b>Lv ${CR.level(D, c.stats[s])}</b><div class="bar"><i style="width:${CR.levelProgress(D, c.stats[s]) * 100}%"></i></div>`).join('');
-  openPanel(`${c.name} · ${CR.formName(D, c)}`, body, [{ label: 'Back', fn: () => carePanel(c), wide: true }]);
+  const wrap = document.createElement('div'); wrap.append(body);
+  const aw = [...(c.awards || [])].sort((a, b) => TIER.indexOf(b.tier) - TIER.indexOf(a.tier)), sh = document.createElement('div'); sh.className = 'awards';
+  sh.innerHTML = `<div class="dim">Medals and trophies</div>` + (aw.length ? '' : `<div class="dim">None yet. Place in the top three of a race, or win a karate match.</div>`);
+  for (const a of aw) { const row = document.createElement('div'); row.className = 'awardRow'; const cv = document.createElement('canvas'); cv.width = 44; cv.height = 44; drawAward(cv.getContext('2d'), a.tier, 22, 23, 2.2, a.ribbon); const tx = document.createElement('span'); tx.innerHTML = `<b>${a.name}</b> ${TIER_NAME[a.tier]}${a.n > 1 ? ' ×' + a.n : ''}`; row.append(cv, tx); sh.append(row); }
+  wrap.append(sh);
+  openPanel(`${c.name} · ${CR.formName(D, c)}`, wrap, [{ label: 'Back', fn: () => carePanel(c), wide: true }]);
 }
 function finishEvolve(c) {
   c.cocoon = 0;
@@ -1602,6 +1658,7 @@ function raceResults(rank) {
   for (let i = 0; i < n; i++) { const it = pick(D.items.foods); save.bag[it.id] = (save.bag[it.id] || 0) + 1; got.push(it.name); }
   if (place === 0) save.medals[key] = true;
   if (got.length) prize = `<div>Prize: ${got.join(', ')}</div>`;
+  if (place < 3) prize += giveAward(race.c, 'race', key, race.diff.name, place === 0 ? (race.diff.trophy ? 'trophy' : 'gold') : place === 1 ? 'silver' : 'bronze', '#d6455a');
   persist();
   const { c, course, diff } = race;
   openPanel(place === 0 ? `${me.name} wins the ${diff.name}!` : `${me.name} came ${PLACE[place]}`,
@@ -1653,7 +1710,13 @@ function renderWorld(dt) {
     }
     list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }
-  if (scene.kind === 'garden') for (const c of here()) list.push({ y: c.y, f: () => drawCreature(ctx, CR.look(D, c), c.x, c.y - (c._lift || 0), 1.15 * CS(), time, { phase: c.x, tilt: c._tilt || 0 }) });
+  if (scene.kind === 'garden') for (const c of here()) list.push({ y: c.y, f: () => {
+    drawCreature(ctx, CR.look(D, c), c.x, c.y - (c._lift || 0), 1.15 * CS(), time, { phase: c.x, tilt: c._tilt || 0 });
+    if (c.cocoon > 0 || !(c.awards || []).length) return;
+    const br = c._act && c._act.kind === 'brag' ? c._act : null, b = bestAward(c), L = CR.look(D, c), big = L.stage === 'baby' ? 0.8 : 1;
+    if (br) drawAward(ctx, br.award.tier, c.x, c.y - (c._lift || 0) - 31 * big * CS() - Math.abs(Math.sin(time * 5)) * 2, 1.25, br.award.ribbon, time);
+    else if (!(c._tilt > 0.5)) drawAward(ctx, b.tier === 'trophy' ? 'gold' : b.tier, c.x, c.y - (c._lift || 0) - 6.5 * big * CS(), 0.78, b.ribbon);
+  } });
   if (scene.buddy) list.push({ y: scene.by - 0.1, f: () => {
     if (scene.buddyInv > 0 && Math.floor(time * 12) % 2) return; // blinks after a hit
     drawCreature(ctx, CR.look(D, scene.buddy), scene.bx, scene.by, 1.05 * CS(), time * (p.moving ? 2.4 : 1), { noShadow: tileAt(Math.floor(scene.bx / TILE), Math.floor((scene.by - 3) / TILE)) === '~' });
@@ -1667,6 +1730,8 @@ function renderWorld(dt) {
     q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.float) q.vy += 60 * dt;
     ctx.globalAlpha = clamp(q.life / 0.5, 0, 1); ctx.fillStyle = q.color;
     if (q.kind === 'heart') heart(q.x, q.y, 2.6);
+    else if (q.kind === 'coin') { ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#8a6a12'; ctx.lineWidth = 0.7; ctx.stroke(); }
+    else if (q.kind === 'text') { ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 2; ctx.strokeText(q.text, q.x, q.y); ctx.fillText(q.text, q.x, q.y); }
     else if (q.kind === 'cross') { ctx.strokeStyle = q.color; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(q.x - 2.5, q.y - 2.5); ctx.lineTo(q.x + 2.5, q.y + 2.5); ctx.moveTo(q.x + 2.5, q.y - 2.5); ctx.lineTo(q.x - 2.5, q.y + 2.5); ctx.stroke(); }
     else { ctx.beginPath(); ctx.arc(q.x, q.y, 1.6, 0, 6.283); ctx.fill(); }
   }

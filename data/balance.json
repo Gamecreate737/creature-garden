@@ -123,7 +123,11 @@
     "silver": 30,
     "gold": 60,
     "swap": 40,
-    "maxCreatures": 4
+    "maxCreatures": 4,
+    "hitLossMin": 1,
+    "hitLossMax": 3,
+    "buddyHitLossMin": 3,
+    "buddyHitLossMax": 5
   },
   "look": {
     "creatureSize": 0.8
@@ -187,5 +191,13 @@
     "rounds": 10,
     "winXp": 40,
     "loseXp": 12
+  },
+  "awards": {
+    "showChance": 0.2,
+    "showTime": 5,
+    "happy": 4,
+    "rivalBond": 4,
+    "friendBond": 2,
+    "rivalFirst": 0.8
   }
 }

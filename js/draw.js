@@ -137,6 +137,27 @@ export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
 }
 
 // ---------- food and animals ----------
+// A medal (gold, silver or bronze, on a ribbon) or a trophy cup. x, y is its middle.
+export const AWARD_COLORS = { trophy: '#f2c230', gold: '#f2c230', silver: '#c9d0da', bronze: '#c98a4b' };
+export function drawAward(ctx, tier, x, y, s = 1, ribbon = '#d6455a', t = 0) {
+  const c = AWARD_COLORS[tier] || AWARD_COLORS.gold;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (tier === 'trophy') {
+    ctx.fillStyle = '#7a4a2b'; rr(ctx, -4.5, 5, 9, 3, 1); ctx.fill(); stroke(ctx, 0.8);
+    ctx.fillStyle = darken(c, 0.15); ctx.fillRect(-1.2, 1, 2.4, 4.5);
+    ctx.strokeStyle = darken(c, 0.2); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(-5, -3, 2.6, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(5, -3, 2.6, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-5.5, -7); ctx.lineTo(5.5, -7); ctx.quadraticCurveTo(5, 1.5, 0, 2); ctx.quadraticCurveTo(-5, 1.5, -5.5, -7); ctx.closePath(); ctx.fill(); stroke(ctx, 0.9);
+    ctx.fillStyle = ribbon; star(ctx, 0, -3, 2.3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(-3.8, -6, 1.2, 4);
+  } else {
+    ctx.fillStyle = ribbon; poly(ctx, [-3.6, -8, -0.6, -8, 1, -1, -1.5, -1]); ctx.fill(); poly(ctx, [3.6, -8, 0.6, -8, -1, -1, 1.5, -1]); ctx.fill();
+    ctx.fillStyle = c; circ(ctx, 0, 2, 4.2); ctx.fill(); stroke(ctx, 0.9);
+    ctx.fillStyle = darken(c, 0.22); star(ctx, 0, 2, 2.3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; circ(ctx, -1.5, 0.4, 0.9); ctx.fill();
+  }
+  if (t) { ctx.globalAlpha = 0.5 + Math.sin(t * 7) * 0.5; ctx.fillStyle = '#fff'; star(ctx, 5.5, -7.5, 2, 4, 0.3); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
 export function drawItem(ctx, item, x, y, t = 0, s = 1) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
   const c = item.color || '#ffffff';
