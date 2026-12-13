@@ -1,0 +1,95 @@
+[
+  {
+    "id": "woods",
+    "name": "Whisper Woods",
+    "sections": [
+      "level1",
+      "level1b",
+      "level1c",
+      "level1d"
+    ],
+    "requires": null,
+    "about": "Four linked sections with the Thorn King waiting in the last. How long you spend as each spirit decides where the path leads next.",
+    "parTime": 420,
+    "parSwitches": 7,
+    "ranks": {
+      "bronze": 1600,
+      "silver": 2600,
+      "gold": 3600
+    },
+    "next": {
+      "light": "lake",
+      "tie": "dusk",
+      "dark": "ruins"
+    }
+  },
+  {
+    "id": "ridge",
+    "name": "Echo Ridge",
+    "sections": [
+      "level2",
+      "level2b",
+      "level2c"
+    ],
+    "requires": "creature",
+    "about": "A high ridge split by water, vines, a chasm and a fast-closing gate. Each kind of evolved creature opens a different part of it.",
+    "parTime": 280,
+    "parSwitches": 4,
+    "ranks": {
+      "bronze": 1200,
+      "silver": 1900,
+      "gold": 2600
+    }
+  },
+  {
+    "id": "lake",
+    "name": "Crystal Lake",
+    "sections": [
+      "lake1"
+    ],
+    "requires": null,
+    "about": "The bright path. Clear water, pale shores and a guardian of glass.",
+    "parTime": 150,
+    "parSwitches": 3,
+    "ranks": {
+      "bronze": 900,
+      "silver": 1400,
+      "gold": 1900
+    },
+    "next": null
+  },
+  {
+    "id": "dusk",
+    "name": "Twilight Marsh",
+    "sections": [
+      "dusk1"
+    ],
+    "requires": null,
+    "about": "The middle path, for those who walk evenly between light and dark.",
+    "parTime": 150,
+    "parSwitches": 3,
+    "ranks": {
+      "bronze": 900,
+      "silver": 1400,
+      "gold": 1900
+    },
+    "next": null
+  },
+  {
+    "id": "ruins",
+    "name": "Sunken Ruins",
+    "sections": [
+      "ruins1"
+    ],
+    "requires": null,
+    "about": "The dark path. Drowned stone, deep cracks and something old on watch.",
+    "parTime": 150,
+    "parSwitches": 3,
+    "ranks": {
+      "bronze": 900,
+      "silver": 1400,
+      "gold": 1900
+    },
+    "next": null
+  }
+]

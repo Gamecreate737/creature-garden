@@ -1,14 +1,204 @@
 {
   "foods": [
-    { "id": "sunberry", "name": "Sunberry", "icon": "berry", "color": "#ff5a5a", "growth": 1, "stats": { "endurance": 130 } },
-    { "id": "brainroot", "name": "Brainroot", "icon": "root", "color": "#c98bff", "growth": 1, "stats": { "intelligence": 130, "endurance": 40 } },
-    { "id": "luckleaf", "name": "Luckleaf", "icon": "leaf", "color": "#49c96b", "growth": 1, "stats": { "luck": 130, "jump": 60 } },
-    { "id": "starfruit", "name": "Starfruit", "icon": "star", "color": "#ffd23f", "growth": 2, "stats": { "endurance": 200, "intelligence": 100, "luck": 100, "jump": 100 } }
+    {
+      "id": "sunberry",
+      "name": "Sunberry",
+      "icon": "berry",
+      "color": "#ff5a5a",
+      "growth": 1,
+      "stats": {
+        "endurance": 130
+      }
+    },
+    {
+      "id": "brainroot",
+      "name": "Brainroot",
+      "icon": "root",
+      "color": "#c98bff",
+      "growth": 1,
+      "stats": {
+        "intelligence": 130,
+        "endurance": 40
+      }
+    },
+    {
+      "id": "luckleaf",
+      "name": "Luckleaf",
+      "icon": "leaf",
+      "color": "#49c96b",
+      "growth": 1,
+      "stats": {
+        "luck": 130,
+        "jump": 60
+      }
+    },
+    {
+      "id": "starfruit",
+      "name": "Starfruit",
+      "icon": "star",
+      "color": "#ffd23f",
+      "growth": 2,
+      "stats": {
+        "endurance": 200,
+        "intelligence": 100,
+        "luck": 100,
+        "jump": 100
+      },
+      "points": 150
+    }
   ],
   "animals": [
-    { "id": "hare", "name": "Meadow Hare", "icon": "hare", "color": "#d9a066", "type": "run", "growth": 1, "stats": { "run": 160, "jump": 60 } },
-    { "id": "otter", "name": "Brook Otter", "icon": "otter", "color": "#8a6a4f", "type": "swim", "growth": 1, "stats": { "swim": 160, "endurance": 40 } },
-    { "id": "gecko", "name": "Moss Gecko", "icon": "gecko", "color": "#6fbf4a", "type": "climb", "growth": 1, "stats": { "climb": 160, "jump": 40 } },
-    { "id": "swallow", "name": "Sky Swallow", "icon": "swallow", "color": "#5a7bd6", "type": "fly", "growth": 1, "stats": { "fly": 160, "luck": 40 } }
+    {
+      "id": "hare",
+      "name": "Meadow Hare",
+      "icon": "hare",
+      "color": "#d9a066",
+      "type": "run",
+      "growth": 1,
+      "stats": {
+        "run": 160,
+        "jump": 60
+      }
+    },
+    {
+      "id": "otter",
+      "name": "Brook Otter",
+      "icon": "otter",
+      "color": "#8a6a4f",
+      "type": "swim",
+      "growth": 1,
+      "stats": {
+        "swim": 160,
+        "endurance": 40
+      }
+    },
+    {
+      "id": "gecko",
+      "name": "Moss Gecko",
+      "icon": "gecko",
+      "color": "#6fbf4a",
+      "type": "climb",
+      "growth": 1,
+      "stats": {
+        "climb": 160,
+        "jump": 40
+      }
+    },
+    {
+      "id": "swallow",
+      "name": "Sky Swallow",
+      "icon": "swallow",
+      "color": "#5a7bd6",
+      "type": "fly",
+      "growth": 1,
+      "stats": {
+        "fly": 160,
+        "luck": 40
+      }
+    }
+  ],
+  "keepsakes": [
+    {
+      "id": "ball",
+      "name": "Bounce Ball",
+      "shape": "ball",
+      "color": "#ff7a5a",
+      "effect": {
+        "kind": "friend",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "hoop",
+      "name": "Racing Hoop",
+      "shape": "hoop",
+      "color": "#ff9a3c",
+      "effect": {
+        "kind": "growth",
+        "type": "run",
+        "mult": 1.15
+      }
+    },
+    {
+      "id": "pondstone",
+      "name": "Pond Stone",
+      "shape": "stone",
+      "color": "#2ed3c6",
+      "effect": {
+        "kind": "growth",
+        "type": "swim",
+        "mult": 1.15
+      }
+    },
+    {
+      "id": "post",
+      "name": "Climbing Post",
+      "shape": "post",
+      "color": "#8ed13a",
+      "effect": {
+        "kind": "growth",
+        "type": "climb",
+        "mult": 1.15
+      }
+    },
+    {
+      "id": "perch",
+      "name": "Sky Perch",
+      "shape": "perch",
+      "color": "#ff7eb6",
+      "effect": {
+        "kind": "growth",
+        "type": "fly",
+        "mult": 1.15
+      }
+    },
+    {
+      "id": "lantern",
+      "name": "Wood Lantern",
+      "shape": "lantern",
+      "color": "#ffd95a",
+      "effect": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "crown",
+      "name": "Thorn Crown",
+      "shape": "crown",
+      "color": "#d9b23c",
+      "effect": {
+        "kind": "growth",
+        "mult": 1.1
+      }
+    },
+    {
+      "id": "chime",
+      "name": "Crystal Chime",
+      "shape": "crystal",
+      "color": "#8fd8ff",
+      "effect": {
+        "kind": "friend",
+        "mult": 1.5
+      }
+    },
+    {
+      "id": "moonstatue",
+      "name": "Moon Statue",
+      "shape": "statue",
+      "color": "#9a9ab8",
+      "effect": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "dusktree",
+      "name": "Dusk Blossom",
+      "shape": "tree",
+      "color": "#c77fb0",
+      "effect": {
+        "kind": "friend",
+        "mult": 1.5
+      }
+    }
   ]
 }

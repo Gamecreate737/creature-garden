@@ -1,0 +1,152 @@
+{
+  "thornking": {
+    "name": "Thorn King",
+    "shape": "thorn",
+    "color": "#3d6b35",
+    "accent": "#d9b23c",
+    "hp": 9,
+    "speed": 24,
+    "dazeTime": 3.2,
+    "shotSpeed": 80,
+    "chargeSpeed": 150,
+    "points": 600,
+    "reward": "crown",
+    "phases": [
+      {
+        "every": 2.4,
+        "shots": 1,
+        "charge": false
+      },
+      {
+        "every": 2.0,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.6,
+        "shots": 3,
+        "charge": true
+      }
+    ]
+  },
+  "ridgewarden": {
+    "name": "Ridge Warden",
+    "shape": "stone",
+    "color": "#7a7f92",
+    "accent": "#9be0ff",
+    "hp": 10,
+    "speed": 20,
+    "dazeTime": 3.0,
+    "shotSpeed": 85,
+    "chargeSpeed": 160,
+    "points": 700,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.2,
+        "shots": 1,
+        "charge": true
+      },
+      {
+        "every": 2.0,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.5,
+        "shots": 3,
+        "charge": true
+      }
+    ]
+  },
+  "prismwarden": {
+    "name": "Prism Warden",
+    "shape": "crystal",
+    "color": "#8fd8ff",
+    "accent": "#ffffff",
+    "hp": 10,
+    "speed": 28,
+    "dazeTime": 2.8,
+    "shotSpeed": 95,
+    "chargeSpeed": 150,
+    "points": 800,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.0,
+        "shots": 3,
+        "charge": false
+      },
+      {
+        "every": 1.8,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.3,
+        "shots": 5,
+        "charge": true
+      }
+    ]
+  },
+  "sentinel": {
+    "name": "Drowned Sentinel",
+    "shape": "stone",
+    "color": "#3a4a4a",
+    "accent": "#e0263c",
+    "hp": 12,
+    "speed": 22,
+    "dazeTime": 2.8,
+    "shotSpeed": 80,
+    "chargeSpeed": 175,
+    "points": 800,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.2,
+        "shots": 1,
+        "charge": true
+      },
+      {
+        "every": 1.8,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.4,
+        "shots": 3,
+        "charge": true
+      }
+    ]
+  },
+  "duskstag": {
+    "name": "Gloam Antler",
+    "shape": "thorn",
+    "color": "#5a3d7a",
+    "accent": "#ffb86b",
+    "hp": 11,
+    "speed": 30,
+    "dazeTime": 2.8,
+    "shotSpeed": 90,
+    "chargeSpeed": 165,
+    "points": 800,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.1,
+        "shots": 3,
+        "charge": false
+      },
+      {
+        "every": 1.8,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.4,
+        "shots": 5,
+        "charge": true
+      }
+    ]
+  }
+}

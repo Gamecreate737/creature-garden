@@ -1,0 +1,47 @@
+{
+  "lake": {
+    "name": "Crystal Lake",
+    "colors": {
+      "grass": "#8fe0c8",
+      "grassAlt": "#7fd4bb",
+      "path": "#f2f0d8",
+      "water": "#6fd0ff",
+      "waterAlt": "#a5e6ff",
+      "wall": "#b9c8e8",
+      "wallTop": "#e4ecff",
+      "tree": "#7de0d0",
+      "trunk": "#8a7fb0",
+      "flower": "#ffffff"
+    }
+  },
+  "ruins": {
+    "name": "Sunken Ruins",
+    "colors": {
+      "grass": "#3c4a52",
+      "grassAlt": "#35424a",
+      "path": "#5a5a52",
+      "water": "#1f3f4a",
+      "waterAlt": "#2b5563",
+      "wall": "#2a2a36",
+      "wallTop": "#44445a",
+      "tree": "#2f4a3a",
+      "trunk": "#2a2018",
+      "flower": "#7de0a0"
+    }
+  },
+  "twilight": {
+    "name": "Twilight Marsh",
+    "colors": {
+      "grass": "#6a5a8a",
+      "grassAlt": "#5f507e",
+      "path": "#9a86a8",
+      "water": "#4a4a9a",
+      "waterAlt": "#6a6ac0",
+      "wall": "#4a3d66",
+      "wallTop": "#6e5c94",
+      "tree": "#c77fb0",
+      "trunk": "#4a3050",
+      "flower": "#ffd9a0"
+    }
+  }
+}

@@ -39,5 +39,73 @@
     "darkEnemySlow": 0.5,
     "neutralDouble": 0.25,
     "balancedDouble": 0.5
+  },
+  "combat": {
+    "strikeRange": 30,
+    "strikeCooldown": 0.35,
+    "strikeDamage": 1,
+    "shieldTime": 0.8,
+    "shieldCooldown": 1.6,
+    "shieldStun": 0.8,
+    "lightShieldBonus": 1.5,
+    "dashDistance": 58,
+    "dashCooldown": 1.0,
+    "glowRadius": 62,
+    "glowCooldown": 1.0,
+    "hurtInvuln": 1.2,
+    "windup": 0.4,
+    "biteEvery": 1.2,
+    "biteRange": 38,
+    "distractEvery": 7,
+    "distractTime": 2.5
+  },
+  "score": {
+    "find": 50,
+    "heart": 100,
+    "timePoint": 3,
+    "switchPenalty": 100,
+    "bossRetry": 200,
+    "keepsake": 200,
+    "freeSwitches": 25,
+    "freeDropEvery": 5,
+    "freeDropBy": 1,
+    "freeMin": 3
+  },
+  "care": {
+    "perVisit": 5,
+    "petsPerVisit": 3,
+    "repeatDecay": 0.75,
+    "repeatMin": 0.2,
+    "minVisits": 3,
+    "fastTest": false
+  },
+  "bonds": {
+    "near": 50,
+    "tick": 4,
+    "friendRate": 2,
+    "rivalRate": 3,
+    "friendAt": 30,
+    "rivalAt": -30,
+    "opposeAlign": 0.2,
+    "friendGrowth": 1.2,
+    "rivalRace": 1.06,
+    "rivalRaceTogether": 1.12
+  },
+  "elements": {
+    "radius": 46,
+    "cooldown": 1.5,
+    "waterSlow": 0.4,
+    "waterSlowTime": 3,
+    "fireDamage": 1,
+    "earthHold": 2,
+    "windPush": 40,
+    "clearPoints": 75
+  },
+  "path": {
+    "companionBonus": 1.2,
+    "tieMargin": 0.1
+  },
+  "keepsakes": {
+    "radius": 60
   }
 }

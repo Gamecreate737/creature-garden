@@ -9,7 +9,8 @@
     "L": "sunlit gate (light spirits only)",
     "S": "shadow gate (dark spirits only)",
     "v": "vine wall (needs a climber companion)",
-    "o": "chasm (needs a flyer companion)"
+    "o": "chasm (a flyer companion crosses; the shadow spirit can dash over a gap one tile wide)",
+    "obstacles": "fire (water puts it out), bramble (fire burns it), boulder (earth cracks it), fog (wind clears it). A food or animal on the same tile is hidden until the obstacle is cleared."
   },
   "garden": {
     "name": "The Garden",
@@ -36,15 +37,10 @@
     ],
     "objects": [
       {
-        "type": "egg",
-        "x": 5,
-        "y": 5
-      },
-      {
         "type": "portal",
         "x": 4,
         "y": 10,
-        "to": "level1"
+        "to": "woods"
       },
       {
         "type": "raceGate",
@@ -55,7 +51,17 @@
         "type": "portal",
         "x": 4,
         "y": 7,
-        "to": "level2"
+        "to": "ridge"
+      },
+      {
+        "type": "egg",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "type": "egg",
+        "x": 7,
+        "y": 3
       }
     ]
   },
@@ -135,7 +141,8 @@
           "x": 26,
           "y": 2
         },
-        "speed": 42
+        "speed": 42,
+        "kind": "thornling"
       },
       {
         "type": "food",
@@ -168,7 +175,8 @@
           "x": 8,
           "y": 15
         },
-        "speed": 46
+        "speed": 46,
+        "kind": "thornling"
       },
       {
         "type": "animal",
@@ -228,19 +236,51 @@
         "id": "starfruit",
         "x": 24,
         "y": 13
+      },
+      {
+        "type": "exit",
+        "x": 14,
+        "y": 14
+      },
+      {
+        "type": "boulder",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 15,
+        "y": 5,
+        "hidden": true
+      },
+      {
+        "type": "fire",
+        "x": 17,
+        "y": 3
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 17,
+        "y": 3,
+        "hidden": true
+      },
+      {
+        "type": "keepsake",
+        "id": "ball",
+        "x": 26,
+        "y": 14
       }
-    ],
-    "about": "Explore to find food and animals for your creatures. Some gates only open for a light spirit and some only for a shadow spirit, so switch when you get stuck."
+    ]
   },
   "level2": {
     "name": "Echo Ridge",
     "kind": "level",
-    "requires": "creature",
     "start": {
       "x": 12,
       "y": 7
     },
-    "about": "A high ridge split by water, vines, a chasm and a fast-closing gate. Each kind of evolved creature opens a different part of it.",
     "tiles": [
       "##########################",
       "########..........########",
@@ -297,7 +337,8 @@
           "x": 16,
           "y": 8
         },
-        "speed": 48
+        "speed": 48,
+        "kind": "thornling"
       },
       {
         "type": "food",
@@ -389,6 +430,889 @@
         "id": "swallow",
         "x": 23,
         "y": 13
+      },
+      {
+        "type": "exit",
+        "x": 16,
+        "y": 9
+      },
+      {
+        "type": "fire",
+        "x": 14,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 14,
+        "y": 5,
+        "hidden": true
+      },
+      {
+        "type": "bramble",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 10,
+        "y": 5,
+        "hidden": true
+      },
+      {
+        "type": "boulder",
+        "x": 16,
+        "y": 6
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 16,
+        "y": 6,
+        "hidden": true
+      },
+      {
+        "type": "fog",
+        "x": 9,
+        "y": 7
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 9,
+        "y": 7,
+        "hidden": true
+      },
+      {
+        "type": "keepsake",
+        "id": "pondstone",
+        "x": 1,
+        "y": 8
+      },
+      {
+        "type": "keepsake",
+        "id": "post",
+        "x": 17,
+        "y": 2
+      },
+      {
+        "type": "keepsake",
+        "id": "perch",
+        "x": 21,
+        "y": 9
+      }
+    ]
+  },
+  "level1b": {
+    "name": "Lamplit Hollow",
+    "kind": "level",
+    "start": {
+      "x": 2,
+      "y": 4
+    },
+    "tiles": [
+      "########################",
+      "#......#....o....#.....#",
+      "#......#....o....#.....#",
+      "#......#....o....#.....#",
+      "#...........o..........#",
+      "#......#....o....#.....#",
+      "#......#....o....#.....#",
+      "########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 4,
+        "y": 6
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 9,
+        "y": 2,
+        "to": {
+          "x": 9,
+          "y": 6
+        }
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "lamp",
+        "x": 15,
+        "y": 2,
+        "opens": "A"
+      },
+      {
+        "type": "gate",
+        "id": "A",
+        "x": 17,
+        "y": 4
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 14,
+        "y": 6
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 20,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 19,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 22,
+        "y": 6
+      },
+      {
+        "type": "exit",
+        "x": 21,
+        "y": 4
+      },
+      {
+        "type": "bramble",
+        "x": 19,
+        "y": 4
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 19,
+        "y": 4,
+        "hidden": true
+      },
+      {
+        "type": "fog",
+        "x": 14,
+        "y": 4
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 14,
+        "y": 4,
+        "hidden": true
+      },
+      {
+        "type": "keepsake",
+        "id": "hoop",
+        "x": 22,
+        "y": 3
+      }
+    ]
+  },
+  "level1c": {
+    "name": "Thorn Court",
+    "kind": "level",
+    "start": {
+      "x": 2,
+      "y": 5
+    },
+    "tiles": [
+      "######################",
+      "#........#...........#",
+      "#........#...........#",
+      "#........S...........#",
+      "#........#...........#",
+      "#........#....##L##..#",
+      "#........#....#...#..#",
+      "#........#....#...#..#",
+      "#........#....#####..#",
+      "#........#...........#",
+      "######################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 6,
+        "y": 2,
+        "to": {
+          "x": 6,
+          "y": 8
+        }
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 4,
+        "y": 8
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 7,
+        "y": 5
+      },
+      {
+        "type": "enemy",
+        "kind": "stoneback",
+        "x": 12,
+        "y": 7
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 20,
+        "y": 1
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 11,
+        "y": 9
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 20,
+        "y": 9
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 12,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 19,
+        "y": 4
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 15,
+        "y": 6
+      },
+      {
+        "type": "exit",
+        "x": 16,
+        "y": 7
+      },
+      {
+        "type": "fire",
+        "x": 14,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 14,
+        "y": 2,
+        "hidden": true
+      },
+      {
+        "type": "bramble",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 5,
+        "y": 6,
+        "hidden": true
+      },
+      {
+        "type": "keepsake",
+        "id": "lantern",
+        "x": 17,
+        "y": 7
+      }
+    ]
+  },
+  "level2b": {
+    "name": "The Span",
+    "kind": "level",
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "tiles": [
+      "####################",
+      "#.....#......#.....#",
+      "#.....#......#.....#",
+      "#.....o............#",
+      "#.....#......#.....#",
+      "#.....#......#.....#",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 8,
+        "y": 1,
+        "to": {
+          "x": 8,
+          "y": 5
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "stoneback",
+        "x": 11,
+        "y": 4
+      },
+      {
+        "type": "lamp",
+        "x": 11,
+        "y": 1,
+        "opens": "A"
+      },
+      {
+        "type": "gate",
+        "id": "A",
+        "x": 13,
+        "y": 3
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 9,
+        "y": 5
+      },
+      {
+        "type": "exit",
+        "x": 17,
+        "y": 3
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 18,
+        "y": 1
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 18,
+        "y": 5
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "type": "boulder",
+        "x": 9,
+        "y": 3
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 9,
+        "y": 3,
+        "hidden": true
+      },
+      {
+        "type": "fog",
+        "x": 15,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 15,
+        "y": 2,
+        "hidden": true
+      }
+    ]
+  },
+  "level1d": {
+    "name": "Thorn King's Hall",
+    "kind": "level",
+    "start": {
+      "x": 2,
+      "y": 5
+    },
+    "tiles": [
+      "####################",
+      "#..................#",
+      "#..................#",
+      "#....#........#....#",
+      "#..................#",
+      "#..................#",
+      "#..................#",
+      "#....#........#....#",
+      "#..................#",
+      "#..................#",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "thornking",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "exit",
+        "x": 18,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 3,
+        "y": 9
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 16,
+        "y": 1
+      }
+    ]
+  },
+  "level2c": {
+    "name": "Warden's Ledge",
+    "kind": "level",
+    "start": {
+      "x": 2,
+      "y": 5
+    },
+    "tiles": [
+      "####################",
+      "#..................#",
+      "#..................#",
+      "#....#........#....#",
+      "#..................#",
+      "#..................#",
+      "#..................#",
+      "#....#........#....#",
+      "#..................#",
+      "#..................#",
+      "####################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "ridgewarden",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "exit",
+        "x": 18,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 3,
+        "y": 1
+      }
+    ]
+  },
+  "lake1": {
+    "name": "Crystal Lake",
+    "kind": "level",
+    "theme": "lake",
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "tiles": [
+      "##########################",
+      "#......~~......#.........#",
+      "#......~~......#.........#",
+      "#......==......L.........#",
+      "#......~~......#.........#",
+      "#......~~......#....,....#",
+      "#......~~......#.........#",
+      "#......~~......#.........#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "prismwarden",
+        "x": 20,
+        "y": 4
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "enemy",
+        "kind": "wisp",
+        "x": 4,
+        "y": 6,
+        "to": {
+          "x": 4,
+          "y": 1
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "wisp",
+        "x": 11,
+        "y": 1,
+        "to": {
+          "x": 11,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 13,
+        "y": 6
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 5,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 3,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 12,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 9,
+        "y": 7
+      },
+      {
+        "type": "fog",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "keepsake",
+        "id": "chime",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "fire",
+        "x": 2,
+        "y": 7
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 2,
+        "y": 7,
+        "hidden": true
+      }
+    ]
+  },
+  "ruins1": {
+    "name": "Sunken Ruins",
+    "kind": "level",
+    "theme": "ruins",
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "tiles": [
+      "##########################",
+      "#......oo......#.........#",
+      "#......oo......#.........#",
+      "#......o=......S.........#",
+      "#......oo......#.........#",
+      "#......oo......#....,....#",
+      "#......oo......#.........#",
+      "#......oo......#.........#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "sentinel",
+        "x": 20,
+        "y": 4
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "enemy",
+        "kind": "rubblecrab",
+        "x": 4,
+        "y": 6,
+        "to": {
+          "x": 4,
+          "y": 1
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "rubblecrab",
+        "x": 11,
+        "y": 1,
+        "to": {
+          "x": 11,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 13,
+        "y": 6
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 5,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 3,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 12,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 9,
+        "y": 7
+      },
+      {
+        "type": "boulder",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "keepsake",
+        "id": "moonstatue",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "bramble",
+        "x": 2,
+        "y": 7
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 2,
+        "y": 7,
+        "hidden": true
+      }
+    ]
+  },
+  "dusk1": {
+    "name": "Twilight Marsh",
+    "kind": "level",
+    "theme": "twilight",
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "tiles": [
+      "##########################",
+      "#......~~......#.........#",
+      "#......~~......#.........#",
+      "#......L=......S.........#",
+      "#......~~......#.........#",
+      "#......~~......#....,....#",
+      "#......~~......#.........#",
+      "#......~~......#.........#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "duskstag",
+        "x": 20,
+        "y": 4
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 4,
+        "y": 6,
+        "to": {
+          "x": 4,
+          "y": 1
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 11,
+        "y": 1,
+        "to": {
+          "x": 11,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 13,
+        "y": 6
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 5,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 3,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 12,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 9,
+        "y": 7
+      },
+      {
+        "type": "keepsake",
+        "id": "dusktree",
+        "x": 13,
+        "y": 2
+      },
+      {
+        "type": "fog",
+        "x": 2,
+        "y": 7
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 2,
+        "y": 7,
+        "hidden": true
       }
     ]
   }

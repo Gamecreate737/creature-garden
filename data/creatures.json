@@ -1,24 +1,110 @@
 {
-  "base": { "babyName": "Dewdrop", "color": "#4aa8ff", "round": 1, "tip": 0.5, "eyeSize": 1, "wisp": "drop" },
-  "typeColors": { "run": "#ff9a3c", "swim": "#2ed3c6", "climb": "#8ed13a", "fly": "#ff7eb6" },
-  "alignment": { "lightTint": "#ffffff", "lightAccent": "#ffe066", "darkBody": "#1b1b24", "darkAccent": "#e0263c" },
-  "evolution": { "growthNeeded": 12, "alignCutoff": 0.35, "typeMin": 3 },
-  "forms": {
-    "light_balanced": { "name": "Lumina" },
-    "light_run": { "name": "Dawnstrider" },
-    "light_swim": { "name": "Tidehalo" },
-    "light_climb": { "name": "Summitglow" },
-    "light_fly": { "name": "Skyseraph" },
-    "neutral_balanced": { "name": "Dewling" },
-    "neutral_run": { "name": "Swiftling" },
-    "neutral_swim": { "name": "Ripplet" },
-    "neutral_climb": { "name": "Cragling" },
-    "neutral_fly": { "name": "Breezling" },
-    "dark_balanced": { "name": "Umbrix" },
-    "dark_run": { "name": "Dreadrunner" },
-    "dark_swim": { "name": "Abyssfin" },
-    "dark_climb": { "name": "Cragfiend" },
-    "dark_fly": { "name": "Duskwing" }
+  "base": {
+    "babyName": "Dewdrop",
+    "color": "#4aa8ff",
+    "round": 1,
+    "tip": 0.5,
+    "eyeSize": 1,
+    "wisp": "drop"
   },
-  "names": ["Pip", "Moss", "Nib", "Tama", "Bluet", "Rill", "Ondo", "Kip", "Sable", "Wren", "Fenn", "Juno"]
+  "typeColors": {
+    "run": "#ff9a3c",
+    "swim": "#2ed3c6",
+    "climb": "#8ed13a",
+    "fly": "#ff7eb6"
+  },
+  "alignment": {
+    "lightTint": "#ffffff",
+    "lightAccent": "#ffe066",
+    "darkBody": "#1b1b24",
+    "darkAccent": "#e0263c"
+  },
+  "evolution": {
+    "growthNeeded": 14,
+    "alignCutoff": 0.35,
+    "typeMin": 3
+  },
+  "forms": {
+    "light_balanced": {
+      "name": "Lumina"
+    },
+    "light_run": {
+      "name": "Dawnstrider"
+    },
+    "light_swim": {
+      "name": "Tidehalo"
+    },
+    "light_climb": {
+      "name": "Summitglow"
+    },
+    "light_fly": {
+      "name": "Skyseraph"
+    },
+    "neutral_balanced": {
+      "name": "Dewling"
+    },
+    "neutral_run": {
+      "name": "Swiftling"
+    },
+    "neutral_swim": {
+      "name": "Ripplet"
+    },
+    "neutral_climb": {
+      "name": "Cragling"
+    },
+    "neutral_fly": {
+      "name": "Breezling"
+    },
+    "dark_balanced": {
+      "name": "Umbrix"
+    },
+    "dark_run": {
+      "name": "Dreadrunner"
+    },
+    "dark_swim": {
+      "name": "Abyssfin"
+    },
+    "dark_climb": {
+      "name": "Cragfiend"
+    },
+    "dark_fly": {
+      "name": "Duskwing"
+    }
+  },
+  "names": [
+    "Pip",
+    "Moss",
+    "Nib",
+    "Tama",
+    "Bluet",
+    "Rill",
+    "Ondo",
+    "Kip",
+    "Sable",
+    "Wren",
+    "Fenn",
+    "Juno"
+  ],
+  "elements": {
+    "swim": {
+      "name": "Water",
+      "color": "#3fb6ff",
+      "clears": "fire"
+    },
+    "run": {
+      "name": "Fire",
+      "color": "#ff7a2e",
+      "clears": "bramble"
+    },
+    "climb": {
+      "name": "Earth",
+      "color": "#b08a55",
+      "clears": "boulder"
+    },
+    "fly": {
+      "name": "Wind",
+      "color": "#d8f2ff",
+      "clears": "fog"
+    }
+  }
 }

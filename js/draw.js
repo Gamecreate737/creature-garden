@@ -3,7 +3,10 @@
 export const TILE = 24;
 
 let S = { outline: 1, outlineColor: '#1a1a2a', shade: true, round: 0.4, palette: {} };
-export function setStyle(s) { S = s; }
+let BASE = S;
+export function setStyle(s) { BASE = s; S = s; }
+// A place's theme swaps some of the style's colors (cave, lake...) without changing the art style.
+export function setTheme(colors) { S = colors ? { ...BASE, palette: { ...BASE.palette, ...colors } } : BASE; }
 export function getStyle() { return S; }
 
 export function hexToRgb(h) {
@@ -211,12 +214,117 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
       ctx.fillStyle = P.key; circ(ctx, x, y - 1, 2.6); ctx.fill(); ctx.fillStyle = '#1b1b24'; circ(ctx, x, y - 1.5, 1); ctx.fill(); ctx.fillRect(x - 0.5, y - 1.5, 1, 2.5);
       break;
     case 'enemy': {
+      const E = extra.def || { shape: 'spike', color: P.enemy }, col = extra.flash ? '#ffffff' : E.color;
       ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 9, 8, 2.5); ctx.fill();
-      const pul = 1 + Math.sin(t * 6) * 0.06;
-      ctx.fillStyle = P.enemy; ctx.beginPath();
-      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + t, r = (i % 2 ? 6 : 10) * pul; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
-      ctx.closePath(); ctx.fill(); stroke(ctx);
-      ctx.fillStyle = '#ff5470'; ell(ctx, x - 2.4, y - 0.5, 1.4, 2); ctx.fill(); ell(ctx, x + 2.4, y - 0.5, 1.4, 2); ctx.fill();
+      if (extra.stun) ctx.globalAlpha = 0.6;
+      const pul = (1 + Math.sin(t * 6) * 0.06) * (1 + (extra.swell || 0) * 0.3);
+      if (E.shape === 'shell') {
+        ctx.fillStyle = darken(E.color, 0.35); ell(ctx, x - 6, y + 7, 3, 2); ctx.fill(); ell(ctx, x + 6, y + 7, 3, 2); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + 5, 11 * pul, 13 * pul, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); stroke(ctx);
+        ctx.strokeStyle = darken(E.color, 0.3); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x - 3, y + 4); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x + 3, y + 4); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.stroke();
+        ctx.fillStyle = '#ffb347'; ell(ctx, x - 3, y + 2, 1.3, 1.6); ctx.fill(); ell(ctx, x + 3, y + 2, 1.3, 1.6); ctx.fill();
+      } else if (E.shape === 'wisp') {
+        ctx.globalAlpha *= 0.35; ctx.fillStyle = col; circ(ctx, x, y, 11 * pul); ctx.fill(); ctx.globalAlpha = extra.stun ? 0.6 : 1;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - 6, y + 2); ctx.quadraticCurveTo(x - 7, y - 9, x + Math.sin(t * 5) * 2, y - 12 * pul); ctx.quadraticCurveTo(x + 7, y - 9, x + 6, y + 2); ctx.quadraticCurveTo(x, y + 8, x - 6, y + 2); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = '#1b1b24'; circ(ctx, x - 2, y - 1, 1); ctx.fill(); circ(ctx, x + 2, y - 1, 1); ctx.fill();
+      } else if (E.shape === 'puff') {
+        ctx.fillStyle = lighten(E.color, 0.6); rr(ctx, x - 3.5, y + 1, 7, 8, 2); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + 1, 10 * pul, 9 * pul, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = lighten(E.color, 0.55); circ(ctx, x - 4, y - 3, 1.8); ctx.fill(); circ(ctx, x + 3, y - 5, 1.4); ctx.fill(); circ(ctx, x + 5, y - 1.5, 1.1); ctx.fill();
+        ctx.fillStyle = '#1b1b24'; circ(ctx, x - 1.6, y + 4, 0.9); ctx.fill(); circ(ctx, x + 1.6, y + 4, 0.9); ctx.fill();
+      } else {
+        ctx.fillStyle = col; ctx.beginPath();
+        for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + t, r = (i % 2 ? 6 : 10) * pul; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = '#ff5470'; ell(ctx, x - 2.4, y - 0.5, 1.4, 2); ctx.fill(); ell(ctx, x + 2.4, y - 0.5, 1.4, 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      break;
+    }
+    case 'boss': {
+      const B = extra.def || { shape: 'thorn', color: '#3d6b35', accent: '#d9b23c' }, col = extra.flash ? '#ffffff' : B.color, k = 1 + (extra.swell || 0) * 0.18 + Math.sin(t * 3) * 0.03, R = 15 * k;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ell(ctx, x, y + 15, 17, 5); ctx.fill();
+      if (B.shape === 'crystal') {
+        ctx.fillStyle = col; poly(ctx, [x, y - R - 6, x + R, y - 3, x + R * 0.6, y + R, x - R * 0.6, y + R, x - R, y - 3]); ctx.fill(); stroke(ctx, 1.4);
+        ctx.fillStyle = lighten(B.color, 0.5); poly(ctx, [x, y - R - 3, x + R * 0.5, y - 3, x, y + 2, x - R * 0.4, y - 4]); ctx.fill();
+      } else if (B.shape === 'stone') {
+        ctx.fillStyle = darken(B.color, 0.25); rr(ctx, x - R - 5, y - 2, 8, 14, 3); ctx.fill(); stroke(ctx); rr(ctx, x + R - 3, y - 2, 8, 14, 3); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = col; rr(ctx, x - R, y - R, R * 2, R * 2 + 2, 6); ctx.fill(); stroke(ctx, 1.4);
+        ctx.strokeStyle = darken(B.color, 0.35); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - R + 3, y - 5); ctx.lineTo(x - 4, y - 9); ctx.moveTo(x + 5, y + 8); ctx.lineTo(x + R - 3, y + 3); ctx.stroke();
+      } else {
+        ctx.fillStyle = col; ctx.beginPath();
+        for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10 + t * 0.6, r = i % 2 ? R : R + 6; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill(); stroke(ctx, 1.4);
+        ctx.fillStyle = B.accent; poly(ctx, [x - 8, y - R + 1, x - 8, y - R - 8, x - 4, y - R - 3, x, y - R - 10, x + 4, y - R - 3, x + 8, y - R - 8, x + 8, y - R + 1]); ctx.fill(); stroke(ctx);
+      }
+      ctx.fillStyle = extra.dazed ? '#ffffff' : '#ff5470'; ell(ctx, x - 5, y - 2, 2.4, extra.dazed ? 1 : 3.2); ctx.fill(); ell(ctx, x + 5, y - 2, 2.4, extra.dazed ? 1 : 3.2); ctx.fill();
+      if (extra.armored) { ctx.strokeStyle = B.accent; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.75 + Math.sin(t * 5) * 0.2; circ(ctx, x, y, R + 9); ctx.stroke(); ctx.globalAlpha = 1; }
+      if (extra.dazed) for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.09; ctx.fillStyle = '#ffe14a'; star(ctx, x + Math.cos(a) * 12, y - R - 8 + Math.sin(a) * 3, 2.6, 4, 0.4); ctx.fill(); }
+      break;
+    }
+    case 'keepsake': case 'keep': {
+      const K = extra.def || { shape: 'ball', color: '#ff7a5a' }, c = K.color, bob = o.type === 'keepsake' ? Math.sin(t * 3) * 1.5 : 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; ell(ctx, x, y + 10, 8, 2.5); ctx.fill();
+      if (o.type === 'keepsake') { ctx.globalAlpha = 0.3 + Math.sin(t * 4) * 0.12; ctx.fillStyle = '#fff6b0'; circ(ctx, x, y, 12); ctx.fill(); ctx.globalAlpha = 1; }
+      y += bob;
+      switch (K.shape) {
+        case 'hoop': ctx.strokeStyle = c; ctx.lineWidth = 3; ell(ctx, x, y, 7, 9); ctx.stroke(); ctx.fillStyle = darken(c, 0.4); rr(ctx, x - 1.5, y + 8, 3, 3, 1); ctx.fill(); break;
+        case 'stone': ctx.fillStyle = '#8b8f9c'; ell(ctx, x, y + 5, 10, 6); ctx.fill(); stroke(ctx); ctx.fillStyle = c; ell(ctx, x, y + 3, 6, 3); ctx.fill(); break;
+        case 'post': ctx.fillStyle = '#8a6a4f'; rr(ctx, x - 3, y - 11, 6, 21, 2); ctx.fill(); stroke(ctx); ctx.fillStyle = c; for (const dy of [-7, -1, 5]) { rr(ctx, x - 5, y + dy, 10, 2.5, 1); ctx.fill(); } break;
+        case 'perch': ctx.fillStyle = '#8a6a4f'; rr(ctx, x - 1.5, y - 8, 3, 18, 1); ctx.fill(); stroke(ctx); ctx.fillStyle = c; rr(ctx, x - 9, y - 11, 18, 3.5, 1.5); ctx.fill(); stroke(ctx); break;
+        case 'lantern': ctx.fillStyle = '#5a3a22'; rr(ctx, x - 1.5, y, 3, 10, 1); ctx.fill(); ctx.fillStyle = c; rr(ctx, x - 5, y - 11, 10, 12, 3); ctx.fill(); stroke(ctx); ctx.fillStyle = '#fffbe0'; circ(ctx, x, y - 5, 2.5); ctx.fill(); break;
+        case 'crown': ctx.fillStyle = c; poly(ctx, [x - 8, y + 6, x - 8, y - 6, x - 4, y - 1, x, y - 9, x + 4, y - 1, x + 8, y - 6, x + 8, y + 6]); ctx.fill(); stroke(ctx); ctx.fillStyle = '#e0263c'; circ(ctx, x, y + 2, 1.8); ctx.fill(); break;
+        case 'crystal': ctx.fillStyle = c; poly(ctx, [x, y - 12, x + 6, y - 2, x, y + 9, x - 6, y - 2]); ctx.fill(); stroke(ctx); ctx.fillStyle = lighten(c, 0.5); poly(ctx, [x, y - 10, x + 2, y - 2, x, y, x - 2, y - 3]); ctx.fill(); break;
+        case 'statue': ctx.fillStyle = c; rr(ctx, x - 7, y + 4, 14, 6, 2); ctx.fill(); stroke(ctx); rr(ctx, x - 3, y - 4, 6, 9, 2); ctx.fill(); stroke(ctx); ctx.beginPath(); ctx.arc(x, y - 8, 5, 0.6, 5.2); ctx.lineTo(x - 1, y - 8); ctx.closePath(); ctx.fill(); stroke(ctx); break;
+        case 'tree': ctx.fillStyle = '#4a3050'; rr(ctx, x - 2, y, 4, 10, 1); ctx.fill(); ctx.fillStyle = c; for (const [dx, dy, r] of [[-5, -3, 6], [5, -3, 6], [0, -9, 6]]) { circ(ctx, x + dx, y + dy, r); ctx.fill(); } ctx.fillStyle = lighten(c, 0.5); for (const [dx, dy] of [[-5, -4], [3, -9], [6, -1]]) { circ(ctx, x + dx, y + dy, 1.3); ctx.fill(); } break;
+        default: ctx.fillStyle = c; circ(ctx, x, y + 2, 8); ctx.fill(); stroke(ctx); ctx.strokeStyle = lighten(c, 0.6); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 2, 8, 3.6, 5.6); ctx.stroke();
+      }
+      break;
+    }
+    case 'fire': {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ell(ctx, x, y + 9, 9, 3); ctx.fill();
+      ctx.fillStyle = '#5a3a22'; rr(ctx, x - 8, y + 5, 16, 4, 2); ctx.fill(); stroke(ctx);
+      for (const [dx, h, c, ph] of [[-4, 13, '#ff5a1f', 0], [4, 12, '#ff5a1f', 2], [0, 18, '#ff8a2a', 1], [0, 10, '#ffd84a', 3]]) {
+        const f = 1 + Math.sin(t * 9 + ph) * 0.14, w = c === '#ffd84a' ? 3 : 5;
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + dx - w, y + 6); ctx.quadraticCurveTo(x + dx - w, y + 6 - h * f * 0.5, x + dx + Math.sin(t * 7 + ph) * 1.5, y + 6 - h * f); ctx.quadraticCurveTo(x + dx + w, y + 6 - h * f * 0.5, x + dx + w, y + 6); ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
+    case 'bramble': {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 9, 10, 3); ctx.fill();
+      ctx.fillStyle = '#3f6b3a'; for (const [dx, dy, r] of [[-5, 3, 6], [5, 3, 6], [0, -3, 7], [0, 5, 6]]) { circ(ctx, x + dx, y + dy, r); ctx.fill(); }
+      ctx.strokeStyle = '#5b3d2a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x - 9, y + 8); ctx.quadraticCurveTo(x - 2, y - 8, x + 3, y + 2); ctx.quadraticCurveTo(x + 6, y + 8, x + 9, y - 6); ctx.stroke();
+      ctx.fillStyle = '#e8e2c8'; for (const [dx, dy] of [[-7, 2], [-3, -5], [2, -1], [6, 4], [7, -4], [-1, 6]]) { poly(ctx, [x + dx, y + dy - 2.5, x + dx + 1.6, y + dy + 1, x + dx - 1.6, y + dy + 1]); ctx.fill(); }
+      break;
+    }
+    case 'boulder': {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ell(ctx, x, y + 9, 11, 3); ctx.fill();
+      ctx.fillStyle = '#8b8f9c'; poly(ctx, [x - 10, y + 8, x - 11, y - 2, x - 5, y - 10, x + 4, y - 11, x + 10, y - 4, x + 11, y + 8]); ctx.fill(); stroke(ctx);
+      if (S.shade) { ctx.fillStyle = '#b2b6c2'; poly(ctx, [x - 8, y - 2, x - 4, y - 8, x + 3, y - 9, x + 1, y - 3]); ctx.fill(); }
+      ctx.strokeStyle = '#4a4d58'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 2, y - 10); ctx.lineTo(x - 1, y - 3); ctx.lineTo(x + 3, y + 1); ctx.lineTo(x, y + 8); ctx.moveTo(x - 1, y - 3); ctx.lineTo(x - 6, y); ctx.stroke();
+      break;
+    }
+    case 'fog': {
+      for (const [dx, dy, r, ph] of [[-7, 4, 9, 0], [7, 4, 9, 1], [0, -4, 10, 2], [-4, -1, 8, 3], [5, -2, 8, 4]]) {
+        ctx.globalAlpha = 0.93; ctx.fillStyle = ph % 2 ? '#e9eef5' : '#d6dee9'; circ(ctx, x + dx + Math.sin(t * 1.2 + ph) * 1.5, y + dy, r); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      break;
+    }
+    case 'lamp': {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 8, 2.5); ctx.fill();
+      ctx.fillStyle = P.wall; rr(ctx, x - 6, y + 3, 12, 8, 2); ctx.fill(); stroke(ctx);
+      const c = extra.lit ? P.gateLight : darken(P.gateLight, 0.6);
+      if (extra.lit) { ctx.globalAlpha = 0.3 + 0.12 * Math.sin(t * 4); ctx.fillStyle = P.gateLight; circ(ctx, x, y - 4, 12); ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = c; poly(ctx, [x, y - 12, x + 5, y - 3, x, y + 4, x - 5, y - 3]); ctx.fill(); stroke(ctx);
+      if (S.shade) { ctx.fillStyle = lighten(c, 0.45); poly(ctx, [x, y - 10, x + 2, y - 3, x, y - 1, x - 1, y - 4]); ctx.fill(); }
+      break;
+    }
+    case 'exit': {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 11, 3); ctx.fill();
+      ctx.fillStyle = P.uiAccent; ctx.beginPath(); ctx.arc(x, y + 2, 11.5, Math.PI, 0); ctx.lineTo(x + 11.5, y + 11); ctx.lineTo(x - 11.5, y + 11); ctx.closePath(); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = lighten(P.uiAccent, 0.55 + 0.25 * Math.sin(t * 3)); ctx.beginPath(); ctx.arc(x, y + 3, 8, Math.PI, 0); ctx.lineTo(x + 8, y + 11); ctx.lineTo(x - 8, y + 11); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; star(ctx, x, y + 4 + Math.sin(t * 3) * 1.5, 3.4, 4, 0.4); ctx.fill();
       break;
     }
     case 'food': case 'animal':

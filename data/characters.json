@@ -1,6 +1,22 @@
 [
-  { "id": "lumi", "name": "Lumi", "side": "light", "body": "#fff3c4", "glow": "#ffd95a", "eye": "#5a3d00", "speed": 1,
-    "ability": "Slips through sunlit gates (gold bars)." },
-  { "id": "morrow", "name": "Morrow", "side": "dark", "body": "#4a2f6e", "glow": "#b35cff", "eye": "#ff5470", "speed": 1,
-    "ability": "Slips through shadow gates (purple bars)." }
+  {
+    "id": "lumi",
+    "name": "Lumi",
+    "side": "light",
+    "body": "#fff3c4",
+    "glow": "#ffd95a",
+    "eye": "#5a3d00",
+    "speed": 1,
+    "ability": "Shields on the action button, wakes crystal lamps with its glow, and slips through sunlit gates."
+  },
+  {
+    "id": "morrow",
+    "name": "Morrow",
+    "side": "dark",
+    "body": "#4a2f6e",
+    "glow": "#b35cff",
+    "eye": "#ff5470",
+    "speed": 1,
+    "ability": "Strikes on the action button, dashes over small gaps, and slips through shadow gates."
+  }
 ]

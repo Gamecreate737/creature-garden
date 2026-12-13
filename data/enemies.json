@@ -1,0 +1,77 @@
+{
+  "thornling": {
+    "name": "Thornling",
+    "shape": "spike",
+    "color": "#4a2560",
+    "hp": 2,
+    "speed": 44,
+    "chaseSpeed": 60,
+    "sight": 84,
+    "leash": 150,
+    "damage": 1,
+    "points": 100
+  },
+  "stoneback": {
+    "name": "Stoneback",
+    "shape": "shell",
+    "color": "#6a6f82",
+    "hp": 5,
+    "speed": 20,
+    "chaseSpeed": 36,
+    "sight": 110,
+    "leash": 190,
+    "damage": 1,
+    "points": 250
+  },
+  "sporepuff": {
+    "name": "Sporepuff",
+    "shape": "puff",
+    "color": "#c2579e",
+    "hp": 2,
+    "speed": 0,
+    "chaseSpeed": 0,
+    "sight": 130,
+    "leash": 140,
+    "damage": 1,
+    "points": 150,
+    "shoots": true,
+    "shotEvery": 2.4,
+    "shotSpeed": 70
+  },
+  "wisp": {
+    "name": "Glimmer Wisp",
+    "shape": "wisp",
+    "color": "#bfefff",
+    "hp": 1,
+    "speed": 40,
+    "chaseSpeed": 78,
+    "sight": 96,
+    "leash": 170,
+    "damage": 1,
+    "points": 120
+  },
+  "rubblecrab": {
+    "name": "Rubble Crab",
+    "shape": "shell",
+    "color": "#5a4a42",
+    "hp": 4,
+    "speed": 26,
+    "chaseSpeed": 48,
+    "sight": 90,
+    "leash": 170,
+    "damage": 1,
+    "points": 200
+  },
+  "duskmoth": {
+    "name": "Dusk Moth",
+    "shape": "spike",
+    "color": "#8a5ab0",
+    "hp": 2,
+    "speed": 36,
+    "chaseSpeed": 66,
+    "sight": 100,
+    "leash": 170,
+    "damage": 1,
+    "points": 140
+  }
+}

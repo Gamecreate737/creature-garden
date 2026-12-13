@@ -30,28 +30,54 @@ function nudgeAlign(c, char, amt) {
   c.align = Math.max(-1, Math.min(1, c.align + (char.side === 'light' ? amt : char.side === 'dark' ? -amt : 0)));
 }
 
-export function pet(D, c, char) {
-  nudgeAlign(c, char, D.balance.petAlign);
-  c.happy = Math.min(100, c.happy + 3);
+// Pacing rules. "Fast test mode" (set in the Studio) removes the limits so evolutions can be checked quickly.
+export function careRules(D) {
+  const c = D.balance.care, e = D.creatures.evolution;
+  return c.fastTest ? { perVisit: 999, petsPerVisit: 999, repeatDecay: 1, repeatMin: 1, minVisits: 0, growthNeeded: Math.min(3, e.growthNeeded) } : { ...c, growthNeeded: e.growthNeeded };
+}
+// Track how much care a creature has had this garden visit and today.
+function touch(c, visit) {
+  const day = new Date().toDateString();
+  if (c.fedDay !== day || !c.fed) { c.fedDay = day; c.fed = {}; }
+  if (c.lastVisit !== visit) { c.lastVisit = visit; c.visitFed = 0; c.visitPets = 0; c.visits = (c.visits || 0) + 1; }
+}
+export function careLeft(D, c, visit) {
+  const R = careRules(D), same = c.lastVisit === visit;
+  return { food: Math.max(0, R.perVisit - (same ? c.visitFed || 0 : 0)), pets: Math.max(0, R.petsPerVisit - (same ? c.visitPets || 0 : 0)), perVisit: R.perVisit };
 }
 
-// Feed a food or give an animal. Returns what went up.
-export function applyItem(D, c, item, char) {
+// Returns false when the creature has had enough petting for this visit.
+export function pet(D, c, char, ctx = {}) {
+  const R = careRules(D); touch(c, ctx.visit);
+  if (c.visitPets >= R.petsPerVisit) return false;
+  c.visitPets++;
+  nudgeAlign(c, char, D.balance.petAlign);
+  c.happy = Math.min(100, c.happy + 3);
+  return true;
+}
+
+// Feed a food or give an animal. Returns what went up, or { full: true } when it will not take more this visit.
+// The same item given again and again in one day is worth less each time.
+export function applyItem(D, c, item, char, ctx = {}) {
+  const R = careRules(D); touch(c, ctx.visit);
+  if (c.visitFed >= R.perVisit) return { full: true, gains: [] };
+  const n = c.fed[item.id] || 0, mult = Math.max(R.repeatMin, Math.pow(R.repeatDecay, n));
+  c.fed[item.id] = n + 1; c.visitFed++;
   const gains = [];
   for (const s in item.stats || {}) {
     if (!c.stats[s]) continue;
     const before = level(D, c.stats[s]);
-    c.stats[s].xp += item.stats[s] * (D.balance.grades[c.stats[s].grade] || 1);
+    c.stats[s].xp += item.stats[s] * (D.balance.grades[c.stats[s].grade] || 1) * mult;
     gains.push({ stat: s, leveled: level(D, c.stats[s]) > before });
   }
-  if (item.type && c.aff[item.type] != null && c.stage === 'baby') c.aff[item.type] += 1;
-  c.growth += item.growth || 1;
+  if (item.type && c.aff[item.type] != null && c.stage === 'baby') c.aff[item.type] += mult;
+  c.growth += (item.growth || 1) * mult * (ctx.friend ? D.balance.bonds.friendGrowth : 1) * (ctx.boost || 1);
   c.happy = Math.min(100, c.happy + 5);
-  nudgeAlign(c, char, D.balance.feedAlign);
-  return gains;
+  nudgeAlign(c, char, D.balance.feedAlign * mult);
+  return { gains, mult };
 }
 
-export function readyToEvolve(D, c) { return c.stage === 'baby' && c.growth >= D.creatures.evolution.growthNeeded; }
+export function readyToEvolve(D, c) { const R = careRules(D); return c.stage === 'baby' && c.growth >= R.growthNeeded && (c.visits || 0) >= R.minVisits; }
 
 export function alignName(D, c) {
   const cut = D.creatures.evolution.alignCutoff;
@@ -117,6 +143,7 @@ export function companionPerks(D, c) {
   if (c.stage !== 'adult') return [];
   const [al, ty] = c.form.split('_'), CO = D.balance.companion, pct = v => Math.round(v * 100) + '%';
   const type = { run: `Runner: you move ${pct(CO.runSpeed - 1)} faster.`, swim: 'Swimmer: carries you across water.', climb: 'Climber: pulls you up vine walls.', fly: 'Flyer: lifts you over chasms.', balanced: `Balanced: ${pct(CO.balancedDouble)} chance each find is doubled.` }[ty];
-  const side = { light: `Light: +${CO.lightHearts} heart.`, dark: `Dark: thornlings move at ${pct(CO.darkEnemySlow)} speed.`, neutral: `Neutral: ${pct(CO.neutralDouble)} chance each find is doubled.` }[al];
-  return [type, side];
+  const side = { light: `Light: +${CO.lightHearts} heart.`, dark: `Dark: enemies move at ${pct(CO.darkEnemySlow)} speed.`, neutral: `Neutral: ${pct(CO.neutralDouble)} chance each find is doubled.` }[al];
+  const el = (D.creatures.elements || {})[ty], WHAT = { fire: 'puts out fires', bramble: 'burns brambles', boulder: 'cracks boulders', fog: 'blows fog away' };
+  return el ? [type, `${el.name} power: ${WHAT[el.clears] || 'clears ' + el.clears}.`, side] : [type, side];
 }
