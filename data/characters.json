@@ -1,0 +1,6 @@
+[
+  { "id": "lumi", "name": "Lumi", "side": "light", "body": "#fff3c4", "glow": "#ffd95a", "eye": "#5a3d00", "speed": 1,
+    "ability": "Slips through sunlit gates (gold bars)." },
+  { "id": "morrow", "name": "Morrow", "side": "dark", "body": "#4a2f6e", "glow": "#b35cff", "eye": "#ff5470", "speed": 1,
+    "ability": "Slips through shadow gates (purple bars)." }
+]

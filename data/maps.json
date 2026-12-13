@@ -1,0 +1,395 @@
+{
+  "legend": {
+    ".": "grass",
+    ",": "flowers",
+    "=": "path",
+    "#": "wall",
+    "T": "tree",
+    "~": "water (a swimmer companion can cross)",
+    "L": "sunlit gate (light spirits only)",
+    "S": "shadow gate (dark spirits only)",
+    "v": "vine wall (needs a climber companion)",
+    "o": "chasm (needs a flyer companion)"
+  },
+  "garden": {
+    "name": "The Garden",
+    "kind": "garden",
+    "start": {
+      "x": 11,
+      "y": 10
+    },
+    "tiles": [
+      "######################",
+      "#T........,.......T..#",
+      "#....................#",
+      "#...,......~~~~......#",
+      "#.........~~~~~~.....#",
+      "#.........~~~~~~..,..#",
+      "#..........~~~~......#",
+      "#....................#",
+      "#..,.................#",
+      "#.........====.......#",
+      "#.........====....,..#",
+      "#T........====.....T.#",
+      "#.........====.......#",
+      "######################"
+    ],
+    "objects": [
+      {
+        "type": "egg",
+        "x": 5,
+        "y": 5
+      },
+      {
+        "type": "portal",
+        "x": 4,
+        "y": 10,
+        "to": "level1"
+      },
+      {
+        "type": "raceGate",
+        "x": 17,
+        "y": 9
+      },
+      {
+        "type": "portal",
+        "x": 4,
+        "y": 7,
+        "to": "level2"
+      }
+    ]
+  },
+  "level1": {
+    "name": "Whisper Woods",
+    "kind": "level",
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "tiles": [
+      "############################",
+      "#....T.......#.............#",
+      "#............#.............#",
+      "#..........,.#........~~~~.#",
+      "#............L........~~~~.#",
+      "#....,.......#........~~~~.#",
+      "#............#.............#",
+      "######S#######.............#",
+      "#............#######.#######",
+      "#............#.............#",
+      "#......T.....#.............#",
+      "#............#......########",
+      "#............#......#......#",
+      "#..,.........#.............#",
+      "#............#......#......#",
+      "#............#......#......#",
+      "############################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 2,
+        "y": 2,
+        "to": "garden"
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 9,
+        "y": 2
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 4,
+        "y": 5
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 10,
+        "y": 5
+      },
+      {
+        "type": "block",
+        "x": 18,
+        "y": 5
+      },
+      {
+        "type": "plate",
+        "x": 15,
+        "y": 7,
+        "opens": "g1"
+      },
+      {
+        "type": "gate",
+        "id": "g1",
+        "x": 20,
+        "y": 8
+      },
+      {
+        "type": "enemy",
+        "x": 15,
+        "y": 2,
+        "to": {
+          "x": 26,
+          "y": 2
+        },
+        "speed": 42
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 24,
+        "y": 1
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 21,
+        "y": 4
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 26,
+        "y": 6
+      },
+      {
+        "type": "key",
+        "x": 10,
+        "y": 14
+      },
+      {
+        "type": "enemy",
+        "x": 8,
+        "y": 9,
+        "to": {
+          "x": 8,
+          "y": 15
+        },
+        "speed": 46
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 3,
+        "y": 12
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 5,
+        "y": 15
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 11,
+        "y": 9
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 16,
+        "y": 10
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 18,
+        "y": 14
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 17,
+        "y": 15
+      },
+      {
+        "type": "door",
+        "x": 20,
+        "y": 13
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 23,
+        "y": 12
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 25,
+        "y": 14
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 24,
+        "y": 13
+      }
+    ],
+    "about": "Explore to find food and animals for your creatures. Some gates only open for a light spirit and some only for a shadow spirit, so switch when you get stuck."
+  },
+  "level2": {
+    "name": "Echo Ridge",
+    "kind": "level",
+    "requires": "creature",
+    "start": {
+      "x": 12,
+      "y": 7
+    },
+    "about": "A high ridge split by water, vines, a chasm and a fast-closing gate. Each kind of evolved creature opens a different part of it.",
+    "tiles": [
+      "##########################",
+      "########..........########",
+      "########....,.....########",
+      "########vvvvvvvvvv########",
+      "#....~~~..........ooo....#",
+      "#..,.~~~..........ooo....#",
+      "#....~~~..........ooo....#",
+      "#....~~~.....,....ooo..,.#",
+      "#....~~~..........ooo....#",
+      "#....~~~..........ooo....#",
+      "########.#################",
+      "########.#########.......#",
+      "########.................#",
+      "##################.......#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 12,
+        "y": 5,
+        "to": "garden"
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 9,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 16,
+        "y": 5
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 10,
+        "y": 9
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 15,
+        "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 9,
+        "y": 8,
+        "to": {
+          "x": 16,
+          "y": 8
+        },
+        "speed": 48
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 2,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 12,
+        "y": 1
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 9,
+        "y": 2
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 16,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 23,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 22,
+        "y": 4
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 23,
+        "y": 9
+      },
+      {
+        "type": "plate",
+        "x": 9,
+        "y": 12,
+        "opens": "g2",
+        "timer": 1.9
+      },
+      {
+        "type": "gate",
+        "id": "g2",
+        "x": 17,
+        "y": 12
+      },
+      {
+        "type": "plate",
+        "x": 18,
+        "y": 12,
+        "opens": "g2"
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 22,
+        "y": 12
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 21,
+        "y": 11
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 23,
+        "y": 13
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "xpPerLevel": 100,
+  "maxLevel": 99,
+  "grades": {
+    "E": 0.6,
+    "D": 0.8,
+    "C": 1,
+    "B": 1.2,
+    "A": 1.45,
+    "S": 1.75
+  },
+  "gradeChances": {
+    "E": 10,
+    "D": 22,
+    "C": 30,
+    "B": 22,
+    "A": 12,
+    "S": 4
+  },
+  "petAlign": 0.07,
+  "feedAlign": 0.06,
+  "race": {
+    "baseSpeed": 26,
+    "speedPerLevel": 0.07,
+    "energyBase": 70,
+    "energyPerLevel": 10,
+    "drain": 4,
+    "tiredMult": 0.6,
+    "puzzleBase": 5,
+    "puzzlePerLevel": 0.35,
+    "tripChance": 0.09,
+    "cheerBoost": 1.3,
+    "cheerTime": 1.2,
+    "cheerCooldown": 3
+  },
+  "companion": {
+    "runSpeed": 1.35,
+    "lightHearts": 1,
+    "darkEnemySlow": 0.5,
+    "neutralDouble": 0.25,
+    "balancedDouble": 0.5
+  }
+}

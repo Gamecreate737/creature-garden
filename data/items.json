@@ -1,0 +1,14 @@
+{
+  "foods": [
+    { "id": "sunberry", "name": "Sunberry", "icon": "berry", "color": "#ff5a5a", "growth": 1, "stats": { "endurance": 130 } },
+    { "id": "brainroot", "name": "Brainroot", "icon": "root", "color": "#c98bff", "growth": 1, "stats": { "intelligence": 130, "endurance": 40 } },
+    { "id": "luckleaf", "name": "Luckleaf", "icon": "leaf", "color": "#49c96b", "growth": 1, "stats": { "luck": 130, "jump": 60 } },
+    { "id": "starfruit", "name": "Starfruit", "icon": "star", "color": "#ffd23f", "growth": 2, "stats": { "endurance": 200, "intelligence": 100, "luck": 100, "jump": 100 } }
+  ],
+  "animals": [
+    { "id": "hare", "name": "Meadow Hare", "icon": "hare", "color": "#d9a066", "type": "run", "growth": 1, "stats": { "run": 160, "jump": 60 } },
+    { "id": "otter", "name": "Brook Otter", "icon": "otter", "color": "#8a6a4f", "type": "swim", "growth": 1, "stats": { "swim": 160, "endurance": 40 } },
+    { "id": "gecko", "name": "Moss Gecko", "icon": "gecko", "color": "#6fbf4a", "type": "climb", "growth": 1, "stats": { "climb": 160, "jump": 40 } },
+    { "id": "swallow", "name": "Sky Swallow", "icon": "swallow", "color": "#5a7bd6", "type": "fly", "growth": 1, "stats": { "fly": 160, "luck": 40 } }
+  ]
+}

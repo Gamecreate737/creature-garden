@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Creature Garden">
+<meta name="theme-color" content="#14142a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Creature Garden</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="screen"></canvas>
+<div id="hud"><div id="who"></div><div id="status"></div></div>
+<button id="bagBtn" type="button">Bag</button>
+<div id="raceHud" hidden></div>
+<div id="toasts"></div>
+<div id="touch" hidden>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="btnB" type="button">Switch</button>
+  <button id="btnA" type="button">A</button>
+</div>
+<div id="panelWrap" hidden><div id="panel"></div></div>
+<div id="rotate"><div>Turn your phone sideways to play</div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
