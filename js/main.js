@@ -39,12 +39,12 @@ addEventListener('resize', fit);
 function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { }
-  if (!s || !Array.isArray(s.creatures)) return { creatures: [], bag: {}, charIdx: 0, medals: {}, eggs: 2, visit: 1, bonds: {}, best: {}, keeps: {}, unlocked: {}, paths: {}, cp: {} };
+  if (!s || !Array.isArray(s.creatures)) return { creatures: [], bag: {}, charIdx: 0, medals: {}, eggs: 2, visit: 1, bonds: {}, best: {}, keeps: {}, unlocked: {}, paths: {}, cp: {}, coins: 0 };
   // older saves: fill in what newer versions expect
   if (s.eggs == null) s.eggs = s.egg ? 1 : 0;
   if (s.creatures.length + s.eggs < 2) s.eggs = 2 - s.creatures.length; // the garden now starts with two
   delete s.egg; delete s.eggAt;
-  s.cp = s.cp || {}; s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
+  s.coins = s.coins || 0; s.cp = s.cp || {}; s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
   s.visit = s.visit || 1; s.bonds = s.bonds || {}; s.best = s.best || {}; s.medals = s.medals || {}; s.bag = s.bag || {};
   return s;
 }
@@ -58,6 +58,10 @@ function itemById(id) {
   return null;
 }
 const bagCount = kind => D.items[kind].reduce((n, i) => n + (save.bag[i.id] || 0), 0);
+const powerDef = id => (D.items.powers || []).find(q => q.id === id);
+const CS = () => (D.balance.look || {}).creatureSize || 1; // how big creatures are drawn
+function addCoins(n) { save.coins = (save.coins || 0) + n; if (scene && scene.run) scene.run.coins = (scene.run.coins || 0) + n; }
+const WEATHER_TIP = { snow: 'Snow underfoot: once you are up to speed you slide. Short steps keep you steady.', storm: 'A storm: lightning lands where a ring appears. Step out of the ring.', sand: 'A sandstorm: you cannot see far, and gusts push you sideways.' };
 
 // ---------- sound (placeholder blips only; no music has been chosen) ----------
 let ac;
@@ -125,7 +129,7 @@ function setCheckpoint(mapId, run, hearts, buddy) {
   save.cp[run.root] = { map: mapId, hearts, buddy: buddy ? buddy.id : null, run: { ...run, hearts, sec: null, secSwitches: 0 } };
   persist();
 }
-const newRun = adv => ({ root: adv.id, adv: adv.id, score: 0, time: 0, switches: 0, kills: 0, finds: 0, found: 0, hearts: null, lightT: 0, darkT: 0, retries: 0, over: 0, sec: null, secSwitches: 0 });
+const newRun = adv => ({ root: adv.id, adv: adv.id, score: 0, time: 0, switches: 0, kills: 0, finds: 0, found: 0, hearts: null, lightT: 0, darkT: 0, retries: 0, over: 0, sec: null, secSwitches: 0, coins: 0, out: [], buddyHp: null, power: null });
 // Levels are numbered along the path: the sections of every stage before this one, then this stage's own.
 function levelNo(mapId) {
   const a = advOf(mapId); if (!a) return 1;
@@ -142,15 +146,18 @@ function enterMap(id, quiet, buddy, run) {
   if (buddy && buddy.stage !== 'adult') buddy = null;
   const adv = m.kind === 'level' ? advOf(id) : null;
   if (adv && !run) run = newRun(adv);
+  if (run) { run.out = run.out || []; run.coins = run.coins || 0; if (buddy && run.out.includes(buddy.id)) buddy = null; } // a worn-out creature rests until the next adventure
   const baseHearts = 3 + (buddy && buddy.form.startsWith('light_') ? D.balance.companion.lightHearts : 0);
   scene = {
     id, kind: m.kind, map: m, tiles: m.tiles.map(r => r.split('')), w: m.tiles[0].length, h: m.tiles.length,
     objs: [], parts: [], shots: [], buddy: buddy || null, run: run || null, adv,
     hearts: run && run.hearts != null ? run.hearts : baseHearts, keys: 0, invuln: 0, pushT: 0, found: 0,
-    cdA: 0, cdC: 0, cdD: 0, powT: 0, shieldT: 0, slashT: 0, glowT: 0, biteT: 1, distT: 3, hudT: 0, bondT: 2,
+    cdA: 0, cdC: 0, cdD: 0, cdE: 0, vx: 0, vy: 0, buddyInv: 0, strikes: [], arcs: [], stT: 2, flashT: 0, gust: { t: 4, on: false, dir: 1 }, powT: 0, shieldT: 0, slashT: 0, glowT: 0, biteT: 1, distT: 3, hudT: 0, bondT: 2,
     player: { x: (m.start.x + 0.5) * TILE, y: (m.start.y + 0.85) * TILE, dirX: 0, fx: 1, fy: 0, moving: false }
   };
   scene.bx = scene.player.x - 12; scene.by = scene.player.y;
+  scene.buddyMax = D.balance.companion.hp || 5; scene.buddyHp = scene.buddy ? (run && run.buddyHp != null ? run.buddyHp : scene.buddyMax) : 0;
+  scene.power = run && run.power && powerDef(run.power.id) ? { ...run.power } : null;
   let eggs = save.eggs || 0;
   if (run && run.sec !== id) { run.sec = id; run.secSwitches = 0; } // the free switches start fresh in each level
   scene.level = adv ? levelNo(id) : 0; scene.free = adv ? freeSwitches(scene.level) : 0;
@@ -171,6 +178,7 @@ function enterMap(id, quiet, buddy, run) {
   mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false;
   updateHud();
   if (!quiet) toast(adv ? `${adv.name}: ${m.name} (${adv.sections.indexOf(id) + 1} of ${adv.sections.length})` : m.name);
+  if (!quiet && WEATHER_TIP[m.weather]) toast(WEATHER_TIP[m.weather], 5200);
 }
 function makeObj(o) {
   const c = { ...o, tx: o.x, ty: o.y, px: (o.x + 0.5) * TILE, py: (o.y + 0.5) * TILE };
@@ -214,7 +222,7 @@ function tileSolid(ch, forPlayer, overGap) {
   return false;
 }
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
-const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', ...OBSTACLES];
+const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
 const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[scene.buddy.form.split('_')[1]] : null;
 function solidObjAt(tx, ty) {
@@ -241,13 +249,16 @@ const fmtTime = t => { t = Math.floor(t); return Math.floor(t / 60) + ':' + Stri
 function updateHud() {
   const ch = curChar(), lvl = scene && scene.kind === 'level';
   $('who').textContent = `${ch.name} · ${sideWord(ch)} spirit`;
-  const r = lvl && scene.run, a = lvl && scene.adv;
-  $('status').innerHTML = lvl
-    ? `<span class="heart">${'♥'.repeat(Math.max(0, scene.hearts))}</span>${scene.keys ? ` <span class="key">Key ×${scene.keys}</span>` : ''}${scene.buddy ? ` · with ${scene.buddy.name}` : ''}` +
-      (r ? `<div class="run">Score ${r.score} · ${fmtTime(r.time)} · Level ${scene.level} · Switches ${r.secSwitches}/${scene.free}</div>` : '') +
-      (r && a && a.next ? `<div class="meter" title="Time as the light spirit against time as the shadow spirit"><i style="width:${Math.round(100 * (r.lightT + 0.5) / (r.lightT + r.darkT + 1))}%"></i><b></b></div>` : '') : '';
+  const r = lvl && scene.run, a = lvl && scene.adv, coins = `<span class="coin">● ${save.coins || 0}</span>`;
+  const pw = lvl && scene.power && powerDef(scene.power.id), bh = Math.max(0, scene ? scene.buddyHp : 0);
+  $('status').innerHTML = !scene ? '' : lvl
+    ? `<span class="heart">${'♥'.repeat(Math.max(0, scene.hearts))}</span>${scene.keys ? ` <span class="key">Key ×${scene.keys}</span>` : ''}${scene.buddy ? ` · with ${scene.buddy.name} <span class="bhp">${'♥'.repeat(bh)}${'♡'.repeat(Math.max(0, scene.buddyMax - bh))}</span>` : ''}` +
+      (r ? `<div class="run">Score ${r.score} · ${fmtTime(r.time)} · Level ${scene.level} · Switches ${r.secSwitches}/${scene.free} · ${coins}</div>` : `<div class="run">${coins}</div>`) +
+      (pw ? `<div class="run" style="color:${pw.color}">${pw.name}: ${scene.power.uses} use${scene.power.uses === 1 ? '' : 's'} left</div>` : '') +
+      (r && a && a.next ? `<div class="meter" title="Time as the light spirit against time as the shadow spirit"><i style="width:${Math.round(100 * (r.lightT + 0.5) / (r.lightT + r.darkT + 1))}%"></i><b></b></div>` : '') : `<div class="run">${coins} coins</div>`;
   $('btnC').hidden = !lvl;
   const elm = lvl && buddyElement(); $('btnD').hidden = !elm; if (elm) $('btnD').textContent = elm.name;
+  $('btnE').hidden = !pw; if (pw) $('btnE').textContent = pw.effect.name;
 }
 function burst(x, y, color, n = 10, kind = 'spark') {
   for (let i = 0; i < n; i++) {
@@ -271,16 +282,16 @@ function switchChar() {
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep'].includes(o.type)) continue;
+    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap'].includes(o.type)) continue;
     const d = Math.hypot(o.px - px, o.py - py); if (d < bd) { bd = d; best = { kind: o.type, o, x: o.px, y: o.py - 16 }; }
   }
   if (scene.kind === 'garden') for (const c of save.creatures) {
     if (c.cocoon > 0) continue;
-    const d = Math.hypot(c.x - px, c.y - 6 - py) - 8; if (d < Math.min(bd, 21)) { bd = d; best = { kind: 'creature', c, x: c.x, y: c.y - 30 }; }
+    const d = Math.hypot(c.x - px, c.y - 6 - py) - 8; if (d < Math.min(bd, 21)) { bd = d; best = { kind: 'creature', c, x: c.x, y: c.y - 6 - 24 * CS() }; }
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look' };
+const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -341,7 +352,8 @@ function damageEnemy(o, dmg, fx, fy) {
   if (o.hp <= 0) {
     o.gone = true; burst(o.px, o.py, o.def.color, 16); chime([330, 262]);
     if (scene.run) { scene.run.kills++; scene.run.score += o.def.points || 0; }
-    toast(`${o.def.name} defeated. +${o.def.points || 0}`, 1300); updateHud();
+    const cn = o.def.coins != null ? o.def.coins : D.balance.money.enemy; addCoins(cn);
+    toast(`${o.def.name} defeated. +${o.def.points || 0}${cn ? ' and ● ' + cn : ''}`, 1300); updateHud();
   }
 }
 // Enemies notice you, chase, wind up before they hit, and give up if you get far enough away.
@@ -450,10 +462,74 @@ function updateBoss(o, dt) {
   return false;
 }
 
+// ---------- creature health, power items ----------
+// If the creature leaves while it is carrying you over water, vines or a chasm, you are set back on the last solid ground.
+function unstick() { const p = scene.player; if (hitAt(p.x, p.y, true) && scene.safe) { p.x = scene.safe.x; p.y = scene.safe.y; scene.vx = scene.vy = 0; } }
+function hurtBuddy(n = 1) {
+  if (!scene.buddy || scene.buddyInv > 0) return;
+  scene.buddyHp -= n; scene.buddyInv = D.balance.companion.hurtInvuln || 1.5;
+  burst(scene.bx, scene.by - 8, '#ff9db0', 8); beep(160, 0.15, 'triangle', 0.05);
+  if (scene.buddyHp <= 0) {
+    const c = scene.buddy; if (scene.run) scene.run.out.push(c.id);
+    scene.buddy = null; scene.buddyHp = 0; unstick(); chime([392, 330, 262]);
+    toast(`${c.name} is worn out and heads home to the garden to rest. You go on without it.`, 5200);
+  } else if (scene.buddyHp === 1) toast(`${scene.buddy.name} is nearly worn out.`, 2200);
+  updateHud();
+}
+function usePower(n) {
+  const pd = powerDef(scene.power.id); scene.power.uses -= n;
+  if (scene.power.uses <= 0) { scene.power = null; toast(`The ${pd.name} is used up. Your own attack is back.`, 2800); }
+  updateHud();
+}
+// A power item replaces the action attack of whichever spirit you are playing.
+function powerAttack() {
+  const pd = powerDef(scene.power.id), a = pd.attack, p = scene.player;
+  scene.cdA = a.cooldown;
+  if (a.kind === 'chain') {
+    const hit = [], pts = [p.x, p.y - 9]; let fx = p.x, fy = p.y - 9, reach = a.range;
+    for (let i = 0; i < (a.count || 1); i++) {
+      let best = null, bd = reach;
+      for (const o of scene.objs) { if (o.gone || hit.includes(o) || (o.type !== 'enemy' && o.type !== 'boss')) continue; const d = Math.hypot(o.px - fx, o.py - fy); if (d < bd) { bd = d; best = o; } }
+      if (!best) break;
+      hit.push(best); pts.push(best.px, best.py); fx = best.px; fy = best.py; reach = a.range * 0.8;
+    }
+    if (!hit.length) { scene.cdA = 0.2; beep(140, 0.06); return; } // nothing in reach: no use is spent
+    scene.arcs.push({ pts, life: 0.22, color: pd.color }); beep(1500, 0.09, 'sawtooth', 0.05);
+    for (const o of hit) { if (o.type === 'boss') hitBoss(o, a.damage, p.x, p.y - 9); else damageEnemy(o, a.damage, p.x, p.y - 9); }
+  } else {
+    const n = a.count || 1, base = Math.atan2(p.fy, p.fx);
+    for (let i = 0; i < n; i++) {
+      const ang = base + (i - (n - 1) / 2) * 0.26, c = Math.cos(ang), sn = Math.sin(ang);
+      scene.shots.push({ x: p.x + c * 8, y: p.y - 9 + sn * 8, vx: c * a.speed, vy: sn * a.speed, life: a.range / a.speed, color: pd.color, mine: true, bolt: true, power: true, dmg: a.damage, freeze: a.freeze || 0 });
+    }
+    beep(a.kind === 'freeze' ? 1500 : 700, 0.08, 'triangle', 0.05);
+  }
+  usePower(1);
+}
+// The extra move a power item adds, on its own button.
+function doEffect() {
+  if (!scene.power || scene.cdE > 0) return;
+  const pd = powerDef(scene.power.id), e = pd.effect, p = scene.player, cy = p.y - 7;
+  scene.cdE = e.cooldown; scene.powT = 0.5; scene.powCol = pd.color; scene.powR = e.radius;
+  burst(p.x, cy, pd.color, 18); beep(e.kind === 'ring' ? 200 : 900, 0.3, 'triangle', 0.06);
+  for (const o of scene.objs) {
+    if (o.gone) continue;
+    const dx = o.px - p.x, dy = o.py - cy, d = Math.hypot(dx, dy) || 1;
+    if (o.type === 'enemy' && d < e.radius) {
+      if (e.kind === 'ring') damageEnemy(o, e.damage, p.x, cy);
+      else if (e.kind === 'freezeAll') { o.stun = Math.max(o.stun || 0, e.time); o.wind = 0; burst(o.px, o.py, pd.color, 6); }
+      else if (e.kind === 'gust') { for (let i = 0; i < 8; i++) moveEnemy(o, dx / d * e.push / 8, dy / d * e.push / 8); o.stun = Math.max(o.stun || 0, 0.6); o.wind = 0; }
+    } else if (o.type === 'boss' && d < e.radius + 16) { if (e.kind === 'ring') hitBoss(o, e.damage, p.x, cy); else o.slowT = e.time || 2; }
+  }
+  if (e.kind === 'gust') { scene.invuln = Math.max(scene.invuln, e.time); scene.shots = scene.shots.filter(q => q.mine || Math.hypot(q.x - p.x, q.y - cy) > e.radius); }
+  usePower(e.cost || 1);
+}
+
 // Action button with nothing to interact with: the shadow spirit strikes, the light spirit shields.
 function doPrimary() {
   const C = D.balance.combat, p = scene.player;
   if (scene.cdA > 0) return;
+  if (scene.power) { powerAttack(); return; }
   if (curChar().side === 'dark') {
     scene.cdA = C.strikeCooldown; scene.slashT = 0.18; beep(180, 0.08, 'sawtooth', 0.05);
     const cx = p.x + p.fx * 12, cy = p.y - 7 + p.fy * 12;
@@ -499,7 +575,7 @@ function doPower() {
   const el = buddyElement(), E = D.balance.elements, p = scene.player;
   if (!el) { if (!scene.powHint) { scene.powHint = true; toast(scene.buddy ? `${scene.buddy.name} has no element. Runners, swimmers, climbers and flyers do.` : 'Element powers come from an evolved creature at your side.', 2600); } return; }
   if (scene.cdD > 0) return;
-  scene.cdD = E.cooldown; scene.powT = 0.5; scene.powCol = el.color; beep(el.clears === 'boulder' ? 90 : 500, 0.25, el.clears === 'fog' ? 'sine' : 'triangle', 0.06);
+  scene.cdD = E.cooldown; scene.powT = 0.5; scene.powCol = el.color; scene.powR = E.radius; beep(el.clears === 'boulder' ? 90 : 500, 0.25, el.clears === 'fog' ? 'sine' : 'triangle', 0.06);
   burst(scene.bx, scene.by - 12, el.color, 14);
   const near = o => Math.hypot(o.px - p.x, o.py - (p.y - 7)) < E.radius + (o.type === 'boss' ? 16 : 0);
   let cleared = 0, wrong = null;
@@ -530,9 +606,26 @@ function updateWorld(dt) {
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
   if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; }
-  step(p, input.x * sp * dt, 0, dt); step(p, 0, input.y * sp * dt, dt);
+  let mx = input.x * sp, my = input.y * sp;
+  const wz = lvl ? scene.map.weather : null, WB = D.balance.weather;
+  if (wz === 'snow') {
+    // on snow you keep your speed: quick to get going, slow to stop or turn once you are moving fast
+    const cur = Math.hypot(scene.vx, scene.vy), fast = cur > sp * WB.snowSlideAbove, speedingUp = Math.hypot(mx, my) > cur && scene.vx * mx + scene.vy * my > 0;
+    const k = Math.min(1, dt * (fast ? WB.snowGrip * (speedingUp ? 3 : 1) : 14));
+    scene.vx += (mx - scene.vx) * k; scene.vy += (my - scene.vy) * k; mx = scene.vx; my = scene.vy;
+    if (fast && !p.moving && Math.random() < 0.4) scene.parts.push({ x: p.x, y: p.y, vx: 0, vy: -6, life: 0.4, color: '#ffffff', kind: 'spark', float: true });
+  }
+  if (wz === 'sand') {
+    const G = scene.gust; G.t -= dt;
+    if (G.t <= 0) { if (G.on) { G.on = false; G.t = WB.gustEvery; } else { G.on = true; G.t = WB.gustTime; G.dir = Math.random() < 0.5 ? -1 : 1; beep(90, 0.5, 'sawtooth', 0.03); } }
+    if (G.on) mx += G.dir * WB.gustPush;
+  }
+  const ox = p.x, oy = p.y;
+  step(p, mx * dt, 0, dt); step(p, 0, my * dt, dt);
+  if (wz === 'snow') { if (p.x === ox) scene.vx = 0; if (p.y === oy) scene.vy = 0; }
+  if (lvl) { const b = scene.buddy; scene.buddy = null; if (!hitAt(p.x, p.y, true)) scene.safe = { x: p.x, y: p.y }; scene.buddy = b; }
   if (!scene.blockHit) scene.pushT = 0;
-  for (const k of ['invuln', 'cdA', 'cdC', 'cdD', 'powT', 'shieldT', 'slashT', 'glowT']) if (scene[k] > 0) scene[k] -= dt;
+  for (const k of ['invuln', 'cdA', 'cdC', 'cdD', 'cdE', 'buddyInv', 'flashT', 'powT', 'shieldT', 'slashT', 'glowT']) if (scene[k] > 0) scene[k] -= dt;
   if (scene.run) {
     // time as each spirit decides the next stage; a companion of the same side makes its seconds count for more
     const side = curChar().side, bonus = buddyAlign() === side ? D.balance.path.companionBonus : 1;
@@ -575,6 +668,14 @@ function updateWorld(dt) {
         toast(`Keepsake found: ${kd.name}! Place it in your garden from the Bag.${scene.run ? ' +' + D.balance.score.keepsake : ''}`, 4200);
       }
     }
+    else if (o.type === 'coin') { if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) { o.gone = true; addCoins(o.value || D.balance.money.coin); beep(1320, 0.06, 'triangle', 0.05); burst(o.px, o.py, '#ffd84a', 5); updateHud(); } }
+    else if (o.type === 'power') {
+      if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) {
+        const pd = powerDef(o.id); o.gone = true;
+        if (pd) { scene.power = { id: pd.id, uses: pd.uses }; chime([523, 784, 1175]); burst(o.px, o.py, pd.color, 16); updateHud();
+          toast(`${pd.name}! Your attack becomes ${pd.attack.name} for ${pd.uses} uses. ${input.touch ? 'The new button' : 'The R key'} does ${pd.effect.name} (costs ${pd.effect.cost}).`, 5600); }
+      }
+    }
     else if (o.type === 'key') { if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) { o.gone = true; scene.keys++; toast('You found a key.'); chime([880, 1175]); updateHud(); } }
     else if (o.type === 'enemy') {
       if (scene.shieldT > 0) {
@@ -601,13 +702,14 @@ function updateWorld(dt) {
         if (o.gone || q.life <= 0) continue;
         if (o.type === 'enemy' && Math.hypot(o.px - q.x, o.py - q.y) < 11) {
           q.life = 0;
-          if (q.bolt && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
-          else damageEnemy(o, q.bolt ? D.balance.combat.boltDamage : 1, q.x - q.vx, q.y - q.vy);
+          if (q.bolt && !q.power && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
+          else { damageEnemy(o, q.dmg || (q.bolt ? D.balance.combat.boltDamage : 1), q.x - q.vx, q.y - q.vy); if (q.freeze && !o.gone) { o.stun = Math.max(o.stun || 0, q.freeze); o.wind = 0; burst(o.px, o.py, q.color, 6); } }
         }
-        else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, D.balance.combat.boltDamage, q.x, q.y); else crackBoss(o); }
+        else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, q.dmg || D.balance.combat.boltDamage, q.x, q.y); else crackBoss(o); }
       }
       continue;
     }
+    if (scene.buddy && scene.buddyInv <= 0 && q.life > 0 && Math.hypot(q.x - scene.bx, q.y - (scene.by - 7)) < 8) { q.life = 0; hurtBuddy(); continue; }
     const d = Math.hypot(q.x - p.x, q.y - (p.y - 8));
     if (scene.shieldT > 0 && d < 18) {
       const v = Math.hypot(q.vx, q.vy) * 1.5, s = q.src && !q.src.gone ? q.src : null;
@@ -644,6 +746,28 @@ function updateWorld(dt) {
     }
   }
 
+  // the creature can be hurt too: by anything that touches it
+  if (scene.buddy && scene.buddyInv <= 0) {
+    const bx = scene.bx, by = scene.by - 7;
+    if (scene.objs.some(o => !o.gone && ((o.type === 'enemy' && !(o.stun > 0) && !o.def.shoots && Math.hypot(o.px - bx, o.py - by) < 11) || (o.type === 'boss' && o.woke && !(o.daze > 0) && Math.hypot(o.px - bx, o.py - by) < 20)))) hurtBuddy();
+  }
+  if (wz === 'storm') {
+    scene.stT -= dt;
+    if (scene.stT <= 0) { scene.stT = WB.lightningEvery * (0.7 + Math.random() * 0.6); scene.strikes.push({ x: p.x + (Math.random() - 0.5) * 90, y: p.y - 7 + (Math.random() - 0.5) * 70, t: WB.lightningWarn }); }
+    for (const st of scene.strikes) {
+      st.t -= dt;
+      if (st.t <= 0 && !st.done) {
+        st.done = true; st.fade = 0.25; scene.flashT = 0.12; beep(70, 0.3, 'sawtooth', 0.07); burst(st.x, st.y, '#fff7b0', 14);
+        const R = WB.lightningRadius;
+        for (const o of scene.objs) if (!o.gone && o.type === 'enemy' && Math.hypot(o.px - st.x, o.py - st.y) < R) damageEnemy(o, 1, st.x, st.y);
+        if (scene.buddy && Math.hypot(scene.bx - st.x, scene.by - 7 - st.y) < R) hurtBuddy();
+        if (Math.hypot(p.x - st.x, p.y - 7 - st.y) < R && scene.invuln <= 0 && scene.shieldT <= 0 && hurt({ x: st.x, y: st.y })) return;
+      } else if (st.done) st.fade -= dt;
+    }
+    scene.strikes = scene.strikes.filter(st => !st.done || st.fade > 0);
+  }
+  for (const a of scene.arcs) a.life -= dt; scene.arcs = scene.arcs.filter(a => a.life > 0);
+
   const near = nearest();
   scene.near = near;
   if (input.aPressed) {
@@ -653,6 +777,7 @@ function updateWorld(dt) {
   }
   if (input.cPressed && lvl) doSkill();
   if (input.dPressed && lvl) doPower();
+  if (input.ePressed && lvl) doEffect();
 }
 
 // ---------- relationships between creatures ----------
@@ -726,6 +851,35 @@ function interact(n) {
     openPanel(kd.name, keepText(kd), [{ label: 'Put it away', fn: () => { save.keeps[kd.id] = null; n.o.gone = true; persist(); closePanel(); toast(`${kd.name} is back in your Bag.`); } }, { label: 'Leave it here' }]);
   }
   else if (n.kind === 'raceGate') racePanel();
+  else if (n.kind === 'shop') shopPanel();
+  else if (n.kind === 'swap') swapPanel();
+}
+
+// ---------- money: the garden shop and the swap arches ----------
+function shopPanel() {
+  const M = D.balance.money, btns = [];
+  for (const sh of D.items.shop || []) {
+    let name, desc, icon, owned = false, why = 'owned', buy;
+    if (sh.kind === 'keepsake') { const kd = keepDef(sh.id); if (!kd) continue; name = kd.name; desc = keepText(kd); owned = sh.id in save.keeps; icon = iconCanvas(30, 26, g => drawObject(g, { type: 'keep' }, 13, 13, 0, { def: kd })); buy = () => { save.keeps[sh.id] = null; }; }
+    else if (sh.kind === 'food') { const it = itemById(sh.id); if (!it) continue; name = it.name; desc = `Food for your creatures. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon(it, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
+    else if (sh.kind === 'egg') { name = 'A new egg'; desc = 'Another creature to raise.'; owned = save.creatures.length + (save.eggs || 0) >= (M.maxCreatures || 4); why = 'the garden is full'; icon = iconCanvas(30, 34, g => drawCreature(g, { stage: 'egg', body: D.creatures.base.color }, 17, 30, 1, 0)); buy = () => { save.eggs = (save.eggs || 0) + 1; spawnEgg(); }; }
+    else continue;
+    btns.push({ icon, wide: true, disabled: owned || save.coins < sh.price, label: `${name} · ${owned ? why : '● ' + sh.price}<small>${desc}</small>`,
+      fn: () => { save.coins -= sh.price; buy(); persist(); chime([784, 1047]); updateHud(); shopPanel(); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Keepsakes.' : ''}`, 2800); } });
+  }
+  btns.push({ label: 'Leave', wide: true });
+  openPanel('Garden shop', `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">Coins come from levels, beaten enemies and finished stages. Garden pieces go to your Bag under Keepsakes, and you place them where you like.</div>`, btns);
+}
+function swapPanel() {
+  const M = D.balance.money, out = (scene.run && scene.run.out) || [];
+  const adults = save.creatures.filter(c => c.stage === 'adult' && !(c.cocoon > 0) && c !== scene.buddy);
+  let body = `Call a different creature to your side for <span class="coin">● ${M.swap}</span>. You have <span class="coin">● ${save.coins}</span>.<div class="dim">${scene.buddy ? scene.buddy.name + ' goes home safely.' : 'No creature is with you right now.'} The one you call arrives at full health. A creature whose health ran out is resting until your next adventure.</div>`;
+  if (!adults.length) body += '<div style="margin-top:6px"><b>You have no other fully evolved creature to call.</b></div>';
+  const btns = adults.map(c => { const tired = out.includes(c.id); return { icon: creatureIcon(c, 34), wide: true, disabled: tired || save.coins < M.swap,
+    label: `Call ${c.name}${tired ? ' (resting)' : ' · ● ' + M.swap}<small>${CR.companionPerks(D, c).join(' ')}</small>`,
+    fn: () => { save.coins -= M.swap; scene.buddy = c; scene.buddyHp = scene.buddyMax; scene.buddyInv = 1; scene.bx = scene.player.x - 12; scene.by = scene.player.y; unstick(); closePanel(); persist(); updateHud(); chime([523, 659, 880]); toast(`${c.name} arrives at full health.`, 2600); } }; });
+  btns.push({ label: 'Not now', wide: true });
+  openPanel('Swap arch', body, btns);
 }
 
 // ---------- keepsakes in the garden ----------
@@ -753,7 +907,7 @@ function keepsPanel() {
   const btns = own.map(kd => ({ icon: iconCanvas(30, 26, g => drawObject(g, { type: 'keep' }, 13, 13, 0, { def: kd })), wide: true,
     label: `${kd.name}${save.keeps[kd.id] ? ' (in the garden)' : ''}<small>${keepText(kd)}${inGarden ? ' Tap to place it where you stand.' : ''}</small>`, fn: () => inGarden ? placeKeep(kd.id) : keepsPanel() }));
   btns.push({ label: 'Back', fn: bagPanel, wide: true });
-  openPanel('Keepsakes', own.length ? (inGarden ? 'Stand where you want one, then choose it. Choosing one that is already out moves it. Walk up to a placed keepsake to put it away.' : 'You can place these when you are back in the garden.') : `None found yet. There are ${(D.items.keepsakes || []).length} hidden across the adventures.`, btns);
+  openPanel('Keepsakes', own.length ? (inGarden ? 'Stand where you want one, then choose it. Choosing one that is already out moves it. Walk up to a placed keepsake to put it away.' : 'You can place these when you are back in the garden.') : 'None yet. Some are hidden in the adventures, and the garden shop sells others.', btns);
 }
 
 // Choose who comes along. Only fully evolved creatures can leave the garden.
@@ -796,7 +950,7 @@ function exitPanel() {
   const i = a.sections.indexOf(scene.id), next = a.sections[i + 1];
   if (!next) { finishRun(); return; }
   openPanel(`${scene.map.name} cleared`, `Section ${i + 1} of ${a.sections.length} done. Your score, time, hearts and switches carry on.<div class="dim">Next: ${D.maps[next].name}. Going home now keeps what you found, but the run is not scored.</div>`, [
-    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.found += scene.found; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
+    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.found += scene.found; r.buddyHp = scene.buddyHp; r.power = scene.power; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
     { label: 'Go home', fn: () => { closePanel(); leaveToGarden(); } },
     { label: 'Stay here', wide: true }]);
 }
@@ -808,9 +962,10 @@ function finishRun() {
   const rank = total >= a.ranks.gold ? 'Gold' : total >= a.ranks.silver ? 'Silver' : total >= a.ranks.bronze ? 'Bronze' : 'No medal';
   const old = save.best[a.id], isBest = !old || total > old.score;
   if (isBest) save.best[a.id] = { score: total, time: Math.round(r.time), switches: r.switches, rank };
+  const M = D.balance.money, medal = M[rank.toLowerCase()] || 0, pay = Math.round(total * M.scoreRate) + medal; addCoins(pay); updateHud();
   chime(rank === 'No medal' ? [523, 659] : [523, 659, 784, 1047, 1319]);
   const row = (l, v) => `<span>${l}</span><b>${v}</b>`;
-  let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${scene.hearts})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}</div>` +
+  let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${scene.hearts})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}${row(`Coins for this finish${medal ? ' (with the ' + rank + ' bonus)' : ''}`, '● +' + pay)}</div>` +
     `<div style="margin-top:6px">${isBest ? '<b>New best!</b>' : `Your best is ${old.score}.`} Bronze ${a.ranks.bronze} · Silver ${a.ranks.silver} · Gold ${a.ranks.gold}</div>`;
   r.found += scene.found; scene.found = 1;
   const btns = []; let saved = false;
@@ -824,7 +979,7 @@ function finishRun() {
       const why = side === 'tie' ? 'You walked evenly between light and dark' : side === 'light' ? 'You spent more time in the light' : 'You spent more time in the dark';
       body += `<div class="meter big"><i style="width:${Math.round(100 * L / ((L + K) || 1))}%"></i><b></b></div><div class="dim">Light ${fmtTime(L)} · Dark ${fmtTime(K)}.${bonus}</div>` +
         `<div style="margin-top:4px"><b>${why}, so the path leads to ${nx.name}.</b></div>`;
-      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.found = r.found;
+      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.found = r.found; run.out = r.out || []; run.buddyHp = scene.buddyHp; run.power = scene.power;
       setCheckpoint(nx.sections[0], run, hearts, buddy); saved = true;
       body += `<div class="dim">Your place is saved at the start of ${nx.name}.</div>`;
       btns.push({ label: `Go on to ${nx.name}`, wide: true, fn: () => { closePanel(); persist(); enterMap(nx.sections[0], false, buddy, { ...run }); } });
@@ -934,6 +1089,7 @@ function finishEvolve(c) {
 function bagPanel() {
   const body = document.createElement('div');
   const sec = (title) => { const h = document.createElement('div'); h.className = 'dim'; h.textContent = title; body.append(h); const d = document.createElement('div'); d.className = 'chips'; body.append(d); return d; };
+  sec('Coins').innerHTML = `<span class="chip coin">● ${save.coins || 0}</span>`;
   const items = sec('Food and animals');
   let any = false;
   for (const kind of ['foods', 'animals']) for (const it of D.items[kind]) if (save.bag[it.id] > 0) { any = true; const ch = document.createElement('span'); ch.className = 'chip'; ch.append(itemIcon(it, 22), `${it.name} ×${save.bag[it.id]}`); items.append(ch); }
@@ -945,13 +1101,13 @@ function bagPanel() {
   const won = D.races.courses.flatMap(co => D.races.difficulties.filter(d => save.medals[co.id + '_' + d.id]).map(d => `${co.name}: ${d.name}`));
   md.textContent = won.length ? won.join(' · ') : 'None yet.';
   const help = document.createElement('div'); help.className = 'dim';
-  help.textContent = input.touch ? 'Stick: move. A: act, strike or fire a bolt. Skill: dash or shield. Power: your creature\'s element. Switch: change spirit.' : 'Arrow keys or WASD: move. Space: act, strike or fire a bolt. C: dash or shield. V: your creature\'s element. X: change spirit.';
+  help.textContent = input.touch ? 'Stick: move. A: act, strike or fire a bolt. Skill: dash or shield. Power: your creature\'s element. Switch: change spirit. A power item adds one more button for its extra move.' : 'Arrow keys or WASD: move. Space: act, strike or fire a bolt. C: dash or shield. V: your creature\'s element. X: change spirit. R: the extra move of a power item.';
   body.append(help);
   if (Object.keys(save.best).length) { const b = sec('Best adventure scores'); b.textContent = D.adventures.filter(a => save.best[a.id]).map(a => `${a.name}: ${save.best[a.id].score} (${save.best[a.id].rank})`).join(' · '); }
   const nk = Object.keys(save.keeps).length;
   openPanel('Bag', body, [
     { label: 'Close' },
-    { label: `Keepsakes<small>${nk} of ${(D.items.keepsakes || []).length} found</small>`, fn: keepsPanel },
+    { label: `Keepsakes<small>${nk} of ${(D.items.keepsakes || []).length} owned</small>`, fn: keepsPanel },
     { label: `Sound: ${soundOn ? 'on' : 'off'}`, fn: () => { soundOn = !soundOn; bagPanel(); } },
     { label: 'Start over', wide: true, fn: () => openPanel('Start over?', 'This erases your creatures, bag and medals on this device.', [
       { label: 'Erase everything', fn: () => { localStorage.removeItem(SAVE_KEY); save = loadSave(); closePanel(); enterMap('garden'); } }, { label: 'Cancel', fn: bagPanel }]) }]);
@@ -1081,10 +1237,14 @@ function renderWorld(dt) {
       } });
       continue;
     }
-    list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit }) });
+    list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, def: o.type === 'power' ? powerDef(o.id) : null }) });
   }
-  if (scene.kind === 'garden') for (const c of save.creatures) list.push({ y: c.y, f: () => drawCreature(ctx, CR.look(D, c), c.x, c.y, 1.15, time, { phase: c.x }) });
-  if (scene.buddy) list.push({ y: scene.by - 0.1, f: () => drawCreature(ctx, CR.look(D, scene.buddy), scene.bx, scene.by, 1.05, time * (p.moving ? 2.4 : 1), { noShadow: tileAt(Math.floor(scene.bx / TILE), Math.floor((scene.by - 3) / TILE)) === '~' }) });
+  if (scene.kind === 'garden') for (const c of save.creatures) list.push({ y: c.y, f: () => drawCreature(ctx, CR.look(D, c), c.x, c.y, 1.15 * CS(), time, { phase: c.x }) });
+  if (scene.buddy) list.push({ y: scene.by - 0.1, f: () => {
+    if (scene.buddyInv > 0 && Math.floor(time * 12) % 2) return; // blinks after a hit
+    drawCreature(ctx, CR.look(D, scene.buddy), scene.bx, scene.by, 1.05 * CS(), time * (p.moving ? 2.4 : 1), { noShadow: tileAt(Math.floor(scene.bx / TILE), Math.floor((scene.by - 3) / TILE)) === '~' });
+    if (scene.buddyHp < scene.buddyMax) for (let i = 0; i < scene.buddyMax; i++) { ctx.fillStyle = i < scene.buddyHp ? '#7fe08a' : 'rgba(0,0,0,0.45)'; ctx.fillRect(scene.bx - scene.buddyMax * 2 + i * 4, scene.by - 8 - 22 * CS(), 3, 2.2); }
+  } });
   const blink = scene.invuln > 0 && Math.floor(time * 12) % 2;
   list.push({ y: p.y, f: () => drawSpirit(ctx, curChar(), p.x, p.y, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }) });
   list.sort((a, b) => a.y - b.y); for (const e of list) e.f();
@@ -1103,17 +1263,43 @@ function renderWorld(dt) {
   for (const q of scene.shots) { ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, 3.2, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 6.283); ctx.fill(); }
   if (scene.slashT > 0) { const a = Math.atan2(p.fy, p.fx); ctx.globalAlpha = clamp(scene.slashT / 0.18, 0, 1); ctx.strokeStyle = glowCol; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(p.x, p.y - 8, 18, a - 0.95, a + 0.95); ctx.stroke(); ctx.globalAlpha = 1; }
   if (scene.shieldT > 0) { ctx.globalAlpha = 0.18; ctx.fillStyle = glowCol; ctx.beginPath(); ctx.arc(p.x, p.y - 11, 16, 0, 6.283); ctx.fill(); ctx.globalAlpha = 0.6 + 0.3 * Math.sin(time * 18); ctx.strokeStyle = glowCol; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
-  if (scene.powT > 0) { const k = 1 - scene.powT / 0.5; ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = scene.powCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y - 8, D.balance.elements.radius * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = (1 - k) * 0.25; ctx.fillStyle = scene.powCol; ctx.fill(); ctx.globalAlpha = 1; }
+  if (scene.powT > 0) { const k = 1 - scene.powT / 0.5; ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = scene.powCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y - 8, (scene.powR || D.balance.elements.radius) * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = (1 - k) * 0.25; ctx.fillStyle = scene.powCol; ctx.fill(); ctx.globalAlpha = 1; }
   if (scene.glowT > 0) { const k = 1 - scene.glowT / 0.45; ctx.globalAlpha = 1 - k; ctx.strokeStyle = glowCol; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y - 8, D.balance.combat.glowRadius * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
 
+  for (const a of scene.arcs) { ctx.globalAlpha = clamp(a.life / 0.22, 0, 1); ctx.strokeStyle = a.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a.pts[0], a.pts[1]); for (let i = 2; i < a.pts.length; i += 2) ctx.lineTo(a.pts[i] + Math.sin(time * 60 + i) * 2, a.pts[i + 1] + Math.cos(time * 50 + i) * 2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
+  for (const st of scene.strikes) {
+    const R = D.balance.weather.lightningRadius;
+    if (!st.done) { const k = 1 - st.t / D.balance.weather.lightningWarn; ctx.globalAlpha = 0.25 + 0.2 * Math.sin(time * 24); ctx.fillStyle = '#fff36a'; ctx.beginPath(); ctx.arc(st.x, st.y, R, 0, 6.283); ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff36a'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.beginPath(); ctx.arc(st.x, st.y, R * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
+    else { ctx.globalAlpha = clamp(st.fade / 0.25, 0, 1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(st.x + 14, st.y - 150); ctx.lineTo(st.x - 6, st.y - 90); ctx.lineTo(st.x + 8, st.y - 50); ctx.lineTo(st.x, st.y); ctx.stroke(); ctx.globalAlpha = 1; }
+  }
   if (scene.near && !input.locked) {
     const n = scene.near, yy = n.y + Math.sin(time * 6) * 1.5;
     ctx.fillStyle = P.uiAccent; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(n.x - 4, yy - 5); ctx.lineTo(n.x + 4, yy - 5); ctx.lineTo(n.x, yy); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
+  // weather, drawn over the whole screen
+  const wz = scene.kind === 'level' ? scene.map.weather : null;
+  if (wz === 'snow') {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 70; i++) { const fx = ((i * 97.13 + time * (6 + i % 4 * 3) + Math.sin(time * 0.8 + i) * 8) % W + W) % W, fy = (i * 53.7 + time * (22 + i % 5 * 7)) % H; ctx.beginPath(); ctx.arc(fx, fy, 0.8 + (i % 3) * 0.45, 0, 6.283); ctx.fill(); }
+  } else if (wz === 'storm') {
+    ctx.fillStyle = 'rgba(18,22,60,0.24)'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(190,210,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < 60; i++) { const fx = ((i * 71.3 - time * 80) % W + W) % W, fy = (i * 37.9 + time * 430) % H; ctx.moveTo(fx, fy); ctx.lineTo(fx - 3, fy + 9); }
+    ctx.stroke();
+    if (scene.flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${clamp(scene.flashT / 0.12, 0, 1) * 0.5})`; ctx.fillRect(0, 0, W, H); }
+  } else if (wz === 'sand') {
+    const G = scene.gust, sx = p.x - cx, sy = p.y - 12 - cy, sight = D.balance.weather.sandSight, soon = !G.on && G.t < 0.9;
+    const gr = ctx.createRadialGradient(sx, sy, sight * 0.55, sx, sy, sight * 1.5); gr.addColorStop(0, 'rgba(170,120,70,0.10)'); gr.addColorStop(1, 'rgba(150,100,55,0.93)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = `rgba(255,225,170,${G.on ? 0.7 : soon ? 0.45 : 0.2})`; ctx.lineWidth = 1; ctx.beginPath();
+    const dir = G.on || soon ? G.dir : 1, spd = G.on ? 420 : soon ? 160 : 40, len = G.on ? 16 : 7;
+    for (let i = 0; i < (G.on ? 50 : 24); i++) { const fx = ((i * 83.7 + dir * time * spd) % W + W) % W, fy = (i * 41.3 + Math.sin(time + i) * 4 + H) % H; ctx.moveTo(fx, fy); ctx.lineTo(fx - dir * len, fy); }
+    ctx.stroke();
+  }
   const dark = curChar().side === 'dark', lvl = scene.kind === 'level';
-  const label = scene.near ? (scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (dark ? 'Strike' : 'Bolt') : 'A';
+  const label = scene.near ? (scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (scene.power ? powerDef(scene.power.id).attack.name : dark ? 'Strike' : 'Bolt') : 'A';
   if ($('btnA').textContent !== label) $('btnA').textContent = label;
   const skill = dark ? 'Dash' : 'Shield'; if ($('btnC').textContent !== skill) $('btnC').textContent = skill;
 }

@@ -91,5 +91,79 @@
       "gold": 1900
     },
     "next": null
+  },
+  {
+    "id": "canyon",
+    "name": "Emberwall Canyon",
+    "sections": [
+      "canyon1",
+      "canyon2",
+      "canyon3"
+    ],
+    "requires": null,
+    "about": "Red rock walls, a turquoise river and a narrow slot canyon. Coins and power items are tucked into the side rooms. Where it leads next depends on the weather you walk toward: light finds snow, dark finds dust.",
+    "parTime": 360,
+    "parSwitches": 6,
+    "ranks": {
+      "bronze": 1500,
+      "silver": 2400,
+      "gold": 3300
+    },
+    "next": {
+      "light": "frost",
+      "tie": "mesa",
+      "dark": "dust"
+    }
+  },
+  {
+    "id": "frost",
+    "name": "Frostcap Rim",
+    "sections": [
+      "frost1"
+    ],
+    "requires": null,
+    "about": "Snow on the canyon rim. Once you are up to speed you slide, so move in short steps near trouble.",
+    "parTime": 150,
+    "parSwitches": 3,
+    "ranks": {
+      "bronze": 900,
+      "silver": 1400,
+      "gold": 1900
+    },
+    "next": null
+  },
+  {
+    "id": "mesa",
+    "name": "Thunder Mesa",
+    "sections": [
+      "mesa1"
+    ],
+    "requires": null,
+    "about": "A storm sits on the mesa. Lightning strikes where a ring appears, so step out of the ring.",
+    "parTime": 150,
+    "parSwitches": 3,
+    "ranks": {
+      "bronze": 900,
+      "silver": 1400,
+      "gold": 1900
+    },
+    "next": null
+  },
+  {
+    "id": "dust",
+    "name": "Dust Hollow",
+    "sections": [
+      "dust1"
+    ],
+    "requires": null,
+    "about": "A sandstorm fills the hollow. You cannot see far, and gusts shove you sideways.",
+    "parTime": 150,
+    "parSwitches": 3,
+    "ranks": {
+      "bronze": 900,
+      "silver": 1400,
+      "gold": 1900
+    },
+    "next": null
   }
 ]

@@ -1,14 +1,14 @@
 // Keyboard (Mac) and touch (iPhone) controls.
-export const input = { x: 0, y: 0, aPressed: false, bPressed: false, cPressed: false, dPressed: false, locked: false, touch: false };
+export const input = { x: 0, y: 0, aPressed: false, bPressed: false, cPressed: false, dPressed: false, ePressed: false, locked: false, touch: false };
 const keys = new Set();
 const MOVE = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
-const A_KEYS = ['Space', 'Enter', 'KeyZ', 'KeyE'], B_KEYS = ['KeyX', 'ShiftLeft', 'ShiftRight', 'Tab'], C_KEYS = ['KeyC', 'KeyF'], D_KEYS = ['KeyV', 'KeyQ'];
+const A_KEYS = ['Space', 'Enter', 'KeyZ', 'KeyE'], B_KEYS = ['KeyX', 'ShiftLeft', 'ShiftRight', 'Tab'], C_KEYS = ['KeyC', 'KeyF'], D_KEYS = ['KeyV', 'KeyQ'], E_KEYS = ['KeyR', 'KeyG'];
 let stickX = 0, stickY = 0;
 
 export function initInput(onPanelKey) {
   addEventListener('keydown', e => {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if (MOVE[e.code] || A_KEYS.includes(e.code) || B_KEYS.includes(e.code) || C_KEYS.includes(e.code) || D_KEYS.includes(e.code) || e.code === 'Escape') e.preventDefault();
+    if (MOVE[e.code] || A_KEYS.includes(e.code) || B_KEYS.includes(e.code) || C_KEYS.includes(e.code) || D_KEYS.includes(e.code) || E_KEYS.includes(e.code) || e.code === 'Escape') e.preventDefault();
     if (input.locked) { if (!e.repeat) onPanelKey(e.code); return; }
     if (e.repeat) return;
     keys.add(e.code);
@@ -16,6 +16,7 @@ export function initInput(onPanelKey) {
     if (B_KEYS.includes(e.code)) input.bPressed = true;
     if (C_KEYS.includes(e.code)) input.cPressed = true;
     if (D_KEYS.includes(e.code)) input.dPressed = true;
+    if (E_KEYS.includes(e.code)) input.ePressed = true;
   });
   addEventListener('keyup', e => {
     keys.delete(e.code);
@@ -44,6 +45,7 @@ export function initInput(onPanelKey) {
   document.getElementById('btnB').addEventListener('pointerdown', e => { e.preventDefault(); if (!input.locked) input.bPressed = true; });
   document.getElementById('btnD').addEventListener('pointerdown', e => { e.preventDefault(); if (!input.locked) input.dPressed = true; });
   document.getElementById('btnC').addEventListener('pointerdown', e => { e.preventDefault(); if (!input.locked) input.cPressed = true; });
+  document.getElementById('btnE').addEventListener('pointerdown', e => { e.preventDefault(); if (!input.locked) input.ePressed = true; });
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
 }
@@ -55,4 +57,4 @@ export function readMove() {
   if (len > 1) { x /= len; y /= len; }
   input.x = input.locked ? 0 : x; input.y = input.locked ? 0 : y;
 }
-export function endFrame() { input.aPressed = false; input.bPressed = false; input.cPressed = false; input.dPressed = false; }
+export function endFrame() { input.aPressed = false; input.bPressed = false; input.cPressed = false; input.dPressed = false; input.ePressed = false; }

@@ -148,5 +148,125 @@
         "charge": true
       }
     ]
+  },
+  "rimrock": {
+    "name": "Rimrock Colossus",
+    "shape": "stone",
+    "color": "#b5482a",
+    "accent": "#ffb36a",
+    "hp": 10,
+    "speed": 20,
+    "dazeTime": 3.0,
+    "shotSpeed": 85,
+    "chargeSpeed": 160,
+    "points": 700,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.2,
+        "shots": 1,
+        "charge": true
+      },
+      {
+        "every": 2.0,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.5,
+        "shots": 3,
+        "charge": true
+      }
+    ]
+  },
+  "hoarfrost": {
+    "name": "Hoarfrost Warden",
+    "shape": "crystal",
+    "color": "#9fd6f5",
+    "accent": "#ffffff",
+    "hp": 10,
+    "speed": 28,
+    "dazeTime": 2.8,
+    "shotSpeed": 95,
+    "chargeSpeed": 150,
+    "points": 800,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.0,
+        "shots": 3,
+        "charge": false
+      },
+      {
+        "every": 1.8,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.3,
+        "shots": 5,
+        "charge": true
+      }
+    ]
+  },
+  "thunderbriar": {
+    "name": "Thunderbriar",
+    "shape": "thorn",
+    "color": "#4a3a6a",
+    "accent": "#ffe14a",
+    "hp": 9,
+    "speed": 24,
+    "dazeTime": 3.2,
+    "shotSpeed": 80,
+    "chargeSpeed": 150,
+    "points": 600,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.4,
+        "shots": 1,
+        "charge": false
+      },
+      {
+        "every": 2.0,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.6,
+        "shots": 3,
+        "charge": true
+      }
+    ]
+  },
+  "dunewarden": {
+    "name": "Dune Sentinel",
+    "shape": "stone",
+    "color": "#b98a52",
+    "accent": "#ff6a3a",
+    "hp": 12,
+    "speed": 22,
+    "dazeTime": 2.8,
+    "shotSpeed": 80,
+    "chargeSpeed": 175,
+    "points": 800,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.2,
+        "shots": 1,
+        "charge": true
+      },
+      {
+        "every": 1.8,
+        "shots": 3,
+        "charge": true
+      },
+      {
+        "every": 1.4,
+        "shots": 3,
+        "charge": true
+      }
+    ]
   }
 }

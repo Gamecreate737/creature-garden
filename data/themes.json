@@ -43,5 +43,65 @@
       "trunk": "#4a3050",
       "flower": "#ffd9a0"
     }
+  },
+  "redrock": {
+    "name": "Red rock canyon",
+    "colors": {
+      "grass": "#d98a52",
+      "grassAlt": "#d0814a",
+      "path": "#f0c28a",
+      "water": "#2fa8a0",
+      "waterAlt": "#9fe6dc",
+      "wall": "#9c3d24",
+      "wallTop": "#c75a34",
+      "tree": "#5f8a4a",
+      "trunk": "#6b3a22",
+      "flower": "#ffd36a"
+    }
+  },
+  "snow": {
+    "name": "Snowy rim",
+    "colors": {
+      "grass": "#e8f1f8",
+      "grassAlt": "#dde9f3",
+      "path": "#c9d8e6",
+      "water": "#7fb7e6",
+      "waterAlt": "#d6ecff",
+      "wall": "#7f95b3",
+      "wallTop": "#b7c8de",
+      "tree": "#4f7f86",
+      "trunk": "#5a4a42",
+      "flower": "#9fd0ff"
+    }
+  },
+  "storm": {
+    "name": "Storm mesa",
+    "colors": {
+      "grass": "#8a6a52",
+      "grassAlt": "#816249",
+      "path": "#a88a6a",
+      "water": "#2f5f8f",
+      "waterAlt": "#7fa8d0",
+      "wall": "#4a3340",
+      "wallTop": "#6b4a5a",
+      "tree": "#3f5a48",
+      "trunk": "#3a2a22",
+      "flower": "#ffe14a"
+    }
+  },
+  "dustbowl": {
+    "name": "Dust hollow",
+    "colors": {
+      "grass": "#c9a070",
+      "grassAlt": "#c09766",
+      "path": "#ddb98a",
+      "water": "#6a8f7a",
+      "waterAlt": "#a8c7b0",
+      "wall": "#7a4a2e",
+      "wallTop": "#9c6540",
+      "tree": "#7a7a4a",
+      "trunk": "#5a3a22",
+      "flower": "#e86a3a"
+    }
   }
 }

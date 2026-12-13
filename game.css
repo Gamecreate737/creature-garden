@@ -24,7 +24,7 @@ button:disabled { opacity: 0.45; }
 #stick { position: absolute; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 118px; height: 118px; border-radius: 50%;
   background: rgba(255,255,255,0.13); border: 2px solid rgba(255,255,255,0.4); pointer-events: auto; touch-action: none; }
 #knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,0.55); pointer-events: none; }
-#btnA, #btnB, #btnC, #btnD { position: absolute; pointer-events: auto; border-radius: 50%; padding: 0; background: rgba(20,20,42,0.55); border-color: rgba(255,255,255,0.6); touch-action: none; }
+#btnA, #btnB, #btnC, #btnD, #btnE { position: absolute; pointer-events: auto; border-radius: 50%; padding: 0; background: rgba(20,20,42,0.55); border-color: rgba(255,255,255,0.6); touch-action: none; }
 #btnA { right: calc(18px + env(safe-area-inset-right)); bottom: calc(40px + env(safe-area-inset-bottom)); width: 78px; height: 78px; font-size: 15px; border-color: var(--ui-accent); }
 #btnB { right: calc(104px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 62px; height: 62px; font-size: 12px; }
 
@@ -49,7 +49,10 @@ button:disabled { opacity: 0.45; }
 .chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 3px 8px; font-size: 13px; }
 
 #btnC { right: calc(96px + env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 62px; height: 62px; font-size: 12px; }
-#btnC[hidden], #btnD[hidden] { display: none; }
+#btnC[hidden], #btnD[hidden], #btnE[hidden] { display: none; }
+#btnE { right: calc(170px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); width: 54px; height: 54px; font-size: 11px; }
+.coin { color: #ffd84a; font-weight: bold; }
+.bhp { color: #7fe08a; letter-spacing: -1px; }
 #btnD { right: calc(22px + env(safe-area-inset-right)); bottom: calc(128px + env(safe-area-inset-bottom)); width: 58px; height: 58px; font-size: 12px; }
 #rotate { display: none; position: fixed; inset: 0; background: #14142a; z-index: 20; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 20px; padding: 30px; }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }

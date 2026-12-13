@@ -199,6 +199,173 @@
         "kind": "friend",
         "mult": 1.5
       }
+    },
+    {
+      "id": "fountain",
+      "name": "Garden Fountain",
+      "shape": "fountain",
+      "color": "#6fc3ff",
+      "effect": {
+        "kind": "friend",
+        "mult": 1.3
+      }
+    },
+    {
+      "id": "flowerbed",
+      "name": "Flower Bed",
+      "shape": "flowers",
+      "color": "#ff7aa8",
+      "effect": {
+        "kind": "growth",
+        "mult": 1.1
+      }
+    },
+    {
+      "id": "bench",
+      "name": "Garden Bench",
+      "shape": "bench",
+      "color": "#b98d62",
+      "effect": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "banner",
+      "name": "Bright Banner",
+      "shape": "banner",
+      "color": "#ffd23f",
+      "effect": {
+        "kind": "none"
+      }
+    },
+    {
+      "id": "sunstone",
+      "name": "Canyon Sunstone",
+      "shape": "crystal",
+      "color": "#ff9a3a",
+      "effect": {
+        "kind": "growth",
+        "type": "run",
+        "mult": 1.15
+      }
+    }
+  ],
+  "powers": [
+    {
+      "id": "ember",
+      "name": "Ember Seed",
+      "color": "#ff6a2a",
+      "uses": 12,
+      "attack": {
+        "kind": "fan",
+        "name": "Fire fan",
+        "damage": 1,
+        "count": 3,
+        "range": 110,
+        "speed": 170,
+        "cooldown": 0.45
+      },
+      "effect": {
+        "kind": "ring",
+        "name": "Fire ring",
+        "radius": 44,
+        "damage": 2,
+        "cost": 3,
+        "cooldown": 2
+      }
+    },
+    {
+      "id": "frost",
+      "name": "Frost Shard",
+      "color": "#8fe6ff",
+      "uses": 10,
+      "attack": {
+        "kind": "freeze",
+        "name": "Ice shot",
+        "damage": 1,
+        "count": 1,
+        "range": 170,
+        "speed": 200,
+        "cooldown": 0.5,
+        "freeze": 2.5
+      },
+      "effect": {
+        "kind": "freezeAll",
+        "name": "Deep freeze",
+        "radius": 70,
+        "time": 3.5,
+        "cost": 3,
+        "cooldown": 3
+      }
+    },
+    {
+      "id": "storm",
+      "name": "Storm Feather",
+      "color": "#ffe14a",
+      "uses": 10,
+      "attack": {
+        "kind": "chain",
+        "name": "Chain spark",
+        "damage": 1,
+        "count": 3,
+        "range": 90,
+        "cooldown": 0.55
+      },
+      "effect": {
+        "kind": "gust",
+        "name": "Gale burst",
+        "radius": 60,
+        "push": 60,
+        "time": 1.2,
+        "cost": 3,
+        "cooldown": 2.5
+      }
+    }
+  ],
+  "shop": [
+    {
+      "kind": "keepsake",
+      "id": "banner",
+      "price": 40
+    },
+    {
+      "kind": "keepsake",
+      "id": "bench",
+      "price": 60
+    },
+    {
+      "kind": "keepsake",
+      "id": "flowerbed",
+      "price": 90
+    },
+    {
+      "kind": "keepsake",
+      "id": "fountain",
+      "price": 180
+    },
+    {
+      "kind": "food",
+      "id": "sunberry",
+      "price": 12
+    },
+    {
+      "kind": "food",
+      "id": "brainroot",
+      "price": 12
+    },
+    {
+      "kind": "food",
+      "id": "luckleaf",
+      "price": 12
+    },
+    {
+      "kind": "food",
+      "id": "starfruit",
+      "price": 45
+    },
+    {
+      "kind": "egg",
+      "price": 250
     }
   ]
 }

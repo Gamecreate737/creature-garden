@@ -10,7 +10,9 @@
     "S": "shadow gate (dark spirits only)",
     "v": "vine wall (a climber companion crosses; optional side areas only)",
     "o": "chasm (a flyer companion crosses; the shadow spirit can dash over a gap one tile wide)",
-    "obstacles": "fire (water puts it out), bramble (fire burns it), boulder (earth cracks it), fog (wind clears it). A food or animal on the same tile is hidden until the obstacle is cleared."
+    "obstacles": "fire (water puts it out), bramble (fire burns it), boulder (earth cracks it), fog (wind clears it). A food or animal on the same tile is hidden until the obstacle is cleared.",
+    "things": "coin (money), power (a temporary item that changes your attack for a number of uses), swap (an arch that calls a different creature for coins), shop (the garden stall)",
+    "weather": "a map can have weather: snow (you slide), storm (lightning), sand (gusts and short sight)"
   },
   "garden": {
     "name": "The Garden",
@@ -62,6 +64,17 @@
         "type": "egg",
         "x": 7,
         "y": 3
+      },
+      {
+        "type": "shop",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "portal",
+        "x": 19,
+        "y": 4,
+        "to": "canyon"
       }
     ]
   },
@@ -271,6 +284,52 @@
         "id": "ball",
         "x": 26,
         "y": 14
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 13
+      },
+      {
+        "type": "coin",
+        "x": 15,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 15
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 26,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 14
+      },
+      {
+        "type": "power",
+        "id": "ember",
+        "x": 4,
+        "y": 13
       }
     ]
   },
@@ -501,6 +560,57 @@
         "id": "perch",
         "x": 21,
         "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 15,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 12
+      },
+      {
+        "type": "coin",
+        "x": 20,
+        "y": 12
+      },
+      {
+        "type": "coin",
+        "x": 23,
+        "y": 11
+      },
+      {
+        "type": "power",
+        "id": "storm",
+        "x": 15,
+        "y": 5
       }
     ]
   },
@@ -626,6 +736,41 @@
         "id": "hoop",
         "x": 22,
         "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 4,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 4,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 21,
+        "y": 2
       }
     ]
   },
@@ -754,6 +899,46 @@
         "id": "lantern",
         "x": 17,
         "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 2,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 4,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 19,
+        "y": 6
+      },
+      {
+        "type": "swap",
+        "x": 2,
+        "y": 7
       }
     ]
   },
@@ -866,6 +1051,41 @@
         "x": 15,
         "y": 2,
         "hidden": true
+      },
+      {
+        "type": "coin",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 4
+      },
+      {
+        "type": "swap",
+        "x": 3,
+        "y": 2
       }
     ]
   },
@@ -1082,6 +1302,47 @@
         "x": 2,
         "y": 7,
         "hidden": true
+      },
+      {
+        "type": "coin",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 6
+      },
+      {
+        "type": "power",
+        "id": "frost",
+        "x": 10,
+        "y": 7
+      },
+      {
+        "type": "swap",
+        "x": 3,
+        "y": 2
       }
     ]
   },
@@ -1200,6 +1461,47 @@
         "x": 2,
         "y": 7,
         "hidden": true
+      },
+      {
+        "type": "coin",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 6
+      },
+      {
+        "type": "power",
+        "id": "ember",
+        "x": 10,
+        "y": 7
+      },
+      {
+        "type": "swap",
+        "x": 3,
+        "y": 2
       }
     ]
   },
@@ -1313,7 +1615,873 @@
         "x": 2,
         "y": 7,
         "hidden": true
+      },
+      {
+        "type": "coin",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 6
+      },
+      {
+        "type": "power",
+        "id": "storm",
+        "x": 10,
+        "y": 7
+      },
+      {
+        "type": "swap",
+        "x": 3,
+        "y": 2
       }
     ]
+  },
+  "canyon1": {
+    "name": "Emberwall Trail",
+    "kind": "level",
+    "theme": "redrock",
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "tiles": [
+      "############################",
+      "#....#.......~~......#.....#",
+      "#....#.......~~......#.....#",
+      "#............==............#",
+      "#....#.......~~......#.....#",
+      "#....#..,....~~......#.....#",
+      "###.###......~~....###v#####",
+      "#.....#......~~....#.......#",
+      "#.....#......==....#.......#",
+      "#.....S......~~....L.......#",
+      "#.....#......~~....#.......#",
+      "#.....#......~~....#.......#",
+      "############################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "exit",
+        "x": 25,
+        "y": 9
+      },
+      {
+        "type": "power",
+        "id": "ember",
+        "x": 3,
+        "y": 8
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 16,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "type": "coin",
+        "x": 16,
+        "y": 10
+      },
+      {
+        "type": "coin",
+        "x": 23,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 25,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 4,
+        "y": 10
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 10
+      },
+      {
+        "type": "coin",
+        "x": 24,
+        "y": 8
+      },
+      {
+        "type": "enemy",
+        "kind": "rubblecrab",
+        "x": 16,
+        "y": 7,
+        "to": {
+          "x": 16,
+          "y": 10
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 9,
+        "y": 1,
+        "to": {
+          "x": 9,
+          "y": 5
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "wisp",
+        "x": 24,
+        "y": 3,
+        "to": {
+          "x": 24,
+          "y": 1
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 23,
+        "y": 10
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 3,
+        "y": 10,
+        "to": {
+          "x": 1,
+          "y": 10
+        }
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 2,
+        "y": 11
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 25,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 17,
+        "y": 5
+      },
+      {
+        "type": "bramble",
+        "x": 17,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 17,
+        "y": 1,
+        "hidden": true
+      }
+    ]
+  },
+  "canyon2": {
+    "name": "The Narrows",
+    "kind": "level",
+    "theme": "redrock",
+    "start": {
+      "x": 2,
+      "y": 5
+    },
+    "tiles": [
+      "##########################",
+      "#....#........#..........#",
+      "#....#.######.#.########.#",
+      "#....#.#......#.#......#.#",
+      "#......#.######.#......#.#",
+      "#....#.#........#......S.#",
+      "#....#.########.#......#.#",
+      "#....#..........#......#.#",
+      "#....############oooooo#.#",
+      "#......................#.#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 9
+      },
+      {
+        "type": "swap",
+        "x": 1,
+        "y": 8
+      },
+      {
+        "type": "power",
+        "id": "frost",
+        "x": 13,
+        "y": 3
+      },
+      {
+        "type": "keepsake",
+        "id": "sunstone",
+        "x": 20,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 15,
+        "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 21,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 24,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 21,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "type": "enemy",
+        "kind": "rubblecrab",
+        "x": 9,
+        "y": 7,
+        "to": {
+          "x": 13,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 20,
+        "y": 1,
+        "to": {
+          "x": 16,
+          "y": 1
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "wisp",
+        "x": 24,
+        "y": 3,
+        "to": {
+          "x": 24,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "stoneback",
+        "x": 19,
+        "y": 4,
+        "to": {
+          "x": 21,
+          "y": 4
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 8,
+        "y": 9,
+        "to": {
+          "x": 16,
+          "y": 9
+        }
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 18,
+        "y": 6
+      },
+      {
+        "type": "animal",
+        "id": "otter",
+        "x": 21,
+        "y": 3
+      },
+      {
+        "type": "boulder",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 13,
+        "y": 1,
+        "hidden": true
+      }
+    ]
+  },
+  "canyon3": {
+    "name": "Rimrock Hall",
+    "kind": "level",
+    "theme": "redrock",
+    "start": {
+      "x": 2,
+      "y": 5
+    },
+    "tiles": [
+      "##################",
+      "#................#",
+      "#................#",
+      "#...#........#...#",
+      "#................#",
+      "#................#",
+      "#................#",
+      "#...#........#...#",
+      "#................#",
+      "#................#",
+      "##################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "rimrock",
+        "x": 11,
+        "y": 5
+      },
+      {
+        "type": "exit",
+        "x": 16,
+        "y": 5
+      },
+      {
+        "type": "power",
+        "id": "storm",
+        "x": 2,
+        "y": 8
+      }
+    ]
+  },
+  "frost1": {
+    "name": "Frostcap Rim",
+    "kind": "level",
+    "theme": "snow",
+    "start": {
+      "x": 2,
+      "y": 4
+    },
+    "tiles": [
+      "##########################",
+      "#..............#.........#",
+      "#...#.....#....#.........#",
+      "#..............#.........#",
+      "#......#.................#",
+      "#..............#.........#",
+      "#...#.....#....#.........#",
+      "#..............#.........#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "hoarfrost",
+        "x": 20,
+        "y": 4
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "swap",
+        "x": 1,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 3,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "type": "enemy",
+        "kind": "wisp",
+        "x": 5,
+        "y": 1,
+        "to": {
+          "x": 5,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 9,
+        "y": 3,
+        "to": {
+          "x": 13,
+          "y": 3
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 8,
+        "y": 5,
+        "to": {
+          "x": 13,
+          "y": 5
+        }
+      },
+      {
+        "type": "food",
+        "id": "sunberry",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "animal",
+        "id": "gecko",
+        "x": 3,
+        "y": 6
+      },
+      {
+        "type": "fog",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 14,
+        "y": 7,
+        "hidden": true
+      }
+    ],
+    "weather": "snow"
+  },
+  "mesa1": {
+    "name": "Thunder Mesa",
+    "kind": "level",
+    "theme": "storm",
+    "start": {
+      "x": 1,
+      "y": 4
+    },
+    "tiles": [
+      "##########################",
+      "#..............#.........#",
+      "#..~~.....T....#.........#",
+      "#..~~..........#.........#",
+      "#........T...............#",
+      "#..............#.........#",
+      "#....T.....~~..#.........#",
+      "#..........~~..#.........#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 1,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "thunderbriar",
+        "x": 20,
+        "y": 4
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "swap",
+        "x": 1,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 6,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 7,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "type": "enemy",
+        "kind": "sporepuff",
+        "x": 13,
+        "y": 2
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 6,
+        "y": 4,
+        "to": {
+          "x": 6,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "rubblecrab",
+        "x": 12,
+        "y": 3,
+        "to": {
+          "x": 12,
+          "y": 5
+        }
+      },
+      {
+        "type": "food",
+        "id": "brainroot",
+        "x": 3,
+        "y": 7
+      },
+      {
+        "type": "animal",
+        "id": "swallow",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "fire",
+        "x": 14,
+        "y": 1
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 14,
+        "y": 1,
+        "hidden": true
+      }
+    ],
+    "weather": "storm"
+  },
+  "dust1": {
+    "name": "Dust Hollow",
+    "kind": "level",
+    "theme": "dustbowl",
+    "start": {
+      "x": 1,
+      "y": 1
+    },
+    "tiles": [
+      "##########################",
+      "#......#.......#.........#",
+      "#......#...#...#.........#",
+      "#..........#...#.........#",
+      "#..#.......#.............#",
+      "#..#...#.......#.........#",
+      "#......#...#...#.........#",
+      "#..........#...#.........#",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 6,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "kind": "dunewarden",
+        "x": 20,
+        "y": 4
+      },
+      {
+        "type": "exit",
+        "x": 24,
+        "y": 4
+      },
+      {
+        "type": "swap",
+        "x": 5,
+        "y": 2
+      },
+      {
+        "type": "coin",
+        "x": 4,
+        "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 3
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 1
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 9,
+        "y": 4,
+        "to": {
+          "x": 9,
+          "y": 7
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "stoneback",
+        "x": 13,
+        "y": 3,
+        "to": {
+          "x": 13,
+          "y": 6
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 2,
+        "y": 6,
+        "to": {
+          "x": 5,
+          "y": 6
+        }
+      },
+      {
+        "type": "food",
+        "id": "luckleaf",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "animal",
+        "id": "hare",
+        "x": 10,
+        "y": 1
+      },
+      {
+        "type": "boulder",
+        "x": 8,
+        "y": 7
+      },
+      {
+        "type": "food",
+        "id": "starfruit",
+        "x": 8,
+        "y": 7,
+        "hidden": true
+      }
+    ],
+    "weather": "sand"
   }
 }

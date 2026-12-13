@@ -39,7 +39,9 @@
     "darkEnemySlow": 0.5,
     "neutralDouble": 0.25,
     "balancedDouble": 0.5,
-    "timerBonus": 1.5
+    "timerBonus": 1.5,
+    "hp": 5,
+    "hurtInvuln": 1.5
   },
   "combat": {
     "strikeRange": 30,
@@ -112,5 +114,29 @@
   },
   "keepsakes": {
     "radius": 60
+  },
+  "money": {
+    "coin": 5,
+    "enemy": 3,
+    "scoreRate": 0.05,
+    "bronze": 15,
+    "silver": 30,
+    "gold": 60,
+    "swap": 40,
+    "maxCreatures": 4
+  },
+  "look": {
+    "creatureSize": 0.8
+  },
+  "weather": {
+    "snowGrip": 1.5,
+    "snowSlideAbove": 0.35,
+    "lightningEvery": 3.5,
+    "lightningWarn": 1.0,
+    "lightningRadius": 16,
+    "gustEvery": 5,
+    "gustTime": 1.6,
+    "gustPush": 42,
+    "sandSight": 85
   }
 }
