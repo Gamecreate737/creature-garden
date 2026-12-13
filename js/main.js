@@ -39,12 +39,12 @@ addEventListener('resize', fit);
 function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { }
-  if (!s || !Array.isArray(s.creatures)) return { creatures: [], bag: {}, charIdx: 0, medals: {}, eggs: 2, visit: 1, bonds: {}, best: {}, keeps: {}, unlocked: {}, paths: {} };
+  if (!s || !Array.isArray(s.creatures)) return { creatures: [], bag: {}, charIdx: 0, medals: {}, eggs: 2, visit: 1, bonds: {}, best: {}, keeps: {}, unlocked: {}, paths: {}, cp: {} };
   // older saves: fill in what newer versions expect
   if (s.eggs == null) s.eggs = s.egg ? 1 : 0;
   if (s.creatures.length + s.eggs < 2) s.eggs = 2 - s.creatures.length; // the garden now starts with two
   delete s.egg; delete s.eggAt;
-  s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
+  s.cp = s.cp || {}; s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
   s.visit = s.visit || 1; s.bonds = s.bonds || {}; s.best = s.best || {}; s.medals = s.medals || {}; s.bag = s.bag || {};
   return s;
 }
@@ -120,7 +120,12 @@ const itemIcon = (it, px = 30) => iconCanvas(px, 20, g => drawItem(g, it, 10, 10
 const buddyAlign = () => scene && scene.buddy ? scene.buddy.form.split('_')[0] : null;
 const buddyIs = t => !!(scene && scene.buddy) && scene.buddy.form.split('_')[1] === t;
 const advOf = id => D.adventures.find(a => a.sections.includes(id));
-const newRun = adv => ({ adv: adv.id, score: 0, time: 0, switches: 0, kills: 0, finds: 0, found: 0, hearts: null, lightT: 0, darkT: 0, retries: 0, over: 0, sec: null, secSwitches: 0 });
+// Reaching a golden arch saves your place: the level you are about to enter, with your score, time, hearts and companion.
+function setCheckpoint(mapId, run, hearts, buddy) {
+  save.cp[run.root] = { map: mapId, hearts, buddy: buddy ? buddy.id : null, run: { ...run, hearts, sec: null, secSwitches: 0 } };
+  persist();
+}
+const newRun = adv => ({ root: adv.id, adv: adv.id, score: 0, time: 0, switches: 0, kills: 0, finds: 0, found: 0, hearts: null, lightT: 0, darkT: 0, retries: 0, over: 0, sec: null, secSwitches: 0 });
 // Levels are numbered along the path: the sections of every stage before this one, then this stage's own.
 function levelNo(mapId) {
   const a = advOf(mapId); if (!a) return 1;
@@ -767,9 +772,18 @@ function portalPanel(to) {
   }
   if (need) body += `<div style="margin-top:6px"><b>This place needs a fully evolved creature at your side.</b>${adults.length ? '' : ' None of yours has evolved yet. Keep caring for one until it changes.'}</div>`;
   else body += `<div class="dim">${adults.length ? 'A creature is never required. It reaches side areas, clears obstacles that hide prizes, and makes the way a little easier.' : 'Once a creature has fully evolved, it can come with you and help. None is ever required.'}</div>`;
-  const go = c => () => { closePanel(); persist(); enterMap(a.sections[0], false, c); if (c) setTimeout(() => toast(`${c.name} is with you. ${CR.companionPerks(D, c).join(' ')}`, 5000), 1200); };
-  const btns = adults.map(c => ({ icon: creatureIcon(c, 34), label: `Bring ${c.name}<small>${CR.companionPerks(D, c).join(' ')}</small>`, wide: true, fn: go(c) }));
-  if (!need) btns.push({ label: adults.length ? 'Go alone' : 'Enter', fn: go(null) });
+  const go = c => () => { closePanel(); delete save.cp[a.id]; persist(); enterMap(a.sections[0], false, c); if (c) setTimeout(() => toast(`${c.name} is with you. ${CR.companionPerks(D, c).join(' ')}`, 5000), 1200); };
+  // a saved place from the last golden arch reached
+  const cp = save.cp[a.id], cpAdv = cp && D.maps[cp.map] && advOf(cp.map), btns = [];
+  if (cpAdv) {
+    const cb = cp.buddy && save.creatures.find(c => c.id === cp.buddy && c.stage === 'adult' && !(c.cocoon > 0));
+    body += `<div style="margin-top:6px"><b>You have a saved place: ${cpAdv.name}, ${D.maps[cp.map].name} (level ${levelNo(cp.map)}).</b> Score ${cp.run.score}, ${cp.hearts} heart${cp.hearts === 1 ? '' : 's'}, ${fmtTime(cp.run.time)} so far.</div>`;
+    btns.push({ label: `Continue where you left off<small>${D.maps[cp.map].name}${cb ? ' with ' + cb.name : cp.buddy ? ' (your companion is no longer available)' : ''}</small>`, wide: true,
+      fn: () => { closePanel(); persist(); enterMap(cp.map, false, cb || null, { ...cp.run }); } });
+  }
+  const fromStart = cpAdv ? '<small>From the beginning. This clears the saved place.</small>' : '';
+  btns.push(...adults.map(c => ({ icon: creatureIcon(c, 34), label: `Bring ${c.name}<small>${CR.companionPerks(D, c).join(' ')}${cpAdv ? ' From the beginning.' : ''}</small>`, wide: true, fn: go(c) })));
+  if (!need) btns.push({ label: (cpAdv ? 'Start from the beginning' : adults.length ? 'Go alone' : 'Enter') + (adults.length && cpAdv ? ' alone' : '') + fromStart, fn: go(null) });
   for (const k of ['light', 'tie', 'dark']) { const n = a.next && D.adventures.find(x => x.id === a.next[k]); if (n && save.unlocked[n.id]) btns.push({ label: `Go straight to ${n.name}<small>${save.best[n.id] ? 'Best ' + save.best[n.id].score : 'Reached, not finished'}</small>`, fn: () => portalPanel(n.id) }); }
   btns.push({ label: 'Stay' });
   openPanel(a.name, body, btns);
@@ -782,7 +796,7 @@ function exitPanel() {
   const i = a.sections.indexOf(scene.id), next = a.sections[i + 1];
   if (!next) { finishRun(); return; }
   openPanel(`${scene.map.name} cleared`, `Section ${i + 1} of ${a.sections.length} done. Your score, time, hearts and switches carry on.<div class="dim">Next: ${D.maps[next].name}. Going home now keeps what you found, but the run is not scored.</div>`, [
-    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.found += scene.found; persist(); enterMap(next, false, scene.buddy, r); } },
+    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.found += scene.found; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
     { label: 'Go home', fn: () => { closePanel(); leaveToGarden(); } },
     { label: 'Stay here', wide: true }]);
 }
@@ -799,7 +813,7 @@ function finishRun() {
   let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${scene.hearts})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}</div>` +
     `<div style="margin-top:6px">${isBest ? '<b>New best!</b>' : `Your best is ${old.score}.`} Bronze ${a.ranks.bronze} · Silver ${a.ranks.silver} · Gold ${a.ranks.gold}</div>`;
   r.found += scene.found; scene.found = 1;
-  const btns = [];
+  const btns = []; let saved = false;
   // which way next: more light time, more dark time, or close to even
   if (a.next) {
     const L = r.lightT, K = r.darkT, diff = (L - K) / ((L + K) || 1), side = Math.abs(diff) < D.balance.path.tieMargin ? 'tie' : diff > 0 ? 'light' : 'dark';
@@ -810,10 +824,13 @@ function finishRun() {
       const why = side === 'tie' ? 'You walked evenly between light and dark' : side === 'light' ? 'You spent more time in the light' : 'You spent more time in the dark';
       body += `<div class="meter big"><i style="width:${Math.round(100 * L / ((L + K) || 1))}%"></i><b></b></div><div class="dim">Light ${fmtTime(L)} · Dark ${fmtTime(K)}.${bonus}</div>` +
         `<div style="margin-top:4px"><b>${why}, so the path leads to ${nx.name}.</b></div>`;
-      const buddy = scene.buddy, hearts = scene.hearts;
-      btns.push({ label: `Go on to ${nx.name}`, wide: true, fn: () => { closePanel(); persist(); const run = newRun(nx); run.hearts = hearts; run.found = r.found; enterMap(nx.sections[0], false, buddy, run); } });
+      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.found = r.found;
+      setCheckpoint(nx.sections[0], run, hearts, buddy); saved = true;
+      body += `<div class="dim">Your place is saved at the start of ${nx.name}.</div>`;
+      btns.push({ label: `Go on to ${nx.name}`, wide: true, fn: () => { closePanel(); persist(); enterMap(nx.sections[0], false, buddy, { ...run }); } });
     }
   }
+  if (!saved) delete save.cp[r.root]; // the end of the path: nothing left to continue
   persist();
   btns.push({ label: 'Back to the garden', wide: true, fn: () => { closePanel(); leaveToGarden(); } });
   openPanel(`${a.name} complete: ${rank}`, body, btns);
