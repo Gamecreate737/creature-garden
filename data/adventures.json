@@ -210,5 +210,24 @@
       "silver": 1900,
       "gold": 2600
     }
+  },
+  {
+    "id": "starfall",
+    "name": "Starfall Caverns",
+    "sections": [
+      "fall1",
+      "fall2",
+      "fall3",
+      "fall4"
+    ],
+    "requires": null,
+    "about": "Four more hand-built side-on levels: halls where each spirit drops through the other's bridge, a mushroom-bounce run against the clock, a climb up two updrafts, and a gauntlet of quick switches.",
+    "parTime": 480,
+    "parSwitches": 16,
+    "ranks": {
+      "bronze": 1200,
+      "silver": 1900,
+      "gold": 2600
+    }
   }
 ]

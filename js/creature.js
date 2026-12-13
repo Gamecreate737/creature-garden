@@ -142,9 +142,8 @@ export function sample(stage, align = 0, form = null, aff = {}) {
 export function companionPerks(D, c) {
   if (c.stage !== 'adult') return [];
   const [al, ty] = c.form.split('_'), CO = D.balance.companion, pct = v => Math.round(v * 100) + '%';
-  const type = { run: `Runner: you move ${pct(CO.runSpeed - 1)} faster.`, swim: 'Swimmer: carries you across water to side areas.', climb: 'Climber: pulls you up vine walls to side areas.', fly: 'Flyer: lifts you over chasms to side areas.', balanced: `Balanced: you pick its power (water, fire, earth or wind) each adventure, with a weaker burst. ${pct(CO.balancedDouble)} chance each find is doubled. No other bonus.` }[ty];
-  if (ty === 'balanced') return [type];
-  const side = { light: `Light: +${CO.lightHearts} heart.`, dark: `Dark: enemies move at ${pct(CO.darkEnemySlow)} speed.`, neutral: `Neutral: ${pct(CO.neutralDouble)} chance each find is doubled.` }[al];
+  const type = { run: `Runner: you move ${pct(CO.runSpeed - 1)} faster.`, swim: 'Swimmer: carries you across water to side areas.', climb: 'Climber: pulls you up vine walls to side areas.', fly: 'Flyer: lifts you over chasms to side areas.', balanced: `Balanced: you pick its power (water, fire, earth or wind) each adventure, with a weaker burst. ${pct(CO.balancedDouble)} chance each find is doubled.` }[ty];
+  const side = { light: `Light: +${CO.lightHearts} heart.`, dark: `Dark: enemies move at ${pct(CO.darkEnemySlow)} speed.`, neutral: `Neutral: hits knock out no coins, and beaten enemies drop ${CO.neutralEnemyCoins ?? 2} times the coins.` }[al];
   const el = (D.creatures.elements || {})[ty], WHAT = { fire: 'puts out fires', bramble: 'burns brambles', boulder: 'cracks boulders', fog: 'blows fog away' };
   return el ? [type, `${el.name} power: ${WHAT[el.clears] || 'clears ' + el.clears}.`, side] : [type, side];
 }

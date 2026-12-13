@@ -37,12 +37,12 @@
     "runSpeed": 1.35,
     "lightHearts": 1,
     "darkEnemySlow": 0.5,
-    "neutralDouble": 0.25,
     "balancedDouble": 0.25,
     "timerBonus": 1.5,
     "hp": 5,
     "hurtInvuln": 1.5,
-    "balancedPower": 0.6
+    "balancedPower": 0.6,
+    "neutralEnemyCoins": 2
   },
   "combat": {
     "strikeRange": 30,

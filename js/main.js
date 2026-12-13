@@ -138,10 +138,10 @@ const itemIcon = (it, px = 30) => iconCanvas(px, 20, g => drawItem(g, it, 10, 10
 
 // ---------- scenes ----------
 // A balanced creature has no element of its own: you pick one for the adventure (scene.bEl). It can then do
-// what that element does to the level, with a weaker burst and none of the bonuses other creatures give.
+// what that element does to the level, with a weaker burst and no runner's speed. Its side (light, dark, neutral) still gives its own perk.
 const buddyType = () => scene && scene.buddy ? scene.buddy.form.split('_')[1] : null;
 const balancedBuddy = () => buddyType() === 'balanced';
-const buddyAlign = () => scene && scene.buddy && !balancedBuddy() ? scene.buddy.form.split('_')[0] : null;
+const buddyAlign = () => scene && scene.buddy ? scene.buddy.form.split('_')[0] : null; // angel, devil or neutral: nothing to do with its type
 const buddyIs = t => { const ty = buddyType(); return ty === t || (ty === 'balanced' && t !== 'run' && scene.bEl === t); };
 function setBuddyElement(t) { scene.bEl = t; if (scene.run) scene.run.bEl = t; }
 const EL_WHAT = { swim: 'Crosses water and puts out fires. Soaks enemies to slow them.', run: 'Burns brambles, and burns enemies.', climb: 'Climbs vine walls and cracks boulders. Holds enemies still.', fly: 'Flies over chasms and blows fog away. Pushes enemies back.' };
@@ -149,7 +149,7 @@ const EL_WHAT = { swim: 'Crosses water and puts out fires. Soaks enemies to slow
 function elementPanel(cost = 0) {
   const c = scene.buddy; if (!c || !balancedBuddy()) return;
   const els = Object.entries(D.creatures.elements || {}), cur = scene.bEl;
-  openPanel(`${c.name}'s power`, `${c.name} is balanced, so you choose its power${cur ? '' : ' for this adventure'}. It can do everything that power does to the world around you. Its burst is weaker than a creature born to it, and it gives no other bonus.` + (cost ? `<div>Changing costs <span class="coin">● ${cost}</span>. You have <span class="coin">● ${save.coins || 0}</span>.</div>` : ''),
+  openPanel(`${c.name}'s power`, `${c.name} is balanced, so you choose its power${cur ? '' : ' for this adventure'}. It can do everything that power does to the world around you. Its burst is weaker than a creature born to it, and it has no runner's speed.` + (cost ? `<div>Changing costs <span class="coin">● ${cost}</span>. You have <span class="coin">● ${save.coins || 0}</span>.</div>` : ''),
     [...els.map(([t, el]) => ({ icon: iconCanvas(26, 26, g => { g.fillStyle = el.color; g.beginPath(); g.arc(13, 13, 9, 0, 6.283); g.fill(); g.strokeStyle = '#2a2533'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(10, 10, 3, 0, 6.283); g.fill(); }), wide: true, disabled: (cost > 0 && (save.coins || 0) < cost) || (cost > 0 && t === cur),
       label: `${el.name}${t === cur ? ' (now)' : ''}<small>${EL_WHAT[t] || 'Clears ' + el.clears + '.'}</small>`,
       fn: () => { if (cost) { save.coins -= cost; persist(); } setBuddyElement(t); closePanel(); unstick(); updateHud(); chime([523, 784, 1047]); burst(scene.bx, scene.by - 12, el.color, 18); toast(`${c.name} takes the power of ${el.name.toLowerCase()}.`, 2200); } })),
@@ -179,7 +179,7 @@ function enterMap(id, quiet, buddy, run) {
   const adv = m.kind === 'level' ? advOf(id) : null;
   if (adv && !run) run = newRun(adv);
   if (run) { run.out = run.out || []; run.coins = run.coins || 0; if (buddy && run.out.includes(buddy.id)) buddy = null; } // a worn-out creature rests until the next adventure
-  const baseHearts = 3 + (save.hearts || 0) + (buddy && buddy.form.startsWith('light_') && !buddy.form.endsWith('_balanced') ? D.balance.companion.lightHearts : 0);
+  const baseHearts = 3 + (save.hearts || 0) + (buddy && buddy.form.startsWith('light_') ? D.balance.companion.lightHearts : 0);
   scene = {
     id, kind: m.kind, map: m, tiles: m.tiles.map(r => r.split('')), w: m.tiles[0].length, h: m.tiles.length,
     objs: [], parts: [], shots: [], buddy: buddy || null, run: run || null, adv,
@@ -362,6 +362,7 @@ function step(p, dx, dy, dt) {
 // Taking a hit knocks you back. At zero hearts the trip ends without a score.
 // A hit knocks some coins out of your purse (never below zero).
 function spillCoins(x, y, lo, hi) {
+  if (buddyAlign() === 'neutral') return 0; // a neutral creature at your side keeps your coins safe
   lo = lo || 0; hi = Math.max(lo, hi || 0);
   const n = Math.min(save.coins || 0, lo + Math.floor(Math.random() * (hi - lo + 1)));
   if (n <= 0) return 0;
@@ -495,7 +496,7 @@ function damageEnemy(o, dmg, fx, fy) {
   if (o.hp <= 0) {
     o.gone = true; burst(o.px, o.py, o.def.color, 16); chime([330, 262]);
     if (scene.run) { scene.run.kills++; scene.run.score += o.def.points || 0; }
-    const cn = o.def.coins != null ? o.def.coins : D.balance.money.enemy; addCoins(cn);
+    const cn = (o.def.coins != null ? o.def.coins : D.balance.money.enemy) * (buddyAlign() === 'neutral' ? (D.balance.companion.neutralEnemyCoins ?? 2) : 1); addCoins(cn);
     toast(`${o.def.name} defeated. +${o.def.points || 0}${cn ? ' and ● ' + cn : ''}`, 1300); updateHud();
   }
 }
@@ -885,7 +886,7 @@ function updateWorld(dt) {
       const was = o.pressed;
       const down = (ptx === o.tx && pty === o.ty) || scene.objs.some(b => b.type === 'block' && b.tx === o.tx && b.ty === o.ty);
       // a timed plate keeps its gate open for a few seconds after you step off
-      if (down) o.hold = (o.timer || 0) * (scene.buddy && !balancedBuddy() ? CO.timerBonus : 1); else if (o.hold > 0) o.hold -= dt;
+      if (down) o.hold = (o.timer || 0) * (scene.buddy ? CO.timerBonus : 1); else if (o.hold > 0) o.hold -= dt;
       o.pressed = down || o.hold > 0;
       if (o.pressed && !was) { beep(330, 0.08); if (o.timer && !o.said) { o.said = true; toast('A gate opens somewhere ahead, but not for long. Run!'); } }
     }
@@ -894,7 +895,7 @@ function updateWorld(dt) {
       o.dx = o.type === 'animal' ? Math.sin(time * 1.3 + o.px) * 5 : 0;
       if (Math.hypot(o.px + o.dx - p.x, o.py - (p.y - 6)) < 13) {
         const it = itemById(o.id); o.gone = true; scene.found++;
-        const al = buddyAlign(), lucky = Math.random() < (al === 'neutral' ? CO.neutralDouble : 0) + (buddyIs('balanced') ? CO.balancedDouble : 0);
+        const lucky = Math.random() < (buddyIs('balanced') ? CO.balancedDouble : 0);
         if (it) {
           save.bag[o.id] = (save.bag[o.id] || 0) + (lucky ? 2 : 1);
           const pts = it.points || D.balance.score.find; if (scene.run) { scene.run.finds++; scene.run.score += pts; }
