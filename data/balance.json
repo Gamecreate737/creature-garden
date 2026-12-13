@@ -38,10 +38,11 @@
     "lightHearts": 1,
     "darkEnemySlow": 0.5,
     "neutralDouble": 0.25,
-    "balancedDouble": 0.5,
+    "balancedDouble": 0.25,
     "timerBonus": 1.5,
     "hp": 5,
-    "hurtInvuln": 1.5
+    "hurtInvuln": 1.5,
+    "balancedPower": 0.6
   },
   "combat": {
     "strikeRange": 30,
@@ -127,7 +128,8 @@
     "hitLossMin": 1,
     "hitLossMax": 3,
     "buddyHitLossMin": 3,
-    "buddyHitLossMax": 5
+    "buddyHitLossMax": 5,
+    "changePower": 10
   },
   "look": {
     "creatureSize": 0.8

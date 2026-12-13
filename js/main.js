@@ -137,8 +137,24 @@ const creatureIcon = (c, px = 88) => iconCanvas(px, 34, g => drawCreature(g, CR.
 const itemIcon = (it, px = 30) => iconCanvas(px, 20, g => drawItem(g, it, 10, 10, 0));
 
 // ---------- scenes ----------
-const buddyAlign = () => scene && scene.buddy ? scene.buddy.form.split('_')[0] : null;
-const buddyIs = t => !!(scene && scene.buddy) && scene.buddy.form.split('_')[1] === t;
+// A balanced creature has no element of its own: you pick one for the adventure (scene.bEl). It can then do
+// what that element does to the level, with a weaker burst and none of the bonuses other creatures give.
+const buddyType = () => scene && scene.buddy ? scene.buddy.form.split('_')[1] : null;
+const balancedBuddy = () => buddyType() === 'balanced';
+const buddyAlign = () => scene && scene.buddy && !balancedBuddy() ? scene.buddy.form.split('_')[0] : null;
+const buddyIs = t => { const ty = buddyType(); return ty === t || (ty === 'balanced' && t !== 'run' && scene.bEl === t); };
+function setBuddyElement(t) { scene.bEl = t; if (scene.run) scene.run.bEl = t; }
+const EL_WHAT = { swim: 'Crosses water and puts out fires. Soaks enemies to slow them.', run: 'Burns brambles, and burns enemies.', climb: 'Climbs vine walls and cracks boulders. Holds enemies still.', fly: 'Flies over chasms and blows fog away. Pushes enemies back.' };
+// Pick the power of a balanced creature. cost 0 at the start of a level or right after it is called.
+function elementPanel(cost = 0) {
+  const c = scene.buddy; if (!c || !balancedBuddy()) return;
+  const els = Object.entries(D.creatures.elements || {}), cur = scene.bEl;
+  openPanel(`${c.name}'s power`, `${c.name} is balanced, so you choose its power${cur ? '' : ' for this adventure'}. It can do everything that power does to the world around you. Its burst is weaker than a creature born to it, and it gives no other bonus.` + (cost ? `<div>Changing costs <span class="coin">● ${cost}</span>. You have <span class="coin">● ${save.coins || 0}</span>.</div>` : ''),
+    [...els.map(([t, el]) => ({ icon: iconCanvas(26, 26, g => { g.fillStyle = el.color; g.beginPath(); g.arc(13, 13, 9, 0, 6.283); g.fill(); g.strokeStyle = '#2a2533'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(10, 10, 3, 0, 6.283); g.fill(); }), wide: true, disabled: (cost > 0 && (save.coins || 0) < cost) || (cost > 0 && t === cur),
+      label: `${el.name}${t === cur ? ' (now)' : ''}<small>${EL_WHAT[t] || 'Clears ' + el.clears + '.'}</small>`,
+      fn: () => { if (cost) { save.coins -= cost; persist(); } setBuddyElement(t); closePanel(); unstick(); updateHud(); chime([523, 784, 1047]); burst(scene.bx, scene.by - 12, el.color, 18); toast(`${c.name} takes the power of ${el.name.toLowerCase()}.`, 2200); } })),
+    ...(cost ? [{ label: 'Not now', wide: true }] : [])]);
+}
 const advOf = id => D.adventures.find(a => a.sections.includes(id));
 // Reaching a golden arch saves your place: the level you are about to enter, with your score, time, hearts and companion.
 function setCheckpoint(mapId, run, hearts, buddy) {
@@ -163,7 +179,7 @@ function enterMap(id, quiet, buddy, run) {
   const adv = m.kind === 'level' ? advOf(id) : null;
   if (adv && !run) run = newRun(adv);
   if (run) { run.out = run.out || []; run.coins = run.coins || 0; if (buddy && run.out.includes(buddy.id)) buddy = null; } // a worn-out creature rests until the next adventure
-  const baseHearts = 3 + (save.hearts || 0) + (buddy && buddy.form.startsWith('light_') ? D.balance.companion.lightHearts : 0);
+  const baseHearts = 3 + (save.hearts || 0) + (buddy && buddy.form.startsWith('light_') && !buddy.form.endsWith('_balanced') ? D.balance.companion.lightHearts : 0);
   scene = {
     id, kind: m.kind, map: m, tiles: m.tiles.map(r => r.split('')), w: m.tiles[0].length, h: m.tiles.length,
     objs: [], parts: [], shots: [], buddy: buddy || null, run: run || null, adv,
@@ -182,6 +198,8 @@ function enterMap(id, quiet, buddy, run) {
   scene.bx = scene.player.x - 12; scene.by = scene.player.y;
   scene.buddyMax = D.balance.companion.hp || 5; scene.buddyHp = scene.buddy ? (run && run.buddyHp != null ? run.buddyHp : scene.buddyMax) : 0;
   scene.power = run && run.power && powerDef(run.power.id) ? { ...run.power } : null;
+  scene.bEl = run && run.bEl && balancedBuddy() && (D.creatures.elements || {})[run.bEl] ? run.bEl : null; if (run) run.bEl = scene.bEl;
+  if (m.kind === 'level' && balancedBuddy() && !scene.bEl) setTimeout(() => { if (scene && scene.buddy && balancedBuddy() && !scene.bEl && wrap.hidden) elementPanel(0); }, 0); // choose its power as the level begins
   let eggs = id === 'garden' ? save.eggs || 0 : 0;
   if (run && run.sec !== id) { run.sec = id; run.secSwitches = 0; } // the free switches start fresh in each level
   scene.level = adv ? levelNo(id) : 0; scene.free = adv ? freeSwitches(scene.level) : 0;
@@ -251,7 +269,7 @@ function tileSolid(ch, forPlayer, overGap) {
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
 const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
-const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[scene.buddy.form.split('_')[1]] : null;
+const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[balancedBuddy() ? scene.bEl : buddyType()] || null : null;
 function solidObjAt(tx, ty) {
   return scene.objs.find(o => !o.gone && o.tx === tx && o.ty === ty && (SOLID_OBJ.includes(o.type) || (o.type === 'gate' && !o.open)));
 }
@@ -280,7 +298,7 @@ function updateHud() {
   const r = lvl && scene.run, a = lvl && scene.adv, coins = `<span class="coin">● ${save.coins || 0}</span>`;
   const pw = lvl && scene.power && powerDef(scene.power.id), bh = Math.max(0, scene ? scene.buddyHp : 0);
   $('status').innerHTML = !scene ? '' : lvl
-    ? D.characters.map((c, i) => { const hh = Math.max(0, scene.hps[i]), on = i === save.charIdx % D.characters.length; return `<span style="opacity:${on ? 1 : 0.6}">${on ? '<b>' + c.name + '</b>' : c.name} <span class="heart">${'♥'.repeat(hh)}${'♡'.repeat(Math.max(0, scene.maxHearts - hh))}</span></span>`; }).join(' &nbsp; ') + `${scene.keys ? ` <span class="key">Key ×${scene.keys}</span>` : ''}${scene.buddy ? ` · with ${scene.buddy.name} <span class="bhp">${'♥'.repeat(bh)}${'♡'.repeat(Math.max(0, scene.buddyMax - bh))}</span>` : ''}` +
+    ? D.characters.map((c, i) => { const hh = Math.max(0, scene.hps[i]), on = i === save.charIdx % D.characters.length; return `<span style="opacity:${on ? 1 : 0.6}">${on ? '<b>' + c.name + '</b>' : c.name} <span class="heart">${'♥'.repeat(hh)}${'♡'.repeat(Math.max(0, scene.maxHearts - hh))}</span></span>`; }).join(' &nbsp; ') + `${scene.keys ? ` <span class="key">Key ×${scene.keys}</span>` : ''}${scene.buddy ? ` · with ${scene.buddy.name}${balancedBuddy() && buddyElement() ? ` <b style="color:${buddyElement().color}">${buddyElement().name}</b>` : ''} <span class="bhp">${'♥'.repeat(bh)}${'♡'.repeat(Math.max(0, scene.buddyMax - bh))}</span>` : ''}` +
       (r ? `<div class="run">Score ${r.score} · ${fmtTime(r.time)} · Level ${scene.level} · Switches ${r.secSwitches}/${scene.free} · ${coins}</div>` : `<div class="run">${coins}</div>`) +
       (pw ? `<div class="run" style="color:${pw.color}">${pw.name}: ${scene.power.uses} use${scene.power.uses === 1 ? '' : 's'} left</div>` : '') +
       (r && a && a.next ? `<div class="meter" title="Time as the light spirit against time as the shadow spirit"><i style="width:${Math.round(100 * (r.lightT + 0.5) / (r.lightT + r.darkT + 1))}%"></i><b></b></div>` : '') : `<div class="run">${coins} coins</div>`;
@@ -794,7 +812,8 @@ function doSkill() {
 
 // The companion's element: clears the obstacle it matches and has a small effect on enemies close by.
 function doPower() {
-  const el = buddyElement(), E = D.balance.elements, p = scene.player;
+  const el = buddyElement(), E = D.balance.elements, p = scene.player, wk = balancedBuddy() ? (D.balance.companion.balancedPower ?? 0.6) : 1;
+  if (!el && balancedBuddy()) { elementPanel(0); return; }
   if (!el) { if (!scene.powHint) { scene.powHint = true; toast(scene.buddy ? `${scene.buddy.name} has no element. Runners, swimmers, climbers and flyers do.` : 'Element powers come from an evolved creature at your side.', 2600); } return; }
   if (scene.cdD > 0) return;
   scene.cdD = E.cooldown; scene.powT = 0.5; scene.powCol = el.color; scene.powR = E.radius; beep(el.clears === 'boulder' ? 90 : 500, 0.25, el.clears === 'fog' ? 'sine' : 'triangle', 0.06);
@@ -805,14 +824,14 @@ function doPower() {
     if (o.gone || !near(o)) continue;
     if (o.type === el.clears) { o.gone = true; cleared++; burst(o.px, o.py, el.color, 16); if (scene.run) scene.run.score += E.clearPoints; }
     else if (OBSTACLES.includes(o.type)) wrong = o.type;
-    else if (o.type === 'boss') { o.slowT = E.waterSlowTime; burst(o.px, o.py, el.color, 14); if (!scene.bossElSaid) { scene.bossElSaid = true; toast(`${scene.buddy.name}'s ${el.name.toLowerCase()} slows ${o.def.name} down.`, 2400); } if (el.clears === 'bramble' && !o.armored) hitBoss(o, E.fireDamage, p.x, p.y - 7); }
+    else if (o.type === 'boss') { o.slowT = E.waterSlowTime * wk; burst(o.px, o.py, el.color, 14); if (!scene.bossElSaid) { scene.bossElSaid = true; toast(`${scene.buddy.name}'s ${el.name.toLowerCase()} slows ${o.def.name} down.`, 2400); } if (el.clears === 'bramble' && !o.armored) hitBoss(o, E.fireDamage * wk, p.x, p.y - 7, 'power'); }
     else if (o.type === 'enemy') {
       const dx = o.px - p.x, dy = o.py - (p.y - 7), d = Math.hypot(dx, dy) || 1;
       burst(o.px, o.py, el.color, 6); o.chase = true;
-      if (el.clears === 'fire') o.slowT = E.waterSlowTime;                              // water soaks and slows
-      else if (el.clears === 'bramble') damageEnemy(o, E.fireDamage, p.x, p.y - 7);     // fire burns
-      else if (el.clears === 'boulder') { o.stun = Math.max(o.stun || 0, E.earthHold); o.wind = 0; } // earth holds in place
-      else if (el.clears === 'fog') for (let i = 0; i < 8; i++) moveEnemy(o, dx / d * E.windPush / 8, dy / d * E.windPush / 8); // wind pushes back
+      if (el.clears === 'fire') o.slowT = E.waterSlowTime * wk;                            // water soaks and slows
+      else if (el.clears === 'bramble') damageEnemy(o, E.fireDamage * wk, p.x, p.y - 7);     // fire burns
+      else if (el.clears === 'boulder') { o.stun = Math.max(o.stun || 0, E.earthHold * wk); o.wind = 0; } // earth holds in place
+      else if (el.clears === 'fog') for (let i = 0; i < 8; i++) moveEnemy(o, dx / d * E.windPush * wk / 8, dy / d * E.windPush * wk / 8); // wind pushes back
     }
   }
   if (cleared) { chime([523, 784, 1047]); toast(`${scene.buddy.name}'s ${el.name.toLowerCase()} clears the way.${scene.run ? ' +' + E.clearPoints * cleared : ''}`, 1800); updateHud(); }
@@ -866,7 +885,7 @@ function updateWorld(dt) {
       const was = o.pressed;
       const down = (ptx === o.tx && pty === o.ty) || scene.objs.some(b => b.type === 'block' && b.tx === o.tx && b.ty === o.ty);
       // a timed plate keeps its gate open for a few seconds after you step off
-      if (down) o.hold = (o.timer || 0) * (scene.buddy ? CO.timerBonus : 1); else if (o.hold > 0) o.hold -= dt;
+      if (down) o.hold = (o.timer || 0) * (scene.buddy && !balancedBuddy() ? CO.timerBonus : 1); else if (o.hold > 0) o.hold -= dt;
       o.pressed = down || o.hold > 0;
       if (o.pressed && !was) { beep(330, 0.08); if (o.timer && !o.said) { o.said = true; toast('A gate opens somewhere ahead, but not for long. Run!'); } }
     }
@@ -1334,7 +1353,8 @@ function swapPanel() {
   if (!adults.length) body += '<div style="margin-top:6px"><b>You have no other fully evolved creature to call.</b></div>';
   const btns = adults.map(c => { const tired = out.includes(c.id); return { icon: creatureIcon(c, 34), wide: true, disabled: tired || save.coins < M.swap,
     label: `Call ${c.name}${tired ? ' (resting)' : ' · ● ' + M.swap}<small>${CR.companionPerks(D, c).join(' ')}</small>`,
-    fn: () => { save.coins -= M.swap; scene.buddy = c; scene.buddyHp = scene.buddyMax; scene.buddyInv = 1; scene.bx = scene.player.x - 12; scene.by = scene.player.y; unstick(); closePanel(); persist(); updateHud(); chime([523, 659, 880]); toast(`${c.name} arrives at full health.`, 2600); } }; });
+    fn: () => { save.coins -= M.swap; scene.buddy = c; scene.buddyHp = scene.buddyMax; scene.buddyInv = 1; scene.bx = scene.player.x - 12; scene.by = scene.player.y; setBuddyElement(null); unstick(); closePanel(); persist(); updateHud(); chime([523, 659, 880]); toast(`${c.name} arrives at full health.`, 2600); if (balancedBuddy()) elementPanel(0); } }; });
+  if (scene.buddy && balancedBuddy()) { const cp = M.changePower ?? 10, el = buddyElement(); btns.unshift({ icon: creatureIcon(scene.buddy, 34), wide: true, disabled: save.coins < cp, label: `Change ${scene.buddy.name}'s power · ● ${cp}<small>${el ? 'It has ' + el.name.toLowerCase() + ' now.' : 'It has no power yet.'} Pick any other element.</small>`, fn: () => { closePanel(); elementPanel(el ? cp : 0); } }); }
   btns.push({ label: 'Not now', wide: true });
   openPanel('Swap arch', body, btns);
 }
@@ -1407,7 +1427,7 @@ function exitPanel() {
   const i = a.sections.indexOf(scene.id), next = a.sections[i + 1];
   if (!next) { finishRun(); return; }
   openPanel(`${scene.map.name} cleared`, `Section ${i + 1} of ${a.sections.length} done. Your score, time, both spirits' hearts and switches carry on.<div class="dim">Next: ${D.maps[next].name}. Going home now keeps what you found, but the run is not scored.</div>`, [
-    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.hps = [...scene.hps]; r.found += scene.found; r.buddyHp = scene.buddyHp; r.power = scene.power; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
+    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.hps = [...scene.hps]; r.found += scene.found; r.buddyHp = scene.buddyHp; r.power = scene.power; r.bEl = scene.bEl; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
     { label: 'Go home', fn: () => { closePanel(); leaveToGarden(); } },
     { label: 'Stay here', wide: true }]);
 }
@@ -1436,7 +1456,7 @@ function finishRun() {
       const why = side === 'tie' ? 'You walked evenly between light and dark' : side === 'light' ? 'You spent more time in the light' : 'You spent more time in the dark';
       body += `<div class="meter big"><i style="width:${Math.round(100 * L / ((L + K) || 1))}%"></i><b></b></div><div class="dim">Light ${fmtTime(L)} · Dark ${fmtTime(K)}.${bonus}</div>` +
         `<div style="margin-top:4px"><b>${why}, so the path leads to ${nx.name}.</b></div>`;
-      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.hps = [...scene.hps]; run.found = r.found; run.out = r.out || []; run.buddyHp = scene.buddyHp; run.power = scene.power;
+      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.hps = [...scene.hps]; run.found = r.found; run.out = r.out || []; run.buddyHp = scene.buddyHp; run.power = scene.power; run.bEl = scene.bEl;
       setCheckpoint(nx.sections[0], run, hearts, buddy); saved = true;
       body += `<div class="dim">Your place is saved at the start of ${nx.name}.</div>`;
       btns.push({ label: `Go on to ${nx.name}`, wide: true, fn: () => { closePanel(); persist(); enterMap(nx.sections[0], false, buddy, { ...run }); } });
