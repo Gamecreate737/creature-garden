@@ -148,5 +148,20 @@
       "trunk": "#8a6a3a",
       "flower": "#ff8a6a"
     }
+  },
+  "hollow": {
+    "name": "Batwing hollow",
+    "colors": {
+      "grass": "#4a4458",
+      "grassAlt": "#443e52",
+      "path": "#6a6278",
+      "water": "#2a5a7a",
+      "waterAlt": "#5fb8d8",
+      "wall": "#2a2533",
+      "wallTop": "#3f384c",
+      "tree": "#8a5ad0",
+      "trunk": "#2a2030",
+      "flower": "#b07cff"
+    }
   }
 }

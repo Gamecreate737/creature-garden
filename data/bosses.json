@@ -36,7 +36,7 @@
     "accent": "#9be0ff",
     "hp": 10,
     "speed": 20,
-    "dazeTime": 3.0,
+    "dazeTime": 3.2,
     "shotSpeed": 85,
     "chargeSpeed": 160,
     "points": 700,
@@ -45,19 +45,22 @@
       {
         "every": 2.2,
         "shots": 1,
-        "charge": true
+        "charge": false
       },
       {
         "every": 2.0,
-        "shots": 3,
-        "charge": true
+        "shots": 2,
+        "charge": false
       },
       {
         "every": 1.5,
-        "shots": 3,
-        "charge": true
+        "shots": 2,
+        "charge": false
       }
-    ]
+    ],
+    "style": "slam",
+    "ringRadius": 95,
+    "ringSpeed": 105
   },
   "prismwarden": {
     "name": "Prism Warden",
@@ -147,7 +150,9 @@
         "shots": 5,
         "charge": true
       }
-    ]
+    ],
+    "style": "eclipse",
+    "flipEvery": 6
   },
   "rimrock": {
     "name": "Rimrock Colossus",
@@ -207,7 +212,9 @@
         "shots": 5,
         "charge": true
       }
-    ]
+    ],
+    "style": "eclipse",
+    "flipEvery": 6
   },
   "thunderbriar": {
     "name": "Thunderbriar",
@@ -246,7 +253,7 @@
     "accent": "#ff6a3a",
     "hp": 12,
     "speed": 22,
-    "dazeTime": 2.8,
+    "dazeTime": 3.2,
     "shotSpeed": 80,
     "chargeSpeed": 175,
     "points": 800,
@@ -255,15 +262,50 @@
       {
         "every": 2.2,
         "shots": 1,
+        "charge": false
+      },
+      {
+        "every": 1.8,
+        "shots": 2,
+        "charge": false
+      },
+      {
+        "every": 1.4,
+        "shots": 2,
+        "charge": false
+      }
+    ],
+    "style": "slam",
+    "ringRadius": 95,
+    "ringSpeed": 105
+  },
+  "matriarch": {
+    "name": "Bat Matriarch",
+    "shape": "bat",
+    "style": "roost",
+    "color": "#4b3a6b",
+    "accent": "#ff7ab0",
+    "hp": 9,
+    "speed": 40,
+    "dazeTime": 3.2,
+    "shotSpeed": 85,
+    "chargeSpeed": 150,
+    "knock": 2,
+    "points": 700,
+    "reward": "starfruit",
+    "phases": [
+      {
+        "every": 2.6,
+        "shots": 1,
+        "charge": false
+      },
+      {
+        "every": 2.2,
+        "shots": 2,
         "charge": true
       },
       {
         "every": 1.8,
-        "shots": 3,
-        "charge": true
-      },
-      {
-        "every": 1.4,
         "shots": 3,
         "charge": true
       }

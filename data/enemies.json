@@ -77,5 +77,19 @@
     "damage": 1,
     "points": 140,
     "flies": true
+  },
+  "cavebat": {
+    "name": "Cave Bat",
+    "shape": "bat",
+    "color": "#5b4a86",
+    "hp": 1,
+    "speed": 50,
+    "chaseSpeed": 84,
+    "sight": 105,
+    "leash": 190,
+    "damage": 1,
+    "points": 80,
+    "flies": true,
+    "hangs": true
   }
 }

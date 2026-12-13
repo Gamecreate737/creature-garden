@@ -173,5 +173,23 @@
       "gold": 1900
     },
     "next": null
+  },
+  {
+    "id": "hollow",
+    "name": "Batwing Hollow",
+    "sections": [
+      "deep1",
+      "deep2",
+      "deep3"
+    ],
+    "requires": null,
+    "about": "A cave of sleeping bats, built from side-on puzzles: mirrors, gongs, bridges of light and shadow, and a climb to the Bat Matriarch's roost. The bats only wake for the light spirit.",
+    "parTime": 420,
+    "parSwitches": 10,
+    "ranks": {
+      "bronze": 1400,
+      "silver": 2200,
+      "gold": 3000
+    }
   }
 ]

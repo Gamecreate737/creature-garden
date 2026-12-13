@@ -50,6 +50,13 @@ function star(ctx, x, y, r, n = 5, inner = 0.45) {
 export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
   const P = S.palette, x = tx * TILE, y = ty * TILE, h = hash(tx, ty), T = TILE;
   const fill = c => { ctx.fillStyle = c; ctx.fillRect(x, y, T + 0.6, T + 0.6); };
+  if (side && 'bncm'.includes(ch)) {
+    fill(darken(P.wall, 0.55));
+    if (ch === 'b' || ch === 'n') { const c = ch === 'b' ? P.gateLight : P.gateShadow; ctx.globalAlpha = 0.55 + Math.sin(t * 3 + tx) * 0.15; ctx.fillStyle = c; ctx.fillRect(x, y, T + 0.6, 7); ctx.globalAlpha = 0.9; ctx.fillStyle = lighten(c, 0.5); ctx.fillRect(x, y, T + 0.6, 2); ctx.globalAlpha = 0.18; ctx.fillStyle = c; ctx.fillRect(x, y + 7, T + 0.6, T - 7); ctx.globalAlpha = 1; }
+    else if (ch === 'c') { ctx.fillStyle = lighten(P.wall, 0.25); ctx.fillRect(x, y, T + 0.6, 10); ctx.strokeStyle = darken(P.wall, 0.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 5, y); ctx.lineTo(x + 9, y + 6); ctx.lineTo(x + 6, y + 10); ctx.moveTo(x + 16, y); ctx.lineTo(x + 14, y + 5); ctx.lineTo(x + 19, y + 10); ctx.stroke(); ctx.fillStyle = darken(P.wall, 0.2); for (let i = 0; i < 3; i++) ctx.fillRect(x + 3 + i * 8, y + 10, 3, 2 + (i % 2) * 2); }
+    else { ctx.fillStyle = '#e9d9b0'; ctx.fillRect(x + 9, y + 10, 6, T - 10); ctx.fillStyle = '#e0508a'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + 10, 12, 9 + Math.sin(t * 5 + tx) * 0.8, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); stroke(ctx, 0.8); ctx.fillStyle = '#fff'; circ(ctx, x + 7, y + 6, 1.8); ctx.fill(); circ(ctx, x + 14, y + 4, 2.2); ctx.fill(); circ(ctx, x + 19, y + 7, 1.4); ctx.fill(); }
+    return;
+  }
   if (side && '.,rdu^'.includes(ch)) { // side-view levels: open tiles are air in front of a back wall
     fill(darken(P.wall, 0.55));
     if (h > 0.78) { ctx.fillStyle = darken(P.wall, 0.62); ctx.fillRect(x + 3 + h * 8, y + 5 + hash(ty, tx) * 10, 7, 3); }
@@ -245,6 +252,18 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
         ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + 1, 10 * pul, 9 * pul, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); stroke(ctx);
         ctx.fillStyle = lighten(E.color, 0.55); circ(ctx, x - 4, y - 3, 1.8); ctx.fill(); circ(ctx, x + 3, y - 5, 1.4); ctx.fill(); circ(ctx, x + 5, y - 1.5, 1.1); ctx.fill();
         ctx.fillStyle = '#1b1b24'; circ(ctx, x - 1.6, y + 4, 0.9); ctx.fill(); circ(ctx, x + 1.6, y + 4, 0.9); ctx.fill();
+      } else if (E.shape === 'bat') {
+        if (extra.sleep) { // hanging upside down, wings folded
+          ctx.fillStyle = darken(E.color, 0.25); poly(ctx, [x - 6, y - 10, x + 6, y - 10, x + 4, y + 4, x, y + 8, x - 4, y + 4]); ctx.fill(); stroke(ctx);
+          ctx.fillStyle = col; circ(ctx, x, y + 4, 4.5); ctx.fill(); stroke(ctx); poly(ctx, [x - 4, y + 7, x - 2.5, y + 11, x - 1, y + 7.5]); ctx.fill(); poly(ctx, [x + 4, y + 7, x + 2.5, y + 11, x + 1, y + 7.5]); ctx.fill();
+          ctx.strokeStyle = '#1b1b24'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3, y + 4); ctx.lineTo(x - 1, y + 4); ctx.moveTo(x + 1, y + 4); ctx.lineTo(x + 3, y + 4); ctx.stroke();
+          ctx.fillStyle = darken(E.color, 0.4); ctx.fillRect(x - 3, y - 12, 1.5, 3); ctx.fillRect(x + 1.5, y - 12, 1.5, 3);
+        } else {
+          const fl = Math.sin(t * 16) * 5;
+          ctx.fillStyle = darken(E.color, 0.2); poly(ctx, [x - 3, y - 1, x - 14, y - 6 + fl, x - 11, y + 1 + fl * 0.4, x - 8, y - 1 + fl * 0.3, x - 5, y + 4]); ctx.fill(); stroke(ctx); poly(ctx, [x + 3, y - 1, x + 14, y - 6 + fl, x + 11, y + 1 + fl * 0.4, x + 8, y - 1 + fl * 0.3, x + 5, y + 4]); ctx.fill(); stroke(ctx);
+          ctx.fillStyle = col; circ(ctx, x, y, 5.5 * pul); ctx.fill(); stroke(ctx); poly(ctx, [x - 5, y - 3, x - 4, y - 9, x - 1, y - 4.5]); ctx.fill(); poly(ctx, [x + 5, y - 3, x + 4, y - 9, x + 1, y - 4.5]); ctx.fill();
+          ctx.fillStyle = '#ffd84a'; circ(ctx, x - 2, y - 0.5, 1.1); ctx.fill(); circ(ctx, x + 2, y - 0.5, 1.1); ctx.fill();
+        }
       } else {
         ctx.fillStyle = col; ctx.beginPath();
         for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + t, r = (i % 2 ? 6 : 10) * pul; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
@@ -264,6 +283,13 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
         ctx.fillStyle = darken(B.color, 0.25); rr(ctx, x - R - 5, y - 2, 8, 14, 3); ctx.fill(); stroke(ctx); rr(ctx, x + R - 3, y - 2, 8, 14, 3); ctx.fill(); stroke(ctx);
         ctx.fillStyle = col; rr(ctx, x - R, y - R, R * 2, R * 2 + 2, 6); ctx.fill(); stroke(ctx, 1.4);
         ctx.strokeStyle = darken(B.color, 0.35); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - R + 3, y - 5); ctx.lineTo(x - 4, y - 9); ctx.moveTo(x + 5, y + 8); ctx.lineTo(x + R - 3, y + 3); ctx.stroke();
+      } else if (B.shape === 'bat') {
+        const fl = extra.dazed ? 6 : Math.sin(t * 9) * 7;
+        ctx.fillStyle = darken(B.color, 0.25);
+        for (const sg of [-1, 1]) { poly(ctx, [x + sg * 6, y - 4, x + sg * 30, y - 12 + fl, x + sg * 26, y + 2 + fl * 0.5, x + sg * 20, y - 2 + fl * 0.4, x + sg * 15, y + 6 + fl * 0.2, x + sg * 9, y + 8]); ctx.fill(); stroke(ctx, 1.2); }
+        ctx.fillStyle = col; circ(ctx, x, y + 1, R * 0.85); ctx.fill(); stroke(ctx, 1.4);
+        poly(ctx, [x - 10, y - 7, x - 8, y - 20, x - 2, y - 10]); ctx.fill(); stroke(ctx); poly(ctx, [x + 10, y - 7, x + 8, y - 20, x + 2, y - 10]); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = '#fff'; poly(ctx, [x - 3, y + 5, x - 1.5, y + 9, x, y + 5]); ctx.fill(); poly(ctx, [x + 3, y + 5, x + 1.5, y + 9, x, y + 5]); ctx.fill();
       } else {
         ctx.fillStyle = col; ctx.beginPath();
         for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10 + t * 0.6, r = i % 2 ? R : R + 6; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
@@ -326,6 +352,21 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
         ctx.globalAlpha = 0.93; ctx.fillStyle = ph % 2 ? '#e9eef5' : '#d6dee9'; circ(ctx, x + dx + Math.sin(t * 1.2 + ph) * 1.5, y + dy, r); ctx.fill();
       }
       ctx.globalAlpha = 1;
+      break;
+    }
+    case 'gong': { // the shadow spirit's strike rings it
+      const sh = o.shake > 0 ? Math.sin(t * 60) * 2 : 0, c = '#d9a23c';
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 11, 10, 2.5); ctx.fill();
+      ctx.fillStyle = '#7a4a2b'; ctx.fillRect(x - 10, y - 11, 2.5, 22); ctx.fillRect(x + 7.5, y - 11, 2.5, 22); rr(ctx, x - 12, y - 13, 24, 3.5, 1.5); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = o.rung > 0 ? lighten(c, 0.4) : c; circ(ctx, x + sh, y + 1, 7.5); ctx.fill(); stroke(ctx); ctx.fillStyle = darken(c, 0.25); circ(ctx, x + sh, y + 1, 2.5); ctx.fill();
+      if (o.rung > 0 && o.time > 0 && o.rung < 1e8) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 1, 10.5, -Math.PI / 2, -Math.PI / 2 + 6.283 * Math.min(1, o.rung / o.time)); ctx.stroke(); }
+      break;
+    }
+    case 'mirror': { // turns a bolt of light
+      const up = o.flip !== 'down';
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 7, 2.2); ctx.fill();
+      ctx.fillStyle = '#7a7f8c'; ctx.fillRect(x - 1.2, y + 2, 2.4, 9);
+      ctx.save(); ctx.translate(x, y - 1); ctx.rotate(up ? -Math.PI / 4 : Math.PI / 4); ctx.fillStyle = '#5a6070'; rr(ctx, -11, -2.6, 22, 5.2, 2); ctx.fill(); stroke(ctx); ctx.fillStyle = '#dff6ff'; rr(ctx, -9.5, -1.4, 19, 2.8, 1); ctx.fill(); ctx.globalAlpha = 0.5 + Math.sin(t * 4) * 0.3; ctx.fillStyle = '#fff'; ctx.fillRect(-4, -1.4, 5, 2.8); ctx.globalAlpha = 1; ctx.restore();
       break;
     }
     case 'lamp': {

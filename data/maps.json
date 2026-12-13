@@ -21,7 +21,12 @@
     "r": "rockslide (side levels: the light spirit's shield stops the rocks)",
     "d": "darkness (side levels: the light spirit lights it up)",
     "view": "a map with view 'side' is a side-scroller: gravity, jumping, pits",
-    "garden2": "dojo (the karate mat in the garden)"
+    "garden2": "dojo (the karate mat in the garden)",
+    "b": "light bridge (side levels: solid only for the light spirit)",
+    "n": "shadow bridge (side levels: solid only for the shadow spirit)",
+    "c": "crumbling floor (side levels: falls away just after you step on it)",
+    "m": "bounce pad (side levels: throws you high)",
+    "puzzle": "gong (the shadow spirit's strike rings it and opens a gate, for a few seconds if it has a time), mirror (turns the light spirit's bolt up or down)"
   },
   "garden": {
     "name": "The Garden",
@@ -107,6 +112,12 @@
         "type": "dojo",
         "x": 16,
         "y": 11
+      },
+      {
+        "type": "portal",
+        "x": 16,
+        "y": 2,
+        "to": "hollow"
       }
     ]
   },
@@ -2966,6 +2977,18 @@
           "x": 38,
           "y": 6
         }
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 1,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3091,6 +3114,18 @@
           "x": 20,
           "y": 14
         }
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 12,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 12,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3214,6 +3249,18 @@
         "type": "coin",
         "x": 32,
         "y": 5
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 1,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3349,6 +3396,18 @@
         "type": "coin",
         "x": 34,
         "y": 10
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 8,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3489,6 +3548,18 @@
         "type": "coin",
         "x": 48,
         "y": 6
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 6,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3597,6 +3668,18 @@
         "type": "coin",
         "x": 24,
         "y": 5
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 1,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3722,6 +3805,18 @@
         "type": "coin",
         "x": 26,
         "y": 5
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 1,
+        "kind": "cavebat"
       }
     ]
   },
@@ -3829,6 +3924,420 @@
       {
         "type": "coin",
         "x": 26,
+        "y": 9
+      },
+      {
+        "type": "enemy",
+        "x": 3,
+        "y": 1,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 21,
+        "y": 7,
+        "kind": "cavebat"
+      }
+    ]
+  },
+  "deep1": {
+    "name": "Lantern Vault",
+    "kind": "level",
+    "view": "side",
+    "theme": "hollow",
+    "start": {
+      "x": 2,
+      "y": 12
+    },
+    "tiles": [
+      "########################################",
+      "########################################",
+      "########################################",
+      "########################################",
+      "########################################",
+      "########################################",
+      "########################################",
+      "##############.#########################",
+      "##############.#########################",
+      "#..ddddddd.......#..................#..#",
+      "#..ddddddd.......#..................#..#",
+      "#..ddddddd.......#..................#..#",
+      "#..ddd^ddd.............................#",
+      "####################bbb#nnn####cccc#####",
+      "####################...#...####....#####",
+      "####################...#...####....#####"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 12,
+        "to": "garden"
+      },
+      {
+        "type": "enemy",
+        "x": 4,
+        "y": 9,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 6,
+        "y": 9,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 8,
+        "y": 9,
+        "kind": "cavebat"
+      },
+      {
+        "type": "mirror",
+        "x": 14,
+        "y": 12,
+        "flip": "up"
+      },
+      {
+        "type": "lamp",
+        "x": 14,
+        "y": 7,
+        "opens": "A"
+      },
+      {
+        "type": "gate",
+        "x": 17,
+        "y": 12,
+        "id": "A"
+      },
+      {
+        "type": "gong",
+        "x": 29,
+        "y": 12,
+        "opens": "B",
+        "time": 4
+      },
+      {
+        "type": "gate",
+        "x": 36,
+        "y": 12,
+        "id": "B"
+      },
+      {
+        "type": "exit",
+        "x": 38,
+        "y": 12
+      },
+      {
+        "type": "heal",
+        "x": 28,
+        "y": 12
+      },
+      {
+        "type": "enemy",
+        "x": 25,
+        "y": 9,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 11,
+        "y": 12,
+        "kind": "thornling",
+        "to": {
+          "x": 13,
+          "y": 12
+        }
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 7,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 12
+      },
+      {
+        "type": "coin",
+        "x": 21,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 23,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 25,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 32,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 33,
+        "y": 11
+      },
+      {
+        "type": "coin",
+        "x": 37,
+        "y": 12
+      }
+    ]
+  },
+  "deep2": {
+    "name": "The Climb",
+    "kind": "level",
+    "view": "side",
+    "theme": "hollow",
+    "start": {
+      "x": 2,
+      "y": 16
+    },
+    "tiles": [
+      "########################",
+      "########################",
+      "#...#......#..........##",
+      "#...#......#..........##",
+      "#...#......#..........##",
+      "#..........x..........##",
+      "##############bbb###..##",
+      "#uuu.............#....##",
+      "#uuu..................##",
+      "#uuu######cccc######m###",
+      "#uuu..................##",
+      "#uuu..................##",
+      "#uuu..................##",
+      "#uuu..................##",
+      "########ccc###nnn###..##",
+      "#.......#.....L.......##",
+      "#.......x.....L.......##",
+      "####################m###",
+      "########################",
+      "########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 16,
+        "to": "garden"
+      },
+      {
+        "type": "enemy",
+        "x": 10,
+        "y": 16,
+        "kind": "thornling",
+        "to": {
+          "x": 13,
+          "y": 16
+        }
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 10,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 6,
+        "y": 10,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 18,
+        "y": 10,
+        "kind": "cavebat"
+      },
+      {
+        "type": "gong",
+        "x": 6,
+        "y": 8,
+        "opens": "A",
+        "time": 5
+      },
+      {
+        "type": "gate",
+        "x": 17,
+        "y": 8,
+        "id": "A"
+      },
+      {
+        "type": "lamp",
+        "x": 6,
+        "y": 2,
+        "opens": "B"
+      },
+      {
+        "type": "gate",
+        "x": 4,
+        "y": 5,
+        "id": "B"
+      },
+      {
+        "type": "exit",
+        "x": 2,
+        "y": 5
+      },
+      {
+        "type": "heal",
+        "x": 19,
+        "y": 8
+      },
+      {
+        "type": "enemy",
+        "x": 18,
+        "y": 3,
+        "kind": "wisp",
+        "to": {
+          "x": 13,
+          "y": 3
+        }
+      },
+      {
+        "type": "enemy",
+        "x": 17,
+        "y": 2,
+        "kind": "cavebat"
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 16
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 16
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 16
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 13
+      },
+      {
+        "type": "coin",
+        "x": 12,
+        "y": 13
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 13
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 8
+      },
+      {
+        "type": "coin",
+        "x": 15,
+        "y": 8
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 5
+      }
+    ]
+  },
+  "deep3": {
+    "name": "The Roost",
+    "kind": "level",
+    "view": "side",
+    "theme": "hollow",
+    "start": {
+      "x": 2,
+      "y": 9
+    },
+    "tiles": [
+      "##########################",
+      "##########################",
+      "#........................#",
+      "#........................#",
+      "#........................#",
+      "#........................#",
+      "#........................#",
+      "#........................#",
+      "#.....##..........##.....#",
+      "#........................#",
+      "##########################",
+      "##########################",
+      "##########################"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 9,
+        "to": "garden"
+      },
+      {
+        "type": "boss",
+        "x": 15,
+        "y": 6,
+        "kind": "matriarch"
+      },
+      {
+        "type": "exit",
+        "x": 23,
+        "y": 9
+      },
+      {
+        "type": "enemy",
+        "x": 5,
+        "y": 2,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 11,
+        "y": 2,
+        "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 20,
+        "y": 2,
+        "kind": "cavebat"
+      },
+      {
+        "type": "heal",
+        "x": 3,
+        "y": 9
+      },
+      {
+        "type": "heal",
+        "x": 22,
         "y": 9
       }
     ]

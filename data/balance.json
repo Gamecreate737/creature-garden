@@ -153,7 +153,10 @@
     "rockEvery": 0.3,
     "rockSpeed": 150,
     "lightRadius": 72,
-    "darkRadius": 20
+    "darkRadius": 20,
+    "bounce": 330,
+    "crumbleTime": 0.45,
+    "crumbleBack": 4
   },
   "trees": {
     "growTime": 240,

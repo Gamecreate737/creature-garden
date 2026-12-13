@@ -16,8 +16,10 @@ button:active { transform: scale(0.96); }
 button:disabled { opacity: 0.45; }
 #raceHud { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none;
   font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px #000, 0 0 2px #000; background: rgba(0,0,0,0.35); padding: 6px 14px; border-radius: 12px; white-space: nowrap; }
-#toasts { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(92vw, 460px); z-index: 5; }
-.toast { background: color-mix(in srgb, var(--ui-bg) 92%, transparent); border: 2px solid var(--ui-accent); border-radius: 12px; padding: 7px 14px; font-weight: 700; font-size: 14px; text-align: center; animation: pop 0.2s ease-out; }
+#toasts { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; width: min(46vw, 380px); z-index: 5; }
+.toast { background: color-mix(in srgb, var(--ui-bg) 78%, transparent); border: 1px solid var(--ui-accent); border-radius: 9px; padding: 3px 10px; font-weight: 600; font-size: 12px; line-height: 1.25; text-align: center; animation: pop 0.2s ease-out; transition: opacity 0.25s; }
+.toast.long { font-size: 11px; }
+.toast.out { opacity: 0; }
 @keyframes pop { from { transform: translateY(8px); opacity: 0; } }
 
 #touch { position: fixed; inset: 0; pointer-events: none; z-index: 3; }

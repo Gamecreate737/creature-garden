@@ -90,10 +90,15 @@ function beep(f = 660, d = 0.08, type = 'square', v = 0.035) {
 const chime = notes => notes.forEach((n, i) => setTimeout(() => beep(n, 0.14, 'triangle', 0.06), i * 110));
 
 // ---------- toasts and panels ----------
+// Notices: one small line at a time at the top of the screen, never stacked over the play area.
+let toastLast = '', toastAt = 0, toastTimer = 0;
 function toast(text, ms = 2800) {
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
-  $('toasts').append(t); while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
-  setTimeout(() => t.remove(), ms);
+  const now = performance.now(), box = $('toasts');
+  if (text === toastLast && now - toastAt < 6000) return; // do not repeat the same notice
+  toastLast = text; toastAt = now;
+  const t = document.createElement('div'); t.className = 'toast' + (text.length > 70 ? ' long' : ''); t.textContent = text;
+  box.replaceChildren(t); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 250); }, Math.min(ms, text.length > 70 ? 4200 : 2400));
 }
 const wrap = $('panelWrap'), pan = $('panel');
 function openPanel(title, body, buttons) {
@@ -163,7 +168,7 @@ function enterMap(id, quiet, buddy, run) {
     id, kind: m.kind, map: m, tiles: m.tiles.map(r => r.split('')), w: m.tiles[0].length, h: m.tiles.length,
     objs: [], parts: [], shots: [], buddy: buddy || null, run: run || null, adv,
     hps: D.characters.map((_, i) => run && run.hps && run.hps[i] != null ? run.hps[i] : run && run.hearts != null ? run.hearts : baseHearts), maxHearts: baseHearts, keys: 0,
-    side: m.view === 'side', rocks: [], rockCols: [], rockT: 1, jumpBuf: 0, coyote: 0, airDash: true, hoverT: 0, onGround: false, invuln: 0, pushT: 0, found: 0,
+    side: m.view === 'side', rocks: [], rockCols: [], rings: [], crumbs: [], rockT: 1, jumpBuf: 0, coyote: 0, airDash: true, hoverT: 0, onGround: false, invuln: 0, pushT: 0, found: 0,
     cdA: 0, cdC: 0, cdD: 0, cdE: 0, vx: 0, vy: 0, buddyInv: 0, strikes: [], arcs: [], stT: 2, flashT: 0, gust: { t: 4, on: false, dir: 1 }, powT: 0, shieldT: 0, slashT: 0, glowT: 0, biteT: 1, distT: 3, hudT: 0, bondT: 2,
     player: { x: (m.start.x + 0.5) * TILE, y: (m.start.y + 0.85) * TILE, dirX: 0, fx: 1, fy: 0, moving: false }
   };
@@ -200,11 +205,11 @@ function enterMap(id, quiet, buddy, run) {
   updateHud();
   if (!quiet) toast(adv ? `${adv.name}: ${m.name} (${adv.sections.indexOf(id) + 1} of ${adv.sections.length})` : m.name);
   if (!quiet && WEATHER_TIP[m.weather]) toast(WEATHER_TIP[m.weather], 5200);
-  if (!quiet && scene.side) toast(input.touch ? 'A side-on level. The Jump button jumps. Point the stick to aim. Morrow can dash in mid-air and break cracked blocks; Lumi lights the dark, rides updrafts and shields against rocks.' : 'A side-on level. The Up arrow jumps. Hold a direction to aim. Morrow can dash in mid-air and break cracked blocks; Lumi lights the dark, rides updrafts and shields against rocks.', 7000);
+  if (!quiet && scene.side) toast(input.touch ? 'Side-on level: Jump button jumps, the stick aims.' : 'Side-on level: Up arrow jumps, hold a direction to aim.', 7000);
 }
 function makeObj(o) {
   const c = { ...o, tx: o.x, ty: o.y, px: (o.x + 0.5) * TILE, py: (o.y + 0.5) * TILE };
-  if (o.type === 'boss') { c.def = D.bosses[o.kind] || Object.values(D.bosses)[0]; c.hp = c.def.hp; c.armored = true; c.cool = 1.5; c.n = 0; }
+  if (o.type === 'boss') { c.def = D.bosses[o.kind] || Object.values(D.bosses)[0]; c.hp = c.def.hp; c.armored = c.def.style !== 'eclipse'; c.cool = 1.5; c.n = 0; c.face = 'sun'; c.flipT = c.def.flipEvery || 6; c.state = 'fly'; c.hy0 = c.py; }
   if (o.type === 'enemy') {
     c.kind = o.kind || 'thornling'; c.def = D.enemies[c.kind] || Object.values(D.enemies)[0];
     c.hp = c.def.hp; c.hx = c.px; c.hy = c.py; c.shotT = c.def.shotEvery || 0;
@@ -262,7 +267,7 @@ function hitAt(x, y, forPlayer, overGap) {
 function inGateTile() {
   const p = scene.player;
   for (const [dx, dy] of scene.side ? [[-4.5, -16], [4.5, -16], [-4.5, -1], [4.5, -1]] : [[-5.5, -9], [5.5, -9], [-5.5, -0.5], [5.5, -0.5]]) {
-    if ('LS'.includes(tileAt(Math.floor((p.x + dx) / TILE), Math.floor((p.y + dy) / TILE)))) return true;
+    if ((scene.side ? 'LSbn' : 'LS').includes(tileAt(Math.floor((p.x + dx) / TILE), Math.floor((p.y + dy) / TILE)))) return true;
   }
   return false;
 }
@@ -292,7 +297,7 @@ function burst(x, y, color, n = 10, kind = 'spark') {
 
 function switchChar() {
   if (D.characters.length < 2) return;
-  if (inGateTile()) { toast("You can't switch while inside a gate."); return; }
+  if (inGateTile()) { toast(scene.side ? "You can't switch while inside a gate or a bridge." : "You can't switch while inside a gate."); return; }
   save.charIdx = (save.charIdx + 1) % D.characters.length;
   if (scene.run) { scene.run.switches++; if (++scene.run.secSwitches > scene.free) scene.run.over++; scene.shieldT = 0; scene.cdA = Math.min(scene.cdA, 0.15); } // each spirit has its own wait
   const ch = curChar(), p = scene.player;
@@ -367,7 +372,9 @@ function sideSolidAt(px, py) {
   const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
   if (ty >= scene.h) return false; // below the map is a pit
   const ch = tileAt(tx, ty);
-  if (ch === '#' || ch === 'T' || ch === 'x') return true;
+  if (ch === '#' || ch === 'T' || ch === 'x' || ch === 'c' || ch === 'm') return true;
+  if (ch === 'b') return curChar().side === 'light';
+  if (ch === 'n') return curChar().side === 'dark';
   if (ch === 'L') return curChar().side !== 'light';
   if (ch === 'S') return curChar().side !== 'dark';
   return scene.objs.some(o => !o.gone && o.tx === tx && o.ty === ty && ((o.type === 'gate' && !o.open) || o.type === 'block'));
@@ -391,7 +398,20 @@ function updateSide(dt, sp) {
   if (scene.jumpBuf > 0 && scene.coyote > 0) { p.vy = -SD.jump; scene.jumpBuf = 0; scene.coyote = 0; scene.hoverT = 0; beep(520, 0.06, 'triangle', 0.04); }
   const nx = p.x + input.x * sp * dt; if (!sideHit(nx, p.y)) p.x = nx;
   const ny = p.y + p.vy * dt; scene.onGround = false;
-  if (sideHit(p.x, ny)) { if (p.vy > 0) { p.y = Math.floor(ny / TILE) * TILE - 0.01; scene.onGround = true; } p.vy = 0; } else p.y = ny;
+  if (sideHit(p.x, ny)) {
+    if (p.vy > 0) {
+      p.y = Math.floor(ny / TILE) * TILE - 0.01; scene.onGround = true; const fy = Math.floor((p.y + 4) / TILE);
+      for (const fx of [Math.floor((p.x - 5) / TILE), Math.floor((p.x + 5) / TILE)]) if (tileAt(fx, fy) === 'c' && !scene.crumbs.some(c => c.x === fx && c.y === fy)) scene.crumbs.push({ x: fx, y: fy, t: SD.crumbleTime, gone: false });
+      if (tileAt(Math.floor(p.x / TILE), fy) === 'm') { p.vy = -SD.bounce; scene.onGround = false; scene.airDash = true; scene.coyote = 0; chime([392, 784]); burst(p.x, p.y, '#e0508a', 6); }
+      else p.vy = 0;
+    } else p.vy = 0;
+  } else p.y = ny;
+  for (const c of scene.crumbs) { // crumbling floor: falls away, then grows back
+    c.t -= dt;
+    if (!c.gone && c.t <= 0) { c.gone = true; c.t = SD.crumbleBack; scene.tiles[c.y][c.x] = '.'; burst((c.x + 0.5) * TILE, (c.y + 0.3) * TILE, getStyle().palette.wall, 8); beep(140, 0.1, 'square', 0.04); }
+    else if (c.gone && c.t <= 0 && !(Math.abs(p.x - (c.x + 0.5) * TILE) < 18 && Math.abs(p.y - 9 - (c.y + 0.5) * TILE) < 22)) { scene.tiles[c.y][c.x] = 'c'; c.done = true; }
+  }
+  scene.crumbs = scene.crumbs.filter(c => !c.done);
   if (scene.onGround) {
     scene.coyote = SD.coyote; scene.airDash = true;
     if (tileAt(Math.floor(p.x / TILE), Math.floor((p.y + 4) / TILE)) === '#' && !sideHit(p.x, p.y)) scene.safe = { x: p.x, y: p.y };
@@ -441,7 +461,7 @@ function moveEnemy(o, dx, dy) {
   return moved;
 }
 function damageEnemy(o, dmg, fx, fy) {
-  o.hp -= dmg; o.flash = 0.15; o.stun = Math.max(o.stun || 0, 0.3); o.chase = true; beep(240, 0.06, 'square', 0.05);
+  o.hp -= dmg; o.flash = 0.15; o.stun = Math.max(o.stun || 0, 0.3); o.chase = true; o.asleep = false; beep(240, 0.06, 'square', 0.05);
   const d = Math.hypot(o.px - fx, o.py - fy) || 1; moveEnemy(o, (o.px - fx) / d * 8, (o.py - fy) / d * 8);
   if (o.hp <= 0) {
     o.gone = true; burst(o.px, o.py, o.def.color, 16); chime([330, 262]);
@@ -457,10 +477,18 @@ function updateEnemy(o, dt) {
   if (o.flash > 0) o.flash -= dt;
   if (o.alert > 0) o.alert -= dt;
   if (o.stun > 0) { o.stun -= dt; o.wind = 0; return false; }
+  if (E.hangs) { // bats sleep upside down until the light spirit comes near
+    if (o.asleep === undefined) o.asleep = true;
+    if (o.asleep) {
+      if (curChar().side === 'light' && Math.hypot(p.x - o.px, p.y - 7 - o.py) < E.sight) { o.asleep = false; o.chase = true; o.alert = 0.7; beep(1500, 0.08, 'square', 0.04); if (!scene.batSaid) { scene.batSaid = true; toast(`The light wakes the ${E.name}s! They stay asleep while you are the shadow spirit.`, 4200); } }
+      return false;
+    }
+    if (!o.chase && Math.hypot(o.hx - o.px, o.hy - o.py) < 3) { o.asleep = true; return false; }
+  }
   let tx = p.x, ty = p.y - 7, onPlayer = true;
   if (o.distract > 0) { o.distract -= dt; tx = scene.bx; ty = scene.by - 7; onPlayer = false; }
   const d = Math.hypot(tx - o.px, ty - o.py) || 1;
-  if (!o.chase && d < E.sight) { o.chase = true; o.alert = 0.7; beep(520, 0.07, 'square', 0.04); }
+  if (!o.chase && d < E.sight && !(E.hangs && curChar().side !== 'light')) { o.chase = true; o.alert = 0.7; beep(520, 0.07, 'square', 0.04); }
   else if (o.chase && d > E.leash) o.chase = false;
   if (E.shoots) {
     if (!o.chase) { o.shotT = Math.max(o.shotT, 0.9); return false; }
@@ -499,34 +527,115 @@ function updateEnemy(o, dt) {
 // then strike with the shadow spirit while it is dazed.
 function bossPhase(o) { const P = o.def.phases; return Math.min(P.length - 1, Math.floor((1 - o.hp / o.def.hp) * P.length)); }
 function crackBoss(o) {
+  const st = o.def.style || 'armor';
+  if (st === 'roost') { hitBoss(o, 0, o.px, o.py, 'bolt'); return; }
+  if (st !== 'armor') return;
   if (!o.armored) return;
   o.armored = false; o.daze = o.def.dazeTime * (buddyAlign() === 'light' ? 1.25 : 1); o.tele = 0; o.charging = false;
   burst(o.px, o.py, o.def.accent, 22); chime([988, 784, 659]);
   if (!scene.crackSaid) { scene.crackSaid = true; toast(`Its armor cracks! Hit it now. The shadow spirit's strike is fastest.`, 3200); }
 }
-function hitBoss(o, dmg, fx, fy) {
-  if (o.armored) { beep(1400, 0.05, 'square', 0.04); if (!scene.clangSaid) { scene.clangSaid = true; toast(`Nothing gets through ${o.def.name}'s armor. Bounce one of its shots back with the light spirit's shield.`, 4200); } return; }
+function hitBoss(o, dmg, fx, fy, by = 'strike') {
+  const st = o.def.style || 'armor', clang = (key, text) => { beep(1400, 0.05, 'square', 0.04); burst(fx, fy, '#ffffff', 3); if (!scene[key]) { scene[key] = true; toast(text, 4600); } };
+  if (st === 'roost' && o.armored) { // in the air: bolts (or a strike mid-swoop) knock it out of the sky
+    if (o.state === 'fall') return;
+    o.knock = (o.knock || 0) + 1; o.flash = 0.15; beep(500, 0.06, 'square', 0.05); burst(fx, fy, o.def.accent, 6);
+    if (o.knock >= (o.def.knock || 2)) { o.knock = 0; o.state = 'fall'; o.vy = 0; o.tele = 0; chime([659, 440, 330]); }
+    return;
+  }
+  if (st === 'eclipse') {
+    const need = o.face === 'sun' ? 'strike' : 'bolt';
+    if (by !== need && by !== 'power') { clang('ecl' + o.face, o.face === 'sun' ? `${o.def.name} blazes with light. Only the shadow spirit's strike hurts it now.` : `${o.def.name} is wrapped in shadow. Only the light spirit's bolt hurts it now.`); return; }
+  }
+  if (o.armored) { clang('clangSaid', st === 'slam' ? `Nothing gets through ${o.def.name}'s hide. Dodge its shockwave, then strike with the shadow spirit while it catches its breath.` : `Nothing gets through ${o.def.name}'s armor. Bounce one of its shots back with the light spirit's shield.`); return; }
+  if ((st === 'slam' || st === 'roost') && by === 'bolt') { clang('boltSaid', `Bolts glance off ${o.def.name}. Strike it with the shadow spirit.`); return; }
   const before = bossPhase(o);
   o.hp -= dmg; o.flash = 0.15; beep(200, 0.08, 'square', 0.06); burst(o.px, o.py, '#ffffff', 6);
   if (o.hp <= 0) {
     o.gone = true; burst(o.px, o.py, o.def.color, 40); burst(o.px, o.py, o.def.accent, 30); chime([523, 659, 784, 1047, 1319, 1568]);
-    scene.shots = [];
+    scene.shots = []; scene.rings = [];
     if (scene.run) { scene.run.kills++; scene.run.score += o.def.points || 0; }
     const rw = o.def.reward, kd = keepDef(rw);
     if (kd && !(rw in save.keeps)) scene.objs.push(makeObj({ type: 'keepsake', id: rw, x: o.tx, y: o.ty }));
     else scene.objs.push(makeObj({ type: 'food', id: itemById(rw) ? rw : 'starfruit', x: o.tx, y: o.ty }));
     const last = scene.objs[scene.objs.length - 1]; last.px = o.px; last.py = o.py;
     toast(`${o.def.name} is defeated! +${o.def.points || 0}. The golden arch is open.`, 4500); updateHud();
-  } else if (bossPhase(o) !== before) { o.daze = 0; o.armored = true; o.cool = 0.6; burst(o.px, o.py, o.def.accent, 16); toast(`${o.def.name} grows angrier, and its armor closes again.`, 2600); } // one third of its health per opening, at most
+  } else if (bossPhase(o) !== before) { o.daze = 0; o.armored = st !== 'eclipse'; o.cool = 0.6; burst(o.px, o.py, o.def.accent, 16); toast(`${o.def.name} grows angrier${st === 'armor' ? ', and its armor closes again' : ''}.`, 2600); } // one third of its health per opening, at most
+}
+// Shockwave rings from a slamming boss. The shield does not stop them; a dash goes through.
+function updateRings(dt) {
+  const p = scene.player;
+  for (const r of scene.rings) {
+    r.r += r.v * dt; const d = Math.hypot(p.x - r.x, p.y - 7 - r.y);
+    if (!r.hit && Math.abs(d - r.r) < 7 && scene.invuln <= 0) { r.hit = true; if (!scene.ringSaid) { scene.ringSaid = true; toast('The shockwave goes right through the shield. Dash through it as the shadow spirit, or back away.', 4600); } if (hurt({ x: r.x, y: r.y })) return true; }
+  }
+  scene.rings = scene.rings.filter(r => r.r < r.max); return false;
+}
+// A boss for the shadow spirit: it slams the ground, then is winded and open to a strike.
+function slamBoss(o, dt, ph, rate, dx, dy, d, pd) {
+  const B = o.def, R = B.ringRadius || 95;
+  if (o.tele > 0) {
+    o.tele -= dt;
+    if (o.tele <= 0) {
+      scene.rings.push({ x: o.px, y: o.py, r: 16, max: R, v: B.ringSpeed || 105 }); beep(90, 0.3, 'sawtooth', 0.07); burst(o.px, o.py + 8, B.accent, 18);
+      o.slams = (o.slams || 0) + 1;
+      if (o.slams >= (ph.shots || 1)) { o.slams = 0; o.armored = false; o.daze = B.dazeTime; } else o.tele = 0.75;
+    }
+    return false;
+  }
+  o.cool -= dt * rate;
+  if (o.cool <= 0 && pd < R * 0.85) { o.cool = ph.every; o.next = 'slam'; o.tele = 0.8; return false; }
+  if (d > 26) moveEnemy(o, dx / d * B.speed * rate * dt, dy / d * B.speed * rate * dt);
+  if (pd < 20 && scene.invuln <= 0) return hurt({ x: o.px, y: o.py });
+  return false;
+}
+// A flying boss for side-on levels: the light spirit's bolts knock it down, the shadow spirit strikes it on the ground.
+function roostBoss(o, dt, ph, rate, pd) {
+  const B = o.def, p = scene.player, SD = D.balance.side, open = (x, y) => !sideSolidAt(x, y);
+  if (o.state === 'fall') {
+    o.vy = Math.min(SD.maxFall, (o.vy || 0) + SD.gravity * dt); const ny = o.py + o.vy * dt;
+    if (!open(o.px, ny + 13) || ny > scene.h * TILE - 20) { o.state = 'down'; o.armored = false; o.daze = B.dazeTime * (buddyAlign() === 'light' ? 1.25 : 1); burst(o.px, o.py + 10, '#b9b9c8', 14); beep(110, 0.2, 'square', 0.06); if (!scene.downSaid) { scene.downSaid = true; toast(`${B.name} is down! Strike it with the shadow spirit.`, 3600); } }
+    else o.py = ny;
+    return false;
+  }
+  if (o.state === 'down') o.state = 'rise';
+  if (o.state === 'rise') { o.py -= 80 * dt; if (o.py <= o.hy0) { o.py = o.hy0; o.state = 'fly'; o.cool = 1; } return false; }
+  if (pd < 22 && scene.invuln <= 0 && scene.shieldT <= 0) return hurt({ x: o.px, y: o.py });
+  if (o.state === 'swoop') {
+    o.sw += dt; const k = o.sw / 0.75;
+    let nx, ny;
+    if (k < 1) { nx = o.sx + (o.gx - o.sx) * k; ny = o.sy + (o.gy - o.sy) * k; }
+    else { nx = o.gx + Math.sign(o.gx - o.sx || 1) * 45 * (k - 1); ny = o.gy + (o.hy0 - o.gy) * (k - 1); }
+    if (open(nx, ny)) { o.px = nx; o.py = ny; }
+    if (k >= 2) { o.state = 'fly'; o.py = o.hy0; }
+    return false;
+  }
+  if (o.tele > 0) {
+    o.tele -= dt;
+    if (o.tele <= 0) {
+      if (o.next === 'charge') { o.state = 'swoop'; o.sw = 0; o.sx = o.px; o.sy = o.py; o.gx = p.x; o.gy = p.y - 12; beep(160, 0.3, 'sawtooth', 0.06); }
+      else { const base = Math.atan2(p.y - 8 - o.py, p.x - o.px), n = ph.shots || 1; for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.32; scene.shots.push({ x: o.px, y: o.py + 6, vx: Math.cos(a) * B.shotSpeed, vy: Math.sin(a) * B.shotSpeed, life: 5, color: B.accent, src: o }); } beep(300, 0.1, 'sawtooth', 0.05); }
+    }
+    return false;
+  }
+  const ddx = p.x - o.px; if (Math.abs(ddx) > 30) { const nx = o.px + Math.sign(ddx) * B.speed * rate * dt; if (open(nx + Math.sign(ddx) * 16, o.py)) o.px = nx; }
+  o.py = o.hy0 + Math.sin(time * 2.2) * 4;
+  o.cool -= dt * rate;
+  if (o.cool <= 0) { o.cool = ph.every; o.n++; o.next = ph.charge && o.n % 2 === 0 ? 'charge' : 'shoot'; o.tele = 0.65; }
+  return false;
 }
 function updateBoss(o, dt) {
   const B = o.def, p = scene.player, ph = B.phases[bossPhase(o)], rate = o.slowT > 0 ? 0.55 : 1;
   for (const k of ['flash', 'slowT', 'distract']) if (o[k] > 0) o[k] -= dt;
-  if (o.daze > 0) { o.daze -= dt; if (o.daze <= 0) { o.armored = true; o.cool = 1; beep(300, 0.2, 'triangle', 0.05); } return false; }
+  if (updateRings(dt)) return true;
+  if (B.style === 'eclipse' && o.woke) { o.flipT -= dt; if (o.flipT <= 0) { o.flipT = B.flipEvery || 6; o.face = o.face === 'sun' ? 'moon' : 'sun'; burst(o.px, o.py, o.face === 'sun' ? '#ffd95a' : '#9a5cff', 26); chime(o.face === 'sun' ? [523, 784] : [392, 262]); } }
+  if (o.daze > 0) { o.daze -= dt; if (o.daze <= 0) { o.armored = B.style !== 'eclipse'; o.cool = 1; beep(300, 0.2, 'triangle', 0.05); } return false; }
   const onPlayer = !(o.distract > 0), tx = onPlayer ? p.x : scene.bx, ty = onPlayer ? p.y - 7 : scene.by - 7;
   const dx = tx - o.px, dy = ty - o.py, d = Math.hypot(dx, dy) || 1, pd = Math.hypot(p.x - o.px, p.y - 7 - o.py);
   if (pd > 210) return false; // waits until you come close
   if (!o.woke) { o.woke = true; toast(`${B.name} wakes.`, 2200); beep(140, 0.4, 'sawtooth', 0.06); }
+  if (B.style === 'slam') return slamBoss(o, dt, ph, rate, dx, dy, d, pd);
+  if (B.style === 'roost') return roostBoss(o, dt, ph, rate, pd);
   if (o.charging) {
     o.chT -= dt; const v = B.chargeSpeed * rate * dt, moved = moveEnemy(o, o.cvx * v, o.cvy * v);
     if (pd < 24) {
@@ -589,7 +698,7 @@ function powerAttack() {
     }
     if (!hit.length) { scene.cdA = 0.2; beep(140, 0.06); return; } // nothing in reach: no use is spent
     scene.arcs.push({ pts, life: 0.22, color: pd.color }); beep(1500, 0.09, 'sawtooth', 0.05);
-    for (const o of hit) { if (o.type === 'boss') hitBoss(o, a.damage, p.x, p.y - 9); else damageEnemy(o, a.damage, p.x, p.y - 9); }
+    for (const o of hit) { if (o.type === 'boss') hitBoss(o, a.damage, p.x, p.y - 9, 'power'); else damageEnemy(o, a.damage, p.x, p.y - 9); }
   } else {
     const n = a.count || 1, base = Math.atan2(p.fy, p.fx);
     for (let i = 0; i < n; i++) {
@@ -613,7 +722,7 @@ function doEffect() {
       if (e.kind === 'ring') damageEnemy(o, e.damage, p.x, cy);
       else if (e.kind === 'freezeAll') { o.stun = Math.max(o.stun || 0, e.time); o.wind = 0; burst(o.px, o.py, pd.color, 6); }
       else if (e.kind === 'gust') { for (let i = 0; i < 8; i++) moveEnemy(o, dx / d * e.push / 8, dy / d * e.push / 8); o.stun = Math.max(o.stun || 0, 0.6); o.wind = 0; }
-    } else if (o.type === 'boss' && d < e.radius + 16) { if (e.kind === 'ring') hitBoss(o, e.damage, p.x, cy); else o.slowT = e.time || 2; }
+    } else if (o.type === 'boss' && d < e.radius + 16) { if (e.kind === 'ring') hitBoss(o, e.damage, p.x, cy, 'power'); else o.slowT = e.time || 2; }
   }
   if (e.kind === 'gust') { scene.invuln = Math.max(scene.invuln, e.time); scene.shots = scene.shots.filter(q => q.mine || Math.hypot(q.x - p.x, q.y - cy) > e.radius); }
   usePower(e.cost || 1);
@@ -632,6 +741,7 @@ function doPrimary() {
       if (o.type === 'enemy' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75) damageEnemy(o, C.strikeDamage, p.x, p.y - 7);
       else if (o.type === 'boss' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 12) hitBoss(o, C.strikeDamage, p.x, p.y - 7);
     }
+    for (const o of scene.objs) if (o.type === 'gong' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 10) { o.rung = o.time > 0 ? o.time : 1e9; o.shake = 0.5; chime([196, 147, 196]); burst(o.px, o.py, '#d9a23c', 10); if (!scene.gongSaid) { scene.gongSaid = true; toast(o.time > 0 ? `The gong opens a gate, but only for ${o.time} seconds. Hurry!` : 'The gong rings, and a gate opens.', 3200); } }
     if (scene.side) { // a strike breaks cracked blocks: ahead, above, or under your feet when you hold down
       const bx = Math.floor(cx / TILE), by = Math.floor(cy / TILE);
       for (let ty = by - 1; ty <= by + 1; ty++) for (let tx = bx - 1; tx <= bx + 1; tx++) if (tileAt(tx, ty) === 'x' && Math.hypot((tx + 0.5) * TILE - cx, (ty + 0.5) * TILE - cy) < 21) {
@@ -811,9 +921,10 @@ function updateWorld(dt) {
       if (updateEnemy(o, dt)) return;
     }
   }
+  for (const o of scene.objs) if (o.type === 'gong') { if (o.shake > 0) o.shake -= dt; if (o.rung > 0 && o.rung < 1e8) { o.rung -= dt; if (o.rung <= 0) beep(200, 0.15, 'triangle', 0.05); } }
   for (const g of scene.objs) {
     if (g.type !== 'gate') continue;
-    const was = g.open, held = scene.objs.some(q => (q.type === 'plate' && q.opens === g.id && q.pressed) || (q.type === 'lamp' && q.opens === g.id && q.lit));
+    const was = g.open, held = scene.objs.some(q => (q.type === 'plate' && q.opens === g.id && q.pressed) || (q.type === 'lamp' && q.opens === g.id && q.lit) || (q.type === 'gong' && q.opens === g.id && q.rung > 0));
     const standing = Math.abs(p.x - g.px) < 18.5 && Math.abs(p.y - 5 - g.py) < 18.5;
     g.open = held || (was && standing);
     if (g.open !== was) { beep(g.open ? 440 : 200, 0.15, 'triangle', 0.06); if (g.open && !g.said) { g.said = true; toast('A gate rumbles open.'); } }
@@ -823,6 +934,7 @@ function updateWorld(dt) {
     q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     const tx = Math.floor(q.x / TILE), ty = Math.floor(q.y / TILE);
     if (q.mine && q.bolt && !q.power) { const lamp = scene.objs.find(o => o.type === 'lamp' && !o.lit && Math.hypot(o.px - q.x, o.py - q.y) < 12); if (lamp) { lightLamp(lamp); q.life = 0; } } // a bolt wakes a lamp from far away
+    if (q.mine && q.bolt) { const mr = scene.objs.find(o => o.type === 'mirror' && o !== q.lastM && Math.hypot(o.px - q.x, o.py - q.y) < 9); if (mr) { const v = mr.flip === 'down' ? [q.vy, q.vx] : [-q.vy, -q.vx]; q.vx = v[0]; q.vy = v[1]; q.x = mr.px; q.y = mr.py; q.lastM = mr; q.life += 0.5; beep(1300, 0.04, 'sine', 0.04); burst(mr.px, mr.py, '#dff6ff', 4); } } // a mirror turns the bolt
     if ('#TvLSx'.includes(tileAt(tx, ty)) || (scene.side ? sideSolidAt(q.x, q.y) : solidObjAt(tx, ty))) q.life = 0;
     if (q.mine) {
       for (const o of scene.objs) {
@@ -832,7 +944,7 @@ function updateWorld(dt) {
           if (q.bolt && !q.power && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
           else { damageEnemy(o, q.dmg || (q.bolt ? D.balance.combat.boltDamage : 1), q.x - q.vx, q.y - q.vy); if (q.freeze && !o.gone) { o.stun = Math.max(o.stun || 0, q.freeze); o.wind = 0; burst(o.px, o.py, q.color, 6); } }
         }
-        else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, q.dmg || D.balance.combat.boltDamage, q.x, q.y); else crackBoss(o); }
+        else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, q.dmg || D.balance.combat.boltDamage, q.x, q.y, q.power ? 'power' : 'bolt'); else crackBoss(o); }
       }
       continue;
     }
@@ -1522,6 +1634,8 @@ function renderWorld(dt) {
       list.push({ y: o.py + 16, f: () => {
         if (o.tele > 0 && o.next === 'charge') { ctx.strokeStyle = 'rgba(255,84,112,0.7)'; ctx.lineWidth = 3; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(o.px, o.py); ctx.lineTo(p.x, p.y - 7); ctx.stroke(); ctx.setLineDash([]); }
         drawObject(ctx, o, o.px, o.py, time, { def: o.def, armored: o.armored, dazed: o.daze > 0, swell, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0) });
+        if (o.def.style === 'eclipse') { const sun = o.face === 'sun', soon = o.flipT < 1 && Math.floor(time * 10) % 2 === 0; ctx.globalAlpha = soon ? 0.35 : 0.8; ctx.strokeStyle = sun ? '#ffd95a' : '#9a5cff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(o.px, o.py, 25 + Math.sin(time * 5) * 1.5, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 0.16; ctx.fillStyle = sun ? '#ffd95a' : '#5a2fb0'; ctx.fill(); ctx.globalAlpha = 1; }
+        if (o.def.style === 'slam' && o.tele > 0) { ctx.globalAlpha = 0.25 + 0.2 * Math.sin(time * 24); ctx.fillStyle = '#c0453a'; ctx.beginPath(); ctx.arc(o.px, o.py, 30, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
         const w = 44, k = Math.max(0, o.hp / o.def.hp);
         ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(o.px - w / 2 - 1, o.py - 34, w + 2, 6); ctx.fillStyle = o.armored ? '#b9b9c8' : '#ff5470'; ctx.fillRect(o.px - w / 2, o.py - 33, w * k, 4);
         ctx.font = 'bold 7px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(o.def.name, o.px + 0.6, o.py - 36.4); ctx.fillStyle = '#fff'; ctx.fillText(o.def.name, o.px, o.py - 37);
@@ -1531,7 +1645,7 @@ function renderWorld(dt) {
     if (o.type === 'enemy') {
       const C = D.balance.combat, swell = o.wind > 0 ? 1 - o.wind / C.windup : (o.def.shoots && o.chase && o.shotT < 0.5 ? 1 - o.shotT / 0.5 : 0);
       list.push({ y: o.py + 10, f: () => {
-        drawObject(ctx, o, o.px, o.py, time, { def: o.def, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0), stun: o.stun > 0, swell });
+        drawObject(ctx, o, o.px, o.py, time, { def: o.def, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0), stun: o.stun > 0, swell, sleep: o.asleep });
         if (o.hp < o.def.hp) for (let i = 0; i < o.def.hp; i++) { ctx.fillStyle = i < o.hp ? '#ff5470' : 'rgba(0,0,0,0.45)'; ctx.fillRect(o.px - o.def.hp * 2.5 + i * 5, o.py - 17, 4, 2.5); }
         if (o.alert > 0) { ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('!', o.px + 0.8, o.py - 19.2); ctx.fillStyle = '#ffd84a'; ctx.fillText('!', o.px, o.py - 20); }
       } });
@@ -1583,6 +1697,7 @@ function renderWorld(dt) {
     ctx.globalAlpha = 1;
   }
   for (const a of scene.arcs) { ctx.globalAlpha = clamp(a.life / 0.22, 0, 1); ctx.strokeStyle = a.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a.pts[0], a.pts[1]); for (let i = 2; i < a.pts.length; i += 2) ctx.lineTo(a.pts[i] + Math.sin(time * 60 + i) * 2, a.pts[i + 1] + Math.cos(time * 50 + i) * 2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
+  for (const r of scene.rings) { ctx.globalAlpha = clamp((r.max - r.r) / 30, 0, 1) * 0.9; ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.283); ctx.stroke(); ctx.strokeStyle = '#c0453a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r + 3, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
   for (const st of scene.strikes) {
     const R = D.balance.weather.lightningRadius;
     if (!st.done) { const k = 1 - st.t / D.balance.weather.lightningWarn; ctx.globalAlpha = 0.25 + 0.2 * Math.sin(time * 24); ctx.fillStyle = '#fff36a'; ctx.beginPath(); ctx.arc(st.x, st.y, R, 0, 6.283); ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff36a'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.beginPath(); ctx.arc(st.x, st.y, R * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
