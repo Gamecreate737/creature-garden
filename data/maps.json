@@ -14,7 +14,14 @@
     "things": "coin (money), power (a temporary item that changes your attack for a number of uses), swap (an arch that calls a different creature for coins), shop (the garden stall)",
     "weather": "a map can have weather: snow (you slide), storm (lightning), sand (gusts and short sight)",
     "healing": "heal (a red heart: heals you), treat (a green leaf: heals your creature), crystal (a heart crystal: one more heart for good, found once)",
-    "building": "site (a build site in the garden: sky, cave or beach), material (cloudstone, darkrock or driftwood found in levels)"
+    "building": "site (a build site in the garden: sky, cave or beach), material (cloudstone, darkrock or driftwood found in levels)",
+    "x": "cracked block (side levels: the shadow spirit's strike breaks it)",
+    "^": "spikes (side levels)",
+    "u": "updraft (side levels: lifts the light spirit)",
+    "r": "rockslide (side levels: the light spirit's shield stops the rocks)",
+    "d": "darkness (side levels: the light spirit lights it up)",
+    "view": "a map with view 'side' is a side-scroller: gravity, jumping, pits",
+    "garden2": "dojo (the karate mat in the garden)"
   },
   "garden": {
     "name": "The Garden",
@@ -95,6 +102,11 @@
         "area": "beach",
         "x": 20,
         "y": 8
+      },
+      {
+        "type": "dojo",
+        "x": 16,
+        "y": 11
       }
     ]
   },
@@ -370,18 +382,6 @@
         "type": "crystal",
         "x": 26,
         "y": 15
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 5,
-        "y": 8
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 20,
-        "y": 7
       }
     ]
   },
@@ -678,18 +678,6 @@
         "type": "heal",
         "x": 22,
         "y": 11
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
-        "x": 13,
-        "y": 9
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
-        "x": 10,
-        "y": 12
       }
     ]
   },
@@ -860,18 +848,6 @@
         "type": "treat",
         "x": 18,
         "y": 4
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 2,
-        "y": 1
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 8,
-        "y": 2
       }
     ]
   },
@@ -1054,14 +1030,8 @@
       {
         "type": "material",
         "id": "cloudstone",
-        "x": 1,
-        "y": 9
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 13,
-        "y": 6
+        "x": 20,
+        "y": 8
       }
     ]
   },
@@ -1223,14 +1193,8 @@
       {
         "type": "material",
         "id": "darkrock",
-        "x": 2,
-        "y": 1
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
         "x": 5,
-        "y": 3
+        "y": 5
       }
     ]
   },
@@ -1517,20 +1481,8 @@
       {
         "type": "material",
         "id": "cloudstone",
-        "x": 4,
-        "y": 5
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 11,
+        "x": 1,
         "y": 7
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 21,
-        "y": 4
       }
     ]
   },
@@ -1704,20 +1656,8 @@
       {
         "type": "material",
         "id": "darkrock",
-        "x": 2,
-        "y": 5
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
-        "x": 4,
-        "y": 1
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
         "x": 6,
-        "y": 4
+        "y": 7
       }
     ]
   },
@@ -1886,14 +1826,8 @@
       {
         "type": "material",
         "id": "driftwood",
-        "x": 6,
-        "y": 2
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 19,
-        "y": 2
+        "x": 1,
+        "y": 7
       }
     ]
   },
@@ -2093,18 +2027,6 @@
         "type": "crystal",
         "x": 26,
         "y": 5
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 8,
-        "y": 4
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 20,
-        "y": 4
       }
     ]
   },
@@ -2325,14 +2247,8 @@
       {
         "type": "material",
         "id": "driftwood",
-        "x": 3,
-        "y": 8
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 8,
-        "y": 3
+        "x": 22,
+        "y": 9
       }
     ]
   },
@@ -2532,20 +2448,8 @@
       {
         "type": "material",
         "id": "cloudstone",
-        "x": 3,
+        "x": 24,
         "y": 7
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 12,
-        "y": 6
-      },
-      {
-        "type": "material",
-        "id": "cloudstone",
-        "x": 20,
-        "y": 6
       }
     ],
     "weather": "snow"
@@ -2690,14 +2594,8 @@
       {
         "type": "material",
         "id": "driftwood",
-        "x": 7,
-        "y": 4
-      },
-      {
-        "type": "material",
-        "id": "driftwood",
-        "x": 18,
-        "y": 2
+        "x": 24,
+        "y": 7
       }
     ],
     "weather": "storm"
@@ -2846,20 +2744,8 @@
       {
         "type": "material",
         "id": "darkrock",
-        "x": 5,
-        "y": 3
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
-        "x": 12,
-        "y": 3
-      },
-      {
-        "type": "material",
-        "id": "darkrock",
-        "x": 21,
-        "y": 3
+        "x": 24,
+        "y": 7
       }
     ],
     "weather": "sand"
@@ -2951,6 +2837,260 @@
         "x": 2,
         "y": 4,
         "to": "garden"
+      }
+    ]
+  },
+  "side1": {
+    "name": "The Undercroft",
+    "kind": "level",
+    "view": "side",
+    "theme": "",
+    "start": {
+      "x": 3,
+      "y": 9
+    },
+    "tiles": [
+      "##############################################",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................#...rr...#..........#....#",
+      "#...................L...rr...x...............#",
+      "######..####....##################....########",
+      "######..####....##################....########"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 9,
+        "to": "garden"
+      },
+      {
+        "type": "exit",
+        "x": 43,
+        "y": 9
+      },
+      {
+        "type": "lamp",
+        "x": 38,
+        "y": 9,
+        "opens": "A"
+      },
+      {
+        "type": "gate",
+        "x": 40,
+        "y": 9,
+        "id": "A"
+      },
+      {
+        "type": "heal",
+        "x": 42,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 7
+      },
+      {
+        "type": "coin",
+        "x": 17,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 22,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 27,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 33,
+        "y": 9
+      },
+      {
+        "type": "coin",
+        "x": 36,
+        "y": 7
+      },
+      {
+        "type": "enemy",
+        "kind": "wisp",
+        "x": 16,
+        "y": 5,
+        "to": {
+          "x": 19,
+          "y": 5
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 30,
+        "y": 9,
+        "to": {
+          "x": 33,
+          "y": 9
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 32,
+        "y": 6,
+        "to": {
+          "x": 38,
+          "y": 6
+        }
+      }
+    ]
+  },
+  "side2": {
+    "name": "Cliffside Drop",
+    "kind": "level",
+    "view": "side",
+    "theme": "redrock",
+    "start": {
+      "x": 2,
+      "y": 4
+    },
+    "tiles": [
+      "##############################",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "#............................#",
+      "####################xx########",
+      "#..dddddddddddddddd...##uuu..#",
+      "#..dddddddddddddddd...##uuu..#",
+      "#..dddddddddddddddd...##uuu..#",
+      "#..dddddddddddddddd...##uuu..#",
+      "#..ddd^dddd^dddd^dd...##uuu..#",
+      "#..#####################uuu###",
+      "#.......#...............uuu..#",
+      "#.......#...............uuu..#",
+      "#.......#...............uuu..#",
+      "#.......#...............uuu..#",
+      "#.......#...............uuu..#",
+      "#.......S...............uuu..#",
+      "#############....#############",
+      "#############....#############"
+    ],
+    "objects": [
+      {
+        "type": "portal",
+        "x": 1,
+        "y": 4,
+        "to": "garden"
+      },
+      {
+        "type": "exit",
+        "x": 28,
+        "y": 10
+      },
+      {
+        "type": "heal",
+        "x": 26,
+        "y": 4
+      },
+      {
+        "type": "heal",
+        "x": 21,
+        "y": 17
+      },
+      {
+        "type": "coin",
+        "x": 5,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 10,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 18,
+        "y": 4
+      },
+      {
+        "type": "coin",
+        "x": 8,
+        "y": 10
+      },
+      {
+        "type": "coin",
+        "x": 13,
+        "y": 10
+      },
+      {
+        "type": "coin",
+        "x": 4,
+        "y": 17
+      },
+      {
+        "type": "coin",
+        "x": 11,
+        "y": 17
+      },
+      {
+        "type": "coin",
+        "x": 14,
+        "y": 15
+      },
+      {
+        "type": "coin",
+        "x": 15,
+        "y": 15
+      },
+      {
+        "type": "coin",
+        "x": 19,
+        "y": 17
+      },
+      {
+        "type": "enemy",
+        "kind": "thornling",
+        "x": 12,
+        "y": 4,
+        "to": {
+          "x": 16,
+          "y": 4
+        }
+      },
+      {
+        "type": "enemy",
+        "kind": "duskmoth",
+        "x": 10,
+        "y": 14,
+        "to": {
+          "x": 20,
+          "y": 14
+        }
       }
     ]
   }

@@ -39,12 +39,12 @@ addEventListener('resize', fit);
 function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { }
-  if (!s || !Array.isArray(s.creatures)) return { creatures: [], bag: {}, charIdx: 0, medals: {}, eggs: 2, visit: 1, bonds: {}, best: {}, keeps: {}, unlocked: {}, paths: {}, cp: {}, coins: 0, hearts: 0, crystals: {}, built: {} };
+  if (!s || !Array.isArray(s.creatures)) return { creatures: [], bag: {}, charIdx: 0, medals: {}, eggs: 2, visit: 1, bonds: {}, best: {}, keeps: {}, unlocked: {}, paths: {}, cp: {}, coins: 0, hearts: 0, crystals: {}, built: {}, trees: [], clock: 0 };
   // older saves: fill in what newer versions expect
   if (s.eggs == null) s.eggs = s.egg ? 1 : 0;
   if (s.creatures.length + s.eggs < 2) s.eggs = 2 - s.creatures.length; // the garden now starts with two
   delete s.egg; delete s.eggAt;
-  s.coins = s.coins || 0; s.hearts = s.hearts || 0; s.crystals = s.crystals || {}; s.built = s.built || {}; s.cp = s.cp || {}; s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
+  s.coins = s.coins || 0; s.hearts = s.hearts || 0; s.crystals = s.crystals || {}; s.built = s.built || {}; s.trees = s.trees || []; s.clock = s.clock || 0; s.cp = s.cp || {}; s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
   s.visit = s.visit || 1; s.bonds = s.bonds || {}; s.best = s.best || {}; s.medals = s.medals || {}; s.bag = s.bag || {};
   return s;
 }
@@ -63,6 +63,12 @@ const homeOf = c => c.home || 'garden';
 const here = () => save.creatures.filter(c => homeOf(c) === scene.id);
 const areaDef = id => (D.items.areas || []).find(a => a.id === id);
 const matDef = id => (D.items.materials || []).find(m => m.id === id);
+const seedDef = id => (D.items.seeds || []).find(q => q.id === id);
+function treeLook(t) {
+  const G = D.balance.trees, sd = seedDef(t.seed) || {}, age = save.clock - t.t, stage = age < G.growTime * 0.4 ? 0 : age < G.growTime ? 1 : 2;
+  const fruits = stage < 2 ? 0 : Math.min(G.maxFruit, Math.floor((save.clock - (t.f || t.t + G.growTime)) / G.fruitEvery));
+  return { stage, fruits, color: sd.leaf, fruitColor: (itemById(sd.fruit) || {}).color, sd };
+}
 const powerDef = id => (D.items.powers || []).find(q => q.id === id);
 const CS = () => (D.balance.look || {}).creatureSize || 1; // how big creatures are drawn
 function addCoins(n) { save.coins = (save.coins || 0) + n; if (scene && scene.run) scene.run.coins = (scene.run.coins || 0) + n; }
@@ -156,10 +162,18 @@ function enterMap(id, quiet, buddy, run) {
   scene = {
     id, kind: m.kind, map: m, tiles: m.tiles.map(r => r.split('')), w: m.tiles[0].length, h: m.tiles.length,
     objs: [], parts: [], shots: [], buddy: buddy || null, run: run || null, adv,
-    hearts: run && run.hearts != null ? run.hearts : baseHearts, maxHearts: baseHearts, keys: 0, invuln: 0, pushT: 0, found: 0,
+    hps: D.characters.map((_, i) => run && run.hps && run.hps[i] != null ? run.hps[i] : run && run.hearts != null ? run.hearts : baseHearts), maxHearts: baseHearts, keys: 0,
+    side: m.view === 'side', rocks: [], rockCols: [], rockT: 1, jumpBuf: 0, coyote: 0, airDash: true, hoverT: 0, onGround: false, invuln: 0, pushT: 0, found: 0,
     cdA: 0, cdC: 0, cdD: 0, cdE: 0, vx: 0, vy: 0, buddyInv: 0, strikes: [], arcs: [], stT: 2, flashT: 0, gust: { t: 4, on: false, dir: 1 }, powT: 0, shieldT: 0, slashT: 0, glowT: 0, biteT: 1, distT: 3, hudT: 0, bondT: 2,
     player: { x: (m.start.x + 0.5) * TILE, y: (m.start.y + 0.85) * TILE, dirX: 0, fx: 1, fy: 0, moving: false }
   };
+  if (m.kind === 'garden') for (const t of save.trees) if (t.map === id) { const o = makeObj({ type: 'gtree', x: t.x, y: t.y }); o.tree = t; scene.objs.push(o); }
+  // each spirit has its own hearts; scene.hearts is the hearts of the one you are playing
+  Object.defineProperty(scene, 'hearts', { get() { return this.hps[save.charIdx % this.hps.length]; }, set(v) { this.hps[save.charIdx % this.hps.length] = v; } });
+  if (scene.side) {
+    scene.player.y = (m.start.y + 1) * TILE - 0.01; scene.player.vy = 0; scene.safe = { x: scene.player.x, y: scene.player.y };
+    m.tiles.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'r' && (m.tiles[y - 1] || '')[x] !== 'r') scene.rockCols.push({ x, y }); }));
+  }
   scene.bx = scene.player.x - 12; scene.by = scene.player.y;
   scene.buddyMax = D.balance.companion.hp || 5; scene.buddyHp = scene.buddy ? (run && run.buddyHp != null ? run.buddyHp : scene.buddyMax) : 0;
   scene.power = run && run.power && powerDef(run.power.id) ? { ...run.power } : null;
@@ -171,6 +185,7 @@ function enterMap(id, quiet, buddy, run) {
     if (o.type === 'egg') { if (eggs <= 0) continue; eggs--; }
     if (o.type === 'keepsake' && (o.id in save.keeps || !keepDef(o.id))) continue;
     if (o.type === 'crystal' && (save.crystals[id + ':' + o.x + ',' + o.y] || save.hearts >= D.balance.hearts.maxExtra)) continue; // each heart crystal is found once // each keepsake is found once
+    if (o.type === 'material' && Math.random() > ((D.balance.build || {}).materialChance ?? 1)) continue; // building materials are not always there
     scene.objs.push(makeObj(o));
   }
   if (m.kind === 'garden') {
@@ -185,6 +200,7 @@ function enterMap(id, quiet, buddy, run) {
   updateHud();
   if (!quiet) toast(adv ? `${adv.name}: ${m.name} (${adv.sections.indexOf(id) + 1} of ${adv.sections.length})` : m.name);
   if (!quiet && WEATHER_TIP[m.weather]) toast(WEATHER_TIP[m.weather], 5200);
+  if (!quiet && scene.side) toast(input.touch ? 'A side-on level. The Jump button jumps. Point the stick to aim. Morrow can dash in mid-air and break cracked blocks; Lumi lights the dark, rides updrafts and shields against rocks.' : 'A side-on level. The Up arrow jumps. Hold a direction to aim. Morrow can dash in mid-air and break cracked blocks; Lumi lights the dark, rides updrafts and shields against rocks.', 7000);
 }
 function makeObj(o) {
   const c = { ...o, tx: o.x, ty: o.y, px: (o.x + 0.5) * TILE, py: (o.y + 0.5) * TILE };
@@ -228,7 +244,7 @@ function tileSolid(ch, forPlayer, overGap) {
   return false;
 }
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
-const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', ...OBSTACLES];
+const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
 const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[scene.buddy.form.split('_')[1]] : null;
 function solidObjAt(tx, ty) {
@@ -245,7 +261,7 @@ function hitAt(x, y, forPlayer, overGap) {
 }
 function inGateTile() {
   const p = scene.player;
-  for (const [dx, dy] of [[-5.5, -9], [5.5, -9], [-5.5, -0.5], [5.5, -0.5]]) {
+  for (const [dx, dy] of scene.side ? [[-4.5, -16], [4.5, -16], [-4.5, -1], [4.5, -1]] : [[-5.5, -9], [5.5, -9], [-5.5, -0.5], [5.5, -0.5]]) {
     if ('LS'.includes(tileAt(Math.floor((p.x + dx) / TILE), Math.floor((p.y + dy) / TILE)))) return true;
   }
   return false;
@@ -254,11 +270,12 @@ function inGateTile() {
 const fmtTime = t => { t = Math.floor(t); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function updateHud() {
   const ch = curChar(), lvl = scene && scene.kind === 'level';
-  $('who').textContent = `${ch.name} · ${sideWord(ch)} spirit`;
+  $('who').textContent = lvl ? '' : `${ch.name} · ${sideWord(ch)} spirit`;
+  $('btnJ').hidden = !(scene && scene.side);
   const r = lvl && scene.run, a = lvl && scene.adv, coins = `<span class="coin">● ${save.coins || 0}</span>`;
   const pw = lvl && scene.power && powerDef(scene.power.id), bh = Math.max(0, scene ? scene.buddyHp : 0);
   $('status').innerHTML = !scene ? '' : lvl
-    ? `<span class="heart">${'♥'.repeat(Math.max(0, scene.hearts))}${'♡'.repeat(Math.max(0, scene.maxHearts - scene.hearts))}</span>${scene.keys ? ` <span class="key">Key ×${scene.keys}</span>` : ''}${scene.buddy ? ` · with ${scene.buddy.name} <span class="bhp">${'♥'.repeat(bh)}${'♡'.repeat(Math.max(0, scene.buddyMax - bh))}</span>` : ''}` +
+    ? D.characters.map((c, i) => { const hh = Math.max(0, scene.hps[i]), on = i === save.charIdx % D.characters.length; return `<span style="opacity:${on ? 1 : 0.6}">${on ? '<b>' + c.name + '</b>' : c.name} <span class="heart">${'♥'.repeat(hh)}${'♡'.repeat(Math.max(0, scene.maxHearts - hh))}</span></span>`; }).join(' &nbsp; ') + `${scene.keys ? ` <span class="key">Key ×${scene.keys}</span>` : ''}${scene.buddy ? ` · with ${scene.buddy.name} <span class="bhp">${'♥'.repeat(bh)}${'♡'.repeat(Math.max(0, scene.buddyMax - bh))}</span>` : ''}` +
       (r ? `<div class="run">Score ${r.score} · ${fmtTime(r.time)} · Level ${scene.level} · Switches ${r.secSwitches}/${scene.free} · ${coins}</div>` : `<div class="run">${coins}</div>`) +
       (pw ? `<div class="run" style="color:${pw.color}">${pw.name}: ${scene.power.uses} use${scene.power.uses === 1 ? '' : 's'} left</div>` : '') +
       (r && a && a.next ? `<div class="meter" title="Time as the light spirit against time as the shadow spirit"><i style="width:${Math.round(100 * (r.lightT + 0.5) / (r.lightT + r.darkT + 1))}%"></i><b></b></div>` : '') : `<div class="run">${coins} coins</div>`;
@@ -280,15 +297,14 @@ function switchChar() {
   if (scene.run) { scene.run.switches++; if (++scene.run.secSwitches > scene.free) scene.run.over++; scene.shieldT = 0; scene.cdA = Math.min(scene.cdA, 0.15); } // each spirit has its own wait
   const ch = curChar(), p = scene.player;
   burst(p.x, p.y - 12, ch.glow, 12); beep(ch.side === 'light' ? 880 : 220, 0.12, 'triangle', 0.06);
-  if (!scene.run || scene.run.switches <= 2) toast(`Now playing ${ch.name}, a ${sideWord(ch)} spirit. ${ch.ability}`);
-  else if (scene.run.secSwitches === scene.free + 1) toast('Past the free switches for this level: each one now costs points.');
+  if (scene.run && scene.run.secSwitches === scene.free + 1) toast('Past the free switches for this level: each one now costs points.');
   updateHud(); persist();
 }
 
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site'].includes(o.type)) continue;
+    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo'].includes(o.type)) continue;
     const d = Math.hypot(o.px - px, o.py - py); if (d < bd) { bd = d; best = { kind: o.type, o, x: o.px, y: o.py - 16 }; }
   }
   if (scene.kind === 'garden') for (const c of here()) {
@@ -297,7 +313,7 @@ function nearest() {
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build' };
+const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -327,7 +343,7 @@ function hurt(src) {
   burst(p.x, p.y - 10, '#ff5470', 10);
   if (scene.hearts <= 0 && bossAlive() && scene.run) {
     const r = scene.run, cost = D.balance.score.bossRetry, name = bossAlive().def.name;
-    r.hearts = null; r.score = Math.max(0, r.score - cost); r.retries++;
+    r.hearts = null; r.hps = null; r.score = Math.max(0, r.score - cost); r.retries++;
     enterMap(scene.id, true, scene.buddy, r);
     toast(`${name} knocked you out. Back to the start of this room with full hearts (−${cost} points).`, 4200);
     return true;
@@ -337,7 +353,8 @@ function hurt(src) {
     toast('Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
     return true;
   }
-  if (src) {
+  if (scene.side) p.vy = -110;
+  else if (src) {
     const dx = p.x - src.x, dy = p.y - 7 - src.y, d = Math.hypot(dx, dy) || 1;
     for (let i = 0; i < 6; i++) { step(p, dx / d * 3, 0, 0); step(p, 0, dy / d * 3, 0); }
   }
@@ -345,8 +362,79 @@ function hurt(src) {
   return false;
 }
 
+// ---------- side-view levels ----------
+function sideSolidAt(px, py) {
+  const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
+  if (ty >= scene.h) return false; // below the map is a pit
+  const ch = tileAt(tx, ty);
+  if (ch === '#' || ch === 'T' || ch === 'x') return true;
+  if (ch === 'L') return curChar().side !== 'light';
+  if (ch === 'S') return curChar().side !== 'dark';
+  return scene.objs.some(o => !o.gone && o.tx === tx && o.ty === ty && ((o.type === 'gate' && !o.open) || o.type === 'block'));
+}
+function sideHit(x, y) { for (const [dx, dy] of [[-5, -17], [5, -17], [-5, -9], [5, -9], [-5, 0], [5, 0]]) if (sideSolidAt(x + dx, y + dy)) return true; return false; }
+function lightLamp(o) {
+  o.lit = true; chime([784, 988, 1319]); burst(o.px, o.py - 4, D.characters[0].glow, 12);
+  if (!scene.lampSaid) { scene.lampSaid = true; toast('The lamp wakes up, and something opens.'); }
+}
+// Returns true if the level ended (out of hearts).
+function updateSide(dt, sp) {
+  const SD = D.balance.side, p = scene.player, light = curChar().side === 'light';
+  p.moving = !!input.x;
+  if (!input.x && !input.y) { p.fx = p.dirX || 1; p.fy = 0; } // with nothing held you aim straight ahead
+  if (input.jPressed) scene.jumpBuf = 0.12; else if (scene.jumpBuf > 0) scene.jumpBuf -= dt;
+  if (scene.hoverT > 0) { scene.hoverT -= dt; p.vy = 0; } else p.vy = Math.min(SD.maxFall, (p.vy || 0) + SD.gravity * dt);
+  if (light && tileAt(Math.floor(p.x / TILE), Math.floor((p.y - 9) / TILE)) === 'u') { // an updraft carries the light spirit
+    p.vy = Math.max(-SD.updraft, p.vy - SD.gravity * 2.4 * dt);
+    if (Math.random() < 0.3) scene.parts.push({ x: p.x + (Math.random() - 0.5) * 12, y: p.y, vx: 0, vy: -50, life: 0.4, color: '#ffffff', kind: 'spark', float: true });
+  }
+  if (scene.jumpBuf > 0 && scene.coyote > 0) { p.vy = -SD.jump; scene.jumpBuf = 0; scene.coyote = 0; scene.hoverT = 0; beep(520, 0.06, 'triangle', 0.04); }
+  const nx = p.x + input.x * sp * dt; if (!sideHit(nx, p.y)) p.x = nx;
+  const ny = p.y + p.vy * dt; scene.onGround = false;
+  if (sideHit(p.x, ny)) { if (p.vy > 0) { p.y = Math.floor(ny / TILE) * TILE - 0.01; scene.onGround = true; } p.vy = 0; } else p.y = ny;
+  if (scene.onGround) {
+    scene.coyote = SD.coyote; scene.airDash = true;
+    if (tileAt(Math.floor(p.x / TILE), Math.floor((p.y + 4) / TILE)) === '#' && !sideHit(p.x, p.y)) scene.safe = { x: p.x, y: p.y };
+  } else if (scene.coyote > 0) scene.coyote -= dt;
+  // spikes and pits cost a heart and put you back on the last solid ground
+  const onSpikes = tileAt(Math.floor(p.x / TILE), Math.floor((p.y - 1) / TILE)) === '^' && (p.y % TILE) > 11, fell = p.y > scene.h * TILE + 30;
+  if (fell || (onSpikes && scene.invuln <= 0)) {
+    if (scene.invuln <= 0 && hurt(null)) return true;
+    p.x = scene.safe.x; p.y = scene.safe.y; p.vy = 0; scene.invuln = Math.max(scene.invuln, 1);
+  }
+  // rockslides: the light spirit's shield breaks the rocks
+  if (scene.rockCols.length) { scene.rockT -= dt; if (scene.rockT <= 0) { scene.rockT = SD.rockEvery; const c = pick(scene.rockCols); scene.rocks.push({ x: (c.x + 0.2 + Math.random() * 0.6) * TILE, y: c.y * TILE, r: 3.5 + Math.random() * 2 }); } }
+  for (const k of scene.rocks) {
+    k.y += SD.rockSpeed * dt;
+    if (sideSolidAt(k.x, k.y + 4) || k.y > scene.h * TILE) { k.dead = true; burst(k.x, k.y, '#b9b9c8', 3); }
+    else if (Math.hypot(k.x - p.x, k.y - (p.y - 9)) < 11) {
+      if (scene.shieldT > 0) { k.dead = true; burst(k.x, k.y, curChar().glow, 6); beep(990, 0.05, 'sine', 0.04); }
+      else if (scene.invuln <= 0) { k.dead = true; if (!scene.rockSaid) { scene.rockSaid = true; toast("Falling rocks! The light spirit's shield stops them.", 3200); } if (hurt(null)) return true; }
+    }
+  }
+  scene.rocks = scene.rocks.filter(k => !k.dead);
+  return false;
+}
+// The shadow spirit's dash in side view: straight ahead, on the ground or once in mid-air.
+function sideDash() {
+  const C = D.balance.combat, p = scene.player, dir = p.dirX || 1;
+  if (!scene.onGround && !scene.airDash) { beep(120, 0.08); return; }
+  let best = 0; for (let k = 4; k <= C.dashDistance; k += 4) { if (sideHit(p.x + dir * k, p.y)) break; best = k; }
+  if (!best) { beep(120, 0.08); return; }
+  for (let k = 0; k < best; k += 8) scene.parts.push({ x: p.x + dir * k, y: p.y - 10, vx: 0, vy: 0, life: 0.35, color: curChar().glow, kind: 'spark', float: true });
+  p.x += dir * best; if (p.vy > 0) { p.vy = 0; scene.hoverT = 0.14; } if (!scene.onGround) scene.airDash = false;
+  scene.invuln = Math.max(scene.invuln, 0.35); scene.cdC = C.dashCooldown; beep(660, 0.1, 'sawtooth', 0.05);
+}
+
 // ---------- combat ----------
 function moveEnemy(o, dx, dy) {
+  if (scene.side) { // side view: flyers go anywhere open; walkers stay on their ledge
+    if (o.def.flies) { let mv = false; if (dx && !sideSolidAt(o.px + dx + Math.sign(dx) * 6, o.py)) { o.px += dx; mv = true; } if (dy && !sideSolidAt(o.px, o.py + dy + Math.sign(dy) * 6)) { o.py += dy; mv = true; } return mv; }
+    if (!dx) return false;
+    const ax = o.px + dx + Math.sign(dx) * 7;
+    if (sideSolidAt(ax, o.py) || !sideSolidAt(ax, o.py + 16)) return false;
+    o.px += dx; return true;
+  }
   let moved = false;
   if (dx && !hitAt(o.px + dx, o.py + 5, false)) { o.px += dx; moved = true; }
   if (dy && !hitAt(o.px, o.py + 5 + dy, false)) { o.py += dy; moved = true; }
@@ -544,6 +632,12 @@ function doPrimary() {
       if (o.type === 'enemy' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75) damageEnemy(o, C.strikeDamage, p.x, p.y - 7);
       else if (o.type === 'boss' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 12) hitBoss(o, C.strikeDamage, p.x, p.y - 7);
     }
+    if (scene.side) { // a strike breaks cracked blocks: ahead, above, or under your feet when you hold down
+      const bx = Math.floor(cx / TILE), by = Math.floor(cy / TILE);
+      for (let ty = by - 1; ty <= by + 1; ty++) for (let tx = bx - 1; tx <= bx + 1; tx++) if (tileAt(tx, ty) === 'x' && Math.hypot((tx + 0.5) * TILE - cx, (ty + 0.5) * TILE - cy) < 21) {
+        scene.tiles[ty][tx] = '.'; burst((tx + 0.5) * TILE, (ty + 0.5) * TILE, getStyle().palette.block, 14); beep(110, 0.15, 'square', 0.06);
+      }
+    }
   } else {
     // the light spirit fires a bolt: long reach, light damage
     scene.cdA = C.boltCooldown; beep(1100, 0.07, 'triangle', 0.05);
@@ -555,6 +649,7 @@ function doSkill() {
   const C = D.balance.combat, p = scene.player;
   if (scene.cdC > 0) return;
   if (curChar().side === 'dark') {
+    if (scene.side) { sideDash(); return; }
     let best = 0;
     for (let d = C.dashDistance; d >= 16 && !best; d -= 4) {
       if (hitAt(p.x + p.fx * d, p.y + p.fy * d, true)) continue;
@@ -570,8 +665,7 @@ function doSkill() {
     scene.shieldT = C.shieldTime * (buddyAlign() === 'light' ? C.lightShieldBonus : 1);
     scene.glowT = 0.45; scene.cdC = scene.shieldT + C.shieldCooldown; beep(1200, 0.25, 'sine', 0.05);
     for (const o of scene.objs) if (o.type === 'lamp' && !o.lit && Math.hypot(o.px - p.x, o.py - (p.y - 7)) < C.glowRadius) {
-      o.lit = true; chime([784, 988, 1319]); burst(o.px, o.py - 4, curChar().glow, 12);
-      if (!scene.lampSaid) { scene.lampSaid = true; toast('The lamp wakes up, and something opens.'); }
+      lightLamp(o);
     }
   }
 }
@@ -604,6 +698,7 @@ function doPower() {
 }
 
 function updateWorld(dt) {
+  save.clock = (save.clock || 0) + dt; // play time: trees grow by it
   const p = scene.player, lvl = scene.kind === 'level';
   if (input.bPressed) switchChar();
   scene.blockHit = false;
@@ -612,8 +707,9 @@ function updateWorld(dt) {
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
   if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; }
+  const wz = lvl && !scene.side ? scene.map.weather : null, WB = D.balance.weather;
+  if (scene.side) { if (updateSide(dt, sp)) return; } else {
   let mx = input.x * sp, my = input.y * sp;
-  const wz = lvl ? scene.map.weather : null, WB = D.balance.weather;
   if (wz === 'snow') {
     // on snow you keep your speed: quick to get going, slow to stop or turn once you are moving fast
     const cur = Math.hypot(scene.vx, scene.vy), fast = cur > sp * WB.snowSlideAbove, speedingUp = Math.hypot(mx, my) > cur && scene.vx * mx + scene.vy * my > 0;
@@ -630,6 +726,7 @@ function updateWorld(dt) {
   step(p, mx * dt, 0, dt); step(p, 0, my * dt, dt);
   if (wz === 'snow') { if (p.x === ox) scene.vx = 0; if (p.y === oy) scene.vy = 0; }
   if (lvl) { const b = scene.buddy; scene.buddy = null; if (!hitAt(p.x, p.y, true)) scene.safe = { x: p.x, y: p.y }; scene.buddy = b; }
+  }
   if (!scene.blockHit) scene.pushT = 0;
   for (const k of ['invuln', 'cdA', 'cdC', 'cdD', 'cdE', 'buddyInv', 'flashT', 'powT', 'shieldT', 'slashT', 'glowT']) if (scene[k] > 0) scene[k] -= dt;
   if (scene.run) {
@@ -684,9 +781,9 @@ function updateWorld(dt) {
           if (scene.buddy && scene.buddyHp < scene.buddyMax) { o.gone = true; scene.buddyHp = Math.min(scene.buddyMax, scene.buddyHp + HB.treat); burst(scene.bx, scene.by - 10, '#7fe08a', 10, 'heart'); chime([587, 784]); toast(`${scene.buddy.name} eats the healing leaf and feels better.`, 2200); updateHud(); }
           else if (!scene.treatSaid) { scene.treatSaid = true; toast(scene.buddy ? `${scene.buddy.name} is at full health. The healing leaf stays here.` : 'A healing leaf. It heals a creature at your side.', 2600); }
         } else {
-          o.gone = true; save.crystals[scene.id + ':' + o.tx + ',' + o.ty] = true; save.hearts = (save.hearts || 0) + 1; scene.maxHearts++; scene.hearts = scene.maxHearts;
+          o.gone = true; save.crystals[scene.id + ':' + o.tx + ',' + o.ty] = true; save.hearts = (save.hearts || 0) + 1; scene.maxHearts++; scene.hps = scene.hps.map(() => scene.maxHearts);
           burst(o.px, o.py, '#ff7ad1', 24, 'heart'); chime([523, 659, 784, 1047, 1319]); persist(); updateHud();
-          toast(`A heart crystal! You now have ${scene.maxHearts} hearts, for good.`, 4600);
+          toast(`A heart crystal! Each spirit now has ${scene.maxHearts} hearts, for good.`, 4600);
         }
       }
     }
@@ -725,7 +822,8 @@ function updateWorld(dt) {
   for (const q of scene.shots) {
     q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     const tx = Math.floor(q.x / TILE), ty = Math.floor(q.y / TILE);
-    if ('#TvLS'.includes(tileAt(tx, ty)) || solidObjAt(tx, ty)) q.life = 0;
+    if (q.mine && q.bolt && !q.power) { const lamp = scene.objs.find(o => o.type === 'lamp' && !o.lit && Math.hypot(o.px - q.x, o.py - q.y) < 12); if (lamp) { lightLamp(lamp); q.life = 0; } } // a bolt wakes a lamp from far away
+    if ('#TvLSx'.includes(tileAt(tx, ty)) || (scene.side ? sideSolidAt(q.x, q.y) : solidObjAt(tx, ty))) q.life = 0;
     if (q.mine) {
       for (const o of scene.objs) {
         if (o.gone || q.life <= 0) continue;
@@ -842,9 +940,10 @@ function updateCreatures(dt) {
   }
   for (const c of all) {
     if (c.cocoon > 0) { c.cocoon -= dt; if (c.cocoon <= 0) finishEvolve(c); continue; }
+    if (c._act) { playStep(c, dt); continue; }
     c._t = (c._t || 0) - dt;
     if (c._t <= 0) {
-      c._t = 2 + Math.random() * 4; c._gx = null;
+      c._t = 2 + Math.random() * 4; c._gx = null; c._go = null;
       let nx = null, ny = null;
       const others = all.filter(o => o !== c && !(o.cocoon > 0)), o = others.length ? pick(others) : null;
       if (o) {
@@ -852,19 +951,151 @@ function updateCreatures(dt) {
         if (rival && d < 70 && Math.random() < 0.7) { nx = c.x + (c.x - o.x) / d * 45; ny = c.y + (c.y - o.y) / d * 45; }      // keep away
         else if (Math.random() < (rival ? 0.25 : 0.55)) { nx = o.x + (Math.random() * 2 - 1) * 20; ny = o.y + (Math.random() * 2 - 1) * 16; } // go and see them
       }
-      const kp = placedKeeps(); if (nx == null && kp.length && Math.random() < 0.3) { const o = pick(kp); nx = o.px + (Math.random() * 2 - 1) * 22; ny = o.py + 8 + Math.random() * 16; } // wander over to a keepsake
+      const kp = [...placedKeeps(), ...scene.objs.filter(o => o.type === 'gtree' && !o.gone && treeLook(o.tree).stage === 2)].filter(o => !all.some(q => q !== c && (q._go === o || (q._act && q._act.o === o))));
+      if (nx == null && kp.length && Math.random() < D.balance.play.chance) { const o = pick(kp); nx = o.px + (Math.random() * 2 - 1) * 8; ny = o.py + 13 + Math.random() * 4; c._go = o; c._t = 14; } // go and play with something in the garden
       if (nx == null && Math.random() < 0.7) { const a = Math.random() * 6.283, d = 20 + Math.random() * 50; nx = c.x + Math.cos(a) * d; ny = c.y + Math.sin(a) * d; }
       if (nx != null && !hitAt(nx, ny, false)) { c._gx = nx; c._gy = ny; }
     }
     if (c._gx != null) {
       const dx = c._gx - c.x, dy = c._gy - c.y, d = Math.hypot(dx, dy);
-      if (d < 1) c._gx = null;
+      if (d < 1) { c._gx = null; if (c._go && !c._go.gone) playStart(c, c._go); c._go = null; }
       else { const nx = c.x + dx / d * 16 * dt, ny = c.y + dy / d * 16 * dt; if (hitAt(nx, ny, false)) c._gx = null; else { c.x = nx; c.y = ny; } }
     }
   }
 }
 
 // ---------- garden actions ----------
+// What a creature does with each thing in the garden, by the thing's shape.
+const PLAY = { bench: 'sit', stone: 'sit', ball: 'bounce', hoop: 'hop', post: 'climb', perch: 'perch', fountain: 'splash', flowers: 'sniff', tree: 'nap', lantern: 'warm', crystal: 'dance', banner: 'dance', statue: 'gaze', crown: 'gaze' };
+const PLAY_WORD = { sit: 'is having a sit on', bounce: 'is playing with', hop: 'is jumping through', climb: 'is climbing', perch: 'is perched on', splash: 'is splashing in', sniff: 'is smelling', nap: 'is napping under', warm: 'is warming up by', dance: 'is dancing by', gaze: 'is admiring' };
+function playStart(c, o) {
+  const kd = o.type === 'gtree' ? null : keepDef(o.id), kind = o.type === 'gtree' ? 'nap' : PLAY[(kd || {}).shape] || 'gaze', B = D.balance.play;
+  c._act = { kind, o, t: B.time * (0.7 + Math.random() * 0.6), x0: c.x, y0: c.y, ph: Math.random() * 6 };
+  if (kind === 'sit' || kind === 'perch' || kind === 'climb') { c.x = o.px; c.y = o.py + 9; }
+  if (!scene.playSaid && Math.hypot(c.x - scene.player.x, c.y - scene.player.y) < 150) { scene.playSaid = true; toast(`${c.name} ${PLAY_WORD[kind]} the ${kd ? kd.name : (itemById(treeLook(o.tree).sd.fruit) || { name: 'fruit' }).name + ' tree'}.`, 2600); }
+}
+function playStep(c, dt) {
+  const a = c._act, o = a.o, puff = (color, kind = 'spark', n = 0.06) => { if (Math.random() < n) scene.parts.push({ x: c.x + (Math.random() * 2 - 1) * 8, y: c.y - 16 - (c._lift || 0), vx: (Math.random() * 2 - 1) * 8, vy: -14, life: 0.9, color, kind, float: true }); };
+  a.t -= dt; const w = time * 6 + a.ph; c._lift = 0; c._tilt = 0;
+  if (a.kind === 'sit') { c._lift = 5; puff('#ff7aa8', 'heart', 0.012); }
+  else if (a.kind === 'perch') { c._lift = 17 + Math.sin(w * 0.4) * 0.8; puff('#ffffff', 'spark', 0.02); }
+  else if (a.kind === 'climb') { c._lift = 4 + (Math.sin(w * 0.35) * 0.5 + 0.5) * 12; }
+  else if (a.kind === 'bounce') { const h = Math.abs(Math.sin(w * 0.8)); c._lift = h * 5; o._lift = Math.abs(Math.cos(w * 0.8)) * 11; puff('#ffd95a', 'spark', 0.03); }
+  else if (a.kind === 'hop') { c.x = o.px + Math.sin(w * 0.45) * 13; c.y = o.py + 12; c._lift = Math.abs(Math.cos(w * 0.45)) * 12; }
+  else if (a.kind === 'splash') { c._lift = Math.abs(Math.sin(w)) * 3; puff('#8fd8ff', 'spark', 0.25); }
+  else if (a.kind === 'sniff') { c._tilt = 0.25; puff('#ff7aa8', 'heart', 0.03); }
+  else if (a.kind === 'nap') { c._tilt = 0.9; puff('#dfe8ff', 'spark', 0.03); }
+  else if (a.kind === 'warm') { c._lift = Math.sin(w * 0.3) * 1; puff('#ffd95a', 'spark', 0.05); }
+  else if (a.kind === 'dance') { c._tilt = Math.sin(w) * 0.3; c._lift = Math.abs(Math.sin(w)) * 4; puff('#ffd95a', 'spark', 0.05); }
+  else puff('#ffffff', 'spark', 0.015);
+  if (a.t <= 0 || o.gone) { c.x = a.x0; c.y = a.y0; c._act = null; c._lift = 0; c._tilt = 0; o._lift = 0; c._t = 1 + Math.random() * 3; c.happy = Math.min(100, (c.happy || 0) + D.balance.play.happy); }
+}
+
+// ---------- seeds and fruit trees ----------
+function plantPanel(c) {
+  const G = D.balance.trees, seeds = (D.items.seeds || []).filter(q => save.bag[q.id] > 0), tx = Math.floor(c.x / TILE), ty = Math.floor((c.y - 3) / TILE);
+  const nHere = save.trees.filter(t => t.map === scene.id).length;
+  const blocked = tileSolid(tileAt(tx, ty), false) || '~='.includes(tileAt(tx, ty)) || scene.objs.some(o => !o.gone && o.tx === tx && o.ty === ty);
+  const why = nHere >= G.max ? `This part of the garden already has ${G.max} trees. Dig one up to plant another.` : blocked ? `There is no room where ${c.name} is standing. Wait until it wanders onto open grass.` : '';
+  openPanel(`${c.name} plants a seed`, why || `${c.name} will plant it right where it stands. A seed grows into a tree that gives fruit again and again.`, [
+    ...seeds.map(sd => ({ icon: itemIcon({ icon: 'leaf', color: (itemById(sd.fruit) || {}).color }, 26), wide: true, disabled: !!why, label: `${sd.name} ×${save.bag[sd.id]}<small>Grows ${(itemById(sd.fruit) || {}).name || 'fruit'}</small>`, fn: () => {
+      save.bag[sd.id]--; const t = { seed: sd.id, map: scene.id, x: tx, y: ty, t: save.clock }; save.trees.push(t); const o = makeObj({ type: 'gtree', x: tx, y: ty }); o.tree = t; scene.objs.push(o);
+      c.happy = Math.min(100, (c.happy || 0) + 5); persist(); closePanel(); burst(o.px, o.py + 6, '#7a5a3a', 12); chime([523, 659, 784]); toast(`${c.name} plants the ${sd.name}. It will sprout, then grow into a tree as you play.`, 4200); } })),
+    { label: 'Back', wide: true, fn: () => carePanel(c) }]);
+}
+function treePanel(o) {
+  const L = treeLook(o.tree), G = D.balance.trees, fr = itemById(L.sd.fruit) || { name: 'fruit' }, left = Math.max(0, G.growTime - (save.clock - o.tree.t));
+  const body = L.stage < 2 ? `A young ${fr.name} tree. About ${Math.ceil(left / 60)} more minute${Math.ceil(left / 60) === 1 ? '' : 's'} of play until it is grown.` : L.fruits ? `It has ${L.fruits} ${fr.name}${L.fruits > 1 ? ' fruits' : ''} ready.` : `No fruit right now. A new ${fr.name} grows every ${Math.round(G.fruitEvery / 60 * 10) / 10} minutes of play, up to ${G.maxFruit}.`;
+  openPanel(`${fr.name} tree`, body, [
+    ...(L.fruits ? [{ icon: fr.icon ? itemIcon(fr, 26) : null, wide: true, label: `Pick the fruit (${L.fruits})`, fn: () => { save.bag[fr.id] = (save.bag[fr.id] || 0) + L.fruits; o.tree.f = save.clock; persist(); closePanel(); chime([659, 880, 1047]); burst(o.px, o.py - 10, fr.color, 10); toast(`Picked ${L.fruits} ${fr.name}.`); } }] : []),
+    { label: 'Dig it up', fn: () => openPanel('Dig up this tree?', 'It will be gone for good.', [{ label: 'Yes, dig it up', fn: () => { save.trees = save.trees.filter(t => t !== o.tree); o.gone = true; persist(); closePanel(); } }, { label: 'Keep it', fn: closePanel }]) },
+    { label: 'Close' }]);
+}
+
+// ---------- karate ----------
+let karate = null;
+function karatePanel(c) {
+  const ready = here().filter(x => !(x.cocoon > 0));
+  if (!ready.length) { openPanel('Karate mat', 'You need a hatched creature here in the garden to spar.', [{ label: 'OK', wide: true }]); return; }
+  if (!c && ready.length > 1) { openPanel('Who will spar?', null, [...ready.map(x => ({ icon: creatureIcon(x, 34), label: `${x.name}<small>${CR.formName(D, x)}</small>`, fn: () => karatePanel(x) })), { label: 'Cancel', wide: true }]); return; }
+  c = c || ready[0];
+  openPanel('Karate', `<b>${c.name}</b> steps onto the mat. A marker slides along a bar: ${input.touch ? 'tap the big button' : 'press Space'} while it is in the green to land a strike, and again to block when the rival strikes. The bright middle is a perfect hit.<div class="dim">Its best moving skill makes strikes stronger, Endurance gives more health, Intelligence makes the green wider, and Luck adds lucky hits.</div>`, [
+    ...D.races.karate.belts.map(b => ({ label: `${b.name}${save.medals['karate_' + b.id] ? ' ★' : ''}<small>Rival around level ${b.rivalLevel} · prize ● ${b.prize}</small>`, fn: () => { closePanel(); startKarate(c, b); } })),
+    { label: 'Cancel' }]);
+}
+function startKarate(c, belt) {
+  const K = D.balance.karate, lvOf = x => Object.fromEntries(CR.STATS.map(s => [s, CR.level(D, x.stats[s])])), lv = lvOf(c);
+  const fl = Object.fromEntries(CR.STATS.map(s => [s, Math.max(0, Math.round(belt.rivalLevel + (Math.random() * 2 - 1)))]));
+  const mk = (name, lc, lv) => { const best = Math.max(lv.run, lv.swim, lv.climb, lv.fly, lv.jump), hp = Math.round(K.hpBase + lv.endurance * K.hpPerLevel); return { name, lc, lv, hp, max: hp, dmg: K.damageBase + best * K.damagePerLevel, zw: Math.min(K.zoneMax, K.zoneBase + lv.intelligence * K.zonePerLevel) }; };
+  karate = { c, belt, me: mk(c.name, c, lv), foe: mk(pick(D.races.rivalNames), CR.sample('adult', 0, pick(Object.keys(D.creatures.forms))), fl), phase: 'intro', t: 0, round: 0, mark: 0, zc: 0.5, zw: 0.2, msg: 'Bow…', anim: null, over: false };
+  mode = 'karate'; $('raceHud').hidden = false; $('bagBtn').hidden = true; $('who').textContent = ''; $('status').textContent = ''; $('btnA').textContent = 'Tap';
+  for (const id of ['btnB', 'btnC', 'btnD', 'btnE', 'btnJ']) $(id).hidden = true;
+}
+function karatePhase(ph) {
+  const k = karate; k.phase = ph; k.t = 0;
+  if (ph === 'attack') k.round++;
+  k.zw = k.me.zw * (ph === 'defend' ? 0.85 : 1); k.zc = clamp(0.3 + Math.random() * 0.55, k.zw / 2 + 0.12, 1 - k.zw / 2);
+  k.msg = ph === 'attack' ? 'Strike!' : 'Block!';
+}
+function karateResolve(res) {
+  const k = karate, K = D.balance.karate, me = k.me, foe = k.foe; let d = 0;
+  if (k.phase === 'attack') {
+    if (res === 'miss') { k.msg = 'Missed!'; beep(160, 0.1); k.anim = { who: 'me', t: 0, hit: false }; }
+    else { const lucky = Math.random() < me.lv.luck * K.luckCrit; d = me.dmg * (res === 'perfect' ? K.perfectMult : 1) * (lucky ? 1.5 : 1); foe.hp = Math.max(0, foe.hp - d); k.msg = (lucky ? 'Lucky hit! ' : res === 'perfect' ? 'Perfect! ' : 'Hit! ') + '−' + Math.round(d * 10) / 10; chime(res === 'perfect' ? [659, 988] : [659]); k.anim = { who: 'me', t: 0, hit: true }; }
+    k.next = 'defend';
+  } else {
+    if (res === 'miss') { d = foe.dmg; me.hp = Math.max(0, me.hp - d); k.msg = 'Ouch! −' + Math.round(d * 10) / 10; beep(140, 0.15, 'sawtooth', 0.05); k.anim = { who: 'foe', t: 0, hit: true }; }
+    else { k.msg = res === 'perfect' ? 'Perfect block! Counter!' : 'Blocked!'; if (res === 'perfect') foe.hp = Math.max(0, foe.hp - me.dmg * 0.5); chime([523, 784]); k.anim = { who: 'foe', t: 0, hit: false }; }
+    k.next = 'attack';
+  }
+  k.phase = 'show'; k.t = 0;
+}
+function karateEnd() {
+  const k = karate, K = D.balance.karate, { c, belt, me, foe } = k, win = foe.hp <= 0 || (me.hp > 0 && me.hp / me.max >= foe.hp / foe.max);
+  k.over = true;
+  for (const st of ['endurance', 'jump']) c.stats[st].xp += win ? K.winXp : K.loseXp;
+  if (win) { addCoins(belt.prize); save.medals['karate_' + belt.id] = true; c.happy = Math.min(100, (c.happy || 0) + 10); chime([523, 659, 784, 1047]); }
+  persist();
+  const back = () => { closePanel(); karate = null; mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false; $('btnB').hidden = false; updateHud(); };
+  openPanel(win ? `${me.name} wins the ${belt.name} match!` : `${foe.name} wins this time`, win ? `<div>Prize: <span class="coin">● ${belt.prize}</span> coins.</div><div class="dim">${me.name} also trained its Endurance and Jump.</div>` : `<div class="dim">${me.name} still trained a little. Feed it fruit to raise its stats, then try again.</div>`, [
+    { label: 'Spar again', fn: () => { closePanel(); startKarate(c, belt); } }, { label: 'Back to the garden', fn: back }]);
+}
+function updateKarate(dt) {
+  const k = karate, K = D.balance.karate; if (!k || k.over) return;
+  k.t += dt; if (k.anim) { k.anim.t += dt; if (k.anim.t > 0.7) k.anim = null; }
+  if (k.phase === 'intro') { if (k.t > 1.5) karatePhase('attack'); }
+  else if (k.phase === 'show') { if (k.t > 1.1) { if (k.me.hp <= 0 || k.foe.hp <= 0 || (k.next === 'attack' && k.round >= K.rounds)) karateEnd(); else karatePhase(k.next); } }
+  else {
+    const m = k.t / (K.sweep / k.belt.speed); k.mark = m <= 1 ? m : 2 - m; // the marker goes across and back once
+    if (input.aPressed && k.t > 0.12) { const d = Math.abs(k.mark - k.zc); karateResolve(d <= k.zw / 2 * K.perfect ? 'perfect' : d <= k.zw / 2 ? 'good' : 'miss'); }
+    else if (m >= 2) karateResolve('miss');
+  }
+  $('raceHud').textContent = `${k.belt.name} · Round ${Math.max(1, k.round)} of ${K.rounds} · ${k.msg}`;
+}
+function renderKarate() {
+  const k = karate; if (!k) return;
+  ctx.fillStyle = '#2b2233'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#efe2bd'; ctx.fillRect(0, 48, W, 124); ctx.fillStyle = '#b98d62'; for (let i = 0; i < 8; i++) ctx.fillRect(12 + i * 65, 48, 4, 124); ctx.fillRect(0, 48, W, 5); ctx.fillRect(0, 108, W, 3);
+  ctx.fillStyle = '#7a9a5a'; ctx.fillRect(0, 172, W, H - 172); ctx.fillStyle = '#6a8a4c'; for (let i = 0; i < 9; i++) ctx.fillRect(i * 60, 172, 2, H - 172); ctx.fillRect(0, 172, W, 3);
+  const lunge = who => k.anim && k.anim.who === who ? Math.sin(Math.min(1, k.anim.t / 0.45) * Math.PI) * 70 : 0;
+  const shake = who => k.anim && k.anim.who !== who && k.anim.hit && k.anim.t > 0.18 && k.anim.t < 0.5 ? Math.sin(time * 70) * 3 : 0;
+  const hop = k.phase === 'intro' ? 0 : Math.abs(Math.sin(time * 5)) * 2;
+  drawCreature(ctx, CR.look(D, k.me.lc), 165 + lunge('me') + shake('me'), 205 - hop, 2.1, time * 2, { tilt: k.phase === 'intro' && k.t < 1 ? 0.35 : 0 });
+  ctx.save(); ctx.translate(315 - lunge('foe') + shake('foe'), 0); ctx.scale(-1, 1); drawCreature(ctx, CR.look(D, k.foe.lc), 0, 205 - hop, 2.1, time * 2 + 1, { tilt: k.phase === 'intro' && k.t < 1 ? 0.35 : 0 }); ctx.restore();
+  ctx.font = 'bold 9px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+  const bar = (x, f, name, col, right) => { ctx.fillStyle = '#14101c'; ctx.fillRect(x - 1, 21, 162, 12); ctx.fillStyle = '#4a4458'; ctx.fillRect(x, 22, 160, 10); ctx.fillStyle = col; const w = 160 * clamp(f.hp / f.max, 0, 1); ctx.fillRect(right ? x + 160 - w : x, 22, w, 10); ctx.fillStyle = '#fff'; ctx.textAlign = right ? 'right' : 'left'; ctx.fillText(name, right ? x + 160 : x, 13); };
+  bar(30, k.me, k.me.name, '#5ad27a', false); bar(290, k.foe, k.foe.name, '#ff6a5a', true);
+  if (k.phase === 'attack' || k.phase === 'defend') {
+    const bx = 90, bw = 300, by = 236;
+    ctx.fillStyle = '#14101c'; ctx.fillRect(bx - 2, by - 2, bw + 4, 18); ctx.fillStyle = '#4a4458'; ctx.fillRect(bx, by, bw, 14);
+    ctx.fillStyle = k.phase === 'attack' ? '#5ad27a' : '#5aa8ff'; ctx.fillRect(bx + (k.zc - k.zw / 2) * bw, by, k.zw * bw, 14);
+    const pw = k.zw * D.balance.karate.perfect; ctx.fillStyle = '#fff6b0'; ctx.fillRect(bx + (k.zc - pw / 2) * bw, by, pw * bw, 14);
+    ctx.fillStyle = '#fff'; ctx.fillRect(bx + k.mark * bw - 1.5, by - 4, 3, 22);
+  }
+  ctx.textAlign = 'center'; ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#14101c'; ctx.fillText(k.msg, W / 2 + 1, 71); ctx.fillStyle = k.phase === 'defend' ? '#2a6ad0' : '#c0453a'; ctx.fillText(k.msg, W / 2, 70);
+  ctx.textAlign = 'left';
+}
+
 function interact(n) {
   if (n.kind === 'egg') {
     openPanel('A blue egg', 'It is warm, and something inside is tapping back.', [
@@ -882,6 +1113,8 @@ function interact(n) {
   else if (n.kind === 'raceGate') racePanel();
   else if (n.kind === 'shop') shopPanel();
   else if (n.kind === 'site') sitePanel(n.o);
+  else if (n.kind === 'gtree') treePanel(n.o);
+  else if (n.kind === 'dojo') karatePanel();
   else if (n.kind === 'swap') swapPanel();
 }
 
@@ -922,10 +1155,11 @@ function shopPanel() {
     else if (sh.kind === 'food') { const it = itemById(sh.id); if (!it) continue; name = it.name; desc = `Food for your creatures. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon(it, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
     else if (sh.kind === 'egg') { name = 'A new egg'; desc = 'Another creature to raise.'; owned = save.creatures.length + (save.eggs || 0) >= (M.maxCreatures || 4); why = 'the garden is full'; icon = iconCanvas(30, 34, g => drawCreature(g, { stage: 'egg', body: D.creatures.base.color }, 17, 30, 1, 0)); buy = () => { save.eggs = (save.eggs || 0) + 1; spawnEgg(); }; }
     else if (sh.kind === 'material') { const md = matDef(sh.id), ar = (D.items.areas || []).find(a => a.material === sh.id); if (!md) continue; name = md.name; desc = `Building material${ar ? ' for the ' + ar.name : ''}. You have ${save.bag[sh.id] || 0}${ar ? ' of ' + ar.need : ''}.`; icon = iconCanvas(26, 24, g => drawObject(g, { type: 'material' }, 12, 11, 0, { def: md })); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
+    else if (sh.kind === 'seed') { const sd = seedDef(sh.id), fr = sd && itemById(sd.fruit); if (!fr) continue; name = sd.name; desc = `A creature plants it and it grows into a ${fr.name} tree. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon({ icon: 'leaf', color: fr.color }, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
     else if (sh.kind === 'heart') { name = 'Heart crystal'; desc = 'One more heart on every adventure, for good.'; owned = !!save.shopHeart || save.hearts >= D.balance.hearts.maxExtra; why = save.shopHeart ? 'owned' : 'you have every heart'; icon = iconCanvas(30, 26, g => drawObject(g, { type: 'crystal' }, 13, 12, 0)); buy = () => { save.shopHeart = true; save.hearts = (save.hearts || 0) + 1; }; }
     else continue;
     btns.push({ icon, wide: true, disabled: owned || save.coins < sh.price, label: `${name} · ${owned ? why : '● ' + sh.price}<small>${desc}</small>`,
-      fn: () => { save.coins -= sh.price; buy(); persist(); chime([784, 1047]); updateHud(); shopPanel(); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Keepsakes.' : ''}`, 2800); } });
+      fn: () => { save.coins -= sh.price; buy(); persist(); chime([784, 1047]); updateHud(); shopPanel(); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Keepsakes.' : sh.kind === 'seed' ? ' Walk up to a creature and choose Plant a seed.' : ''}`, 2800); } });
   }
   btns.push({ label: 'Leave', wide: true });
   openPanel('Garden shop', `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">Coins come from levels, beaten enemies and finished stages. Garden pieces go to your Bag under Keepsakes, and you place them where you like.</div>`, btns);
@@ -1009,14 +1243,14 @@ function exitPanel() {
   if (!a || !r) { leaveToGarden(); return; }
   const i = a.sections.indexOf(scene.id), next = a.sections[i + 1];
   if (!next) { finishRun(); return; }
-  openPanel(`${scene.map.name} cleared`, `Section ${i + 1} of ${a.sections.length} done. Your score, time, hearts and switches carry on.<div class="dim">Next: ${D.maps[next].name}. Going home now keeps what you found, but the run is not scored.</div>`, [
-    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.found += scene.found; r.buddyHp = scene.buddyHp; r.power = scene.power; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
+  openPanel(`${scene.map.name} cleared`, `Section ${i + 1} of ${a.sections.length} done. Your score, time, both spirits' hearts and switches carry on.<div class="dim">Next: ${D.maps[next].name}. Going home now keeps what you found, but the run is not scored.</div>`, [
+    { label: 'Continue', fn: () => { closePanel(); r.hearts = scene.hearts; r.hps = [...scene.hps]; r.found += scene.found; r.buddyHp = scene.buddyHp; r.power = scene.power; setCheckpoint(next, r, scene.hearts, scene.buddy); enterMap(next, false, scene.buddy, r); toast('Your place is saved here.', 2200); } },
     { label: 'Go home', fn: () => { closePanel(); leaveToGarden(); } },
     { label: 'Stay here', wide: true }]);
 }
 function finishRun() {
   const a = scene.adv, r = scene.run, S = D.balance.score;
-  const heartPts = scene.hearts * S.heart, timePts = Math.max(0, Math.round((a.parTime - r.time) * S.timePoint));
+  const heartPts = Math.round(scene.hps.reduce((x, y) => x + Math.max(0, y), 0) * S.heart / scene.hps.length), timePts = Math.max(0, Math.round((a.parTime - r.time) * S.timePoint));
   const over = r.over || 0, pen = over * S.switchPenalty;
   const total = Math.max(0, r.score + heartPts + timePts - pen);
   const rank = total >= a.ranks.gold ? 'Gold' : total >= a.ranks.silver ? 'Silver' : total >= a.ranks.bronze ? 'Bronze' : 'No medal';
@@ -1025,7 +1259,7 @@ function finishRun() {
   const M = D.balance.money, medal = M[rank.toLowerCase()] || 0, pay = Math.round(total * M.scoreRate) + medal; addCoins(pay); updateHud();
   chime(rank === 'No medal' ? [523, 659] : [523, 659, 784, 1047, 1319]);
   const row = (l, v) => `<span>${l}</span><b>${v}</b>`;
-  let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${scene.hearts})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}${row(`Coins for this finish${medal ? ' (with the ' + rank + ' bonus)' : ''}`, '● +' + pay)}</div>` +
+  let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${D.characters.map((c, i) => c.name + ' ' + scene.hps[i]).join(', ')})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}${row(`Coins for this finish${medal ? ' (with the ' + rank + ' bonus)' : ''}`, '● +' + pay)}</div>` +
     `<div style="margin-top:6px">${isBest ? '<b>New best!</b>' : `Your best is ${old.score}.`} Bronze ${a.ranks.bronze} · Silver ${a.ranks.silver} · Gold ${a.ranks.gold}</div>`;
   r.found += scene.found; scene.found = 1;
   const btns = []; let saved = false;
@@ -1039,7 +1273,7 @@ function finishRun() {
       const why = side === 'tie' ? 'You walked evenly between light and dark' : side === 'light' ? 'You spent more time in the light' : 'You spent more time in the dark';
       body += `<div class="meter big"><i style="width:${Math.round(100 * L / ((L + K) || 1))}%"></i><b></b></div><div class="dim">Light ${fmtTime(L)} · Dark ${fmtTime(K)}.${bonus}</div>` +
         `<div style="margin-top:4px"><b>${why}, so the path leads to ${nx.name}.</b></div>`;
-      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.found = r.found; run.out = r.out || []; run.buddyHp = scene.buddyHp; run.power = scene.power;
+      const buddy = scene.buddy, hearts = scene.hearts, run = newRun(nx); run.root = r.root; run.hearts = hearts; run.hps = [...scene.hps]; run.found = r.found; run.out = r.out || []; run.buddyHp = scene.buddyHp; run.power = scene.power;
       setCheckpoint(nx.sections[0], run, hearts, buddy); saved = true;
       body += `<div class="dim">Your place is saved at the start of ${nx.name}.</div>`;
       btns.push({ label: `Go on to ${nx.name}`, wide: true, fn: () => { closePanel(); persist(); enterMap(nx.sections[0], false, buddy, { ...run }); } });
@@ -1085,6 +1319,7 @@ function carePanel(c) {
     { label: `Pet<small>as ${ch.name} (${sideWord(ch)})</small>`, fn: () => doPet(c) },
     { label: `Feed<small>${nf} food in bag</small>`, fn: () => choosePanel(c, 'foods') },
     { label: `Give an animal<small>${na} in bag</small>`, fn: () => choosePanel(c, 'animals') },
+    ...((D.items.seeds || []).some(q => save.bag[q.id] > 0) ? [{ label: 'Plant a seed', fn: () => plantPanel(c) }] : []),
     { label: 'Stats', fn: () => statsPanel(c) },
     ...(Object.keys(save.built).length ? [{ label: 'Move<small>to another part of the garden</small>', fn: () => movePanel(c) }] : []),
     { label: 'Rename', fn: () => { const n = prompt('New name', c.name); if (n && n.trim()) { c.name = n.trim().slice(0, 14); persist(); } carePanel(c); } },
@@ -1157,6 +1392,8 @@ function bagPanel() {
   if (!any) items.textContent = 'Empty. Explore through the stone arch.';
   const mats = (D.items.materials || []).filter(m => save.bag[m.id] > 0);
   if (mats.length) { const ms = sec('Building materials'); for (const m of mats) { const ch = document.createElement('span'); ch.className = 'chip'; ch.append(iconCanvas(22, 24, g => drawObject(g, { type: 'material' }, 12, 11, 0, { def: m })), `${m.name} ×${save.bag[m.id]}`); ms.append(ch); } }
+  const sds = (D.items.seeds || []).filter(q => save.bag[q.id] > 0);
+  if (sds.length) { const ss = sec('Seeds'); for (const q of sds) { const ch = document.createElement('span'); ch.className = 'chip'; ch.append(itemIcon({ icon: 'leaf', color: (itemById(q.fruit) || {}).color }, 22), `${q.name} ×${save.bag[q.id]}`); ss.append(ch); } }
   const cs = sec('Creatures');
   if (!save.creatures.length) cs.textContent = 'None yet.';
   for (const c of save.creatures) { const ch = document.createElement('span'); ch.className = 'chip'; ch.append(creatureIcon(c, 30), `${c.name} (${CR.formName(D, c)}${homeOf(c) !== 'garden' && D.maps[homeOf(c)] ? ', ' + D.maps[homeOf(c)].name : ''})`); cs.append(ch); }
@@ -1164,7 +1401,7 @@ function bagPanel() {
   const won = D.races.courses.flatMap(co => D.races.difficulties.filter(d => save.medals[co.id + '_' + d.id]).map(d => `${co.name}: ${d.name}`));
   md.textContent = won.length ? won.join(' · ') : 'None yet.';
   const help = document.createElement('div'); help.className = 'dim';
-  help.textContent = input.touch ? 'Stick: move. A: act, strike or fire a bolt. Skill: dash or shield. Power: your creature\'s element. Switch: change spirit. A power item adds one more button for its extra move.' : 'Arrow keys or WASD: move. Space: act, strike or fire a bolt. C: dash or shield. V: your creature\'s element. X: change spirit. R: the extra move of a power item.';
+  help.textContent = input.touch ? 'Stick: move. A: act, strike or fire a bolt. Skill: dash or shield. Power: your creature\'s element. Switch: change spirit. A power item adds one more button for its extra move. Side-on levels add a Jump button, and the stick aims.' : 'Arrow keys or WASD: move. Space: act, strike or fire a bolt. C: dash or shield. V: your creature\'s element. X: change spirit. R: the extra move of a power item. In side-on levels the Up arrow jumps, and holding a direction aims.';
   body.append(help);
   if (Object.keys(save.best).length) { const b = sec('Best adventure scores'); b.textContent = D.adventures.filter(a => save.best[a.id]).map(a => `${a.name}: ${save.best[a.id].score} (${save.best[a.id].rank})`).join(' · '); }
   const nk = Object.keys(save.keeps).length;
@@ -1271,7 +1508,7 @@ function renderWorld(dt) {
   ctx.fillStyle = darken(P.wall, 0.6); ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(-cx, -cy);
   const x0 = Math.max(0, Math.floor(cx / TILE)), x1 = Math.min(scene.w - 1, Math.floor((cx + W) / TILE)), y0 = Math.max(0, Math.floor(cy / TILE)), y1 = Math.min(scene.h - 1, Math.floor((cy + H) / TILE));
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time);
+  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side);
   const list = [];
   for (const o of scene.objs) {
     if (o.gone) continue;
@@ -1279,7 +1516,7 @@ function renderWorld(dt) {
     if (o.type === 'gate' && o.open) { drawObject(ctx, o, o.px, o.py, time); continue; }
     if (o.type === 'egg') { list.push({ y: o.py + 9, f: () => drawCreature(ctx, { stage: 'egg', body: D.creatures.base.color }, o.px, o.py + 9, 1.15, time, { wobble: scene.near && scene.near.o === o ? 3 : 1 }) }); continue; }
     if ((o.type === 'food' || o.type === 'animal' || o.type === 'keepsake') && covered(o)) continue;
-    if (o.type === 'keepsake' || o.type === 'keep') { list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { def: keepDef(o.id) }) }); continue; }
+    if (o.type === 'keepsake' || o.type === 'keep') { list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py - (o._lift || 0), time, { def: keepDef(o.id) }) }); continue; }
     if (o.type === 'boss') {
       const swell = o.tele > 0 ? 1 - o.tele / 0.65 : 0;
       list.push({ y: o.py + 16, f: () => {
@@ -1300,9 +1537,9 @@ function renderWorld(dt) {
       } });
       continue;
     }
-    list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
+    list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }
-  if (scene.kind === 'garden') for (const c of here()) list.push({ y: c.y, f: () => drawCreature(ctx, CR.look(D, c), c.x, c.y, 1.15 * CS(), time, { phase: c.x }) });
+  if (scene.kind === 'garden') for (const c of here()) list.push({ y: c.y, f: () => drawCreature(ctx, CR.look(D, c), c.x, c.y - (c._lift || 0), 1.15 * CS(), time, { phase: c.x, tilt: c._tilt || 0 }) });
   if (scene.buddy) list.push({ y: scene.by - 0.1, f: () => {
     if (scene.buddyInv > 0 && Math.floor(time * 12) % 2) return; // blinks after a hit
     drawCreature(ctx, CR.look(D, scene.buddy), scene.bx, scene.by, 1.05 * CS(), time * (p.moving ? 2.4 : 1), { noShadow: tileAt(Math.floor(scene.bx / TILE), Math.floor((scene.by - 3) / TILE)) === '~' });
@@ -1329,6 +1566,22 @@ function renderWorld(dt) {
   if (scene.powT > 0) { const k = 1 - scene.powT / 0.5; ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = scene.powCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y - 8, (scene.powR || D.balance.elements.radius) * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = (1 - k) * 0.25; ctx.fillStyle = scene.powCol; ctx.fill(); ctx.globalAlpha = 1; }
   if (scene.glowT > 0) { const k = 1 - scene.glowT / 0.45; ctx.globalAlpha = 1 - k; ctx.strokeStyle = glowCol; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y - 8, D.balance.combat.glowRadius * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
 
+  if (scene.side) {
+    for (const k of scene.rocks) { ctx.fillStyle = '#8b8f9c'; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#b9bdc9'; ctx.beginPath(); ctx.arc(k.x - 1, k.y - 1, k.r * 0.4, 0, 6.283); ctx.fill(); }
+    // darkness: the light spirit sees far, the shadow spirit only a step
+    const SD = D.balance.side, R = (curChar().side === 'light' ? SD.lightRadius : SD.darkRadius) * (scene.glowT > 0 ? 1.4 : 1), lamps = scene.objs.filter(o => o.type === 'lamp' && o.lit), H2 = TILE / 2;
+    ctx.fillStyle = '#05040a';
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const ch = scene.tiles[ty][tx]; if (!(ch === 'd' || (ch === '^' && tileAt(tx, ty - 1) === 'd'))) continue;
+      for (let j = 0; j < 4; j++) {
+        const qx = tx * TILE + (j % 2) * H2, qy = ty * TILE + (j >> 1) * H2, mx = qx + H2 / 2, my = qy + H2 / 2;
+        let a = clamp((Math.hypot(mx - p.x, my - (p.y - 9)) - R * 0.55) / (R * 0.45), 0, 1);
+        for (const l of lamps) a = Math.min(a, clamp((Math.hypot(mx - l.px, my - l.py) - 34) / 26, 0, 1));
+        if (a > 0.02) { ctx.globalAlpha = a * 0.97; ctx.fillRect(qx, qy, H2 + 0.5, H2 + 0.5); }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
   for (const a of scene.arcs) { ctx.globalAlpha = clamp(a.life / 0.22, 0, 1); ctx.strokeStyle = a.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a.pts[0], a.pts[1]); for (let i = 2; i < a.pts.length; i += 2) ctx.lineTo(a.pts[i] + Math.sin(time * 60 + i) * 2, a.pts[i + 1] + Math.cos(time * 50 + i) * 2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
   for (const st of scene.strikes) {
     const R = D.balance.weather.lightningRadius;
@@ -1417,6 +1670,7 @@ function frame(ts) {
   readMove();
   if (mode === 'world') { if (!input.locked) updateWorld(dt); renderWorld(dt); }
   else if (mode === 'race') { if (!input.locked) updateRace(dt); if (race) renderRace(); }
+  else if (mode === 'karate') { if (!input.locked) updateKarate(dt); renderKarate(); }
   endFrame();
   requestAnimationFrame(frame);
 }
@@ -1455,6 +1709,6 @@ start().catch(e => { document.body.insertAdjacentHTML('beforeend', `<pre style="
 
 // Handy for testing from the Studio or the browser console.
 function tick(n = 1, dt = 1 / 60) {
-  for (let i = 0; i < n; i++) { time += dt; readMove(); if (!input.locked) { if (mode === 'world') updateWorld(dt); else if (mode === 'race') updateRace(dt); } endFrame(); }
+  for (let i = 0; i < n; i++) { time += dt; readMove(); if (!input.locked) { if (mode === 'world') updateWorld(dt); else if (mode === 'race') updateRace(dt); else if (mode === 'karate') updateKarate(dt); } endFrame(); }
 }
-window.__game = { tick, get save() { return save; }, get scene() { return scene; }, get race() { return race; }, get mode() { return mode; }, D, persist, enterMap: (id, buddy) => enterMap(id, true, buddy), CR, get input() { return input; } };
+window.__game = { tick, get save() { return save; }, get scene() { return scene; }, get race() { return race; }, get karate() { return karate; }, get mode() { return mode; }, D, persist, enterMap: (id, buddy) => enterMap(id, true, buddy), CR, get input() { return input; } };

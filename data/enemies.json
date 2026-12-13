@@ -49,7 +49,8 @@
     "sight": 96,
     "leash": 170,
     "damage": 1,
-    "points": 120
+    "points": 120,
+    "flies": true
   },
   "rubblecrab": {
     "name": "Rubble Crab",
@@ -74,6 +75,7 @@
     "sight": 100,
     "leash": 170,
     "damage": 1,
-    "points": 140
+    "points": 140,
+    "flies": true
   }
 }

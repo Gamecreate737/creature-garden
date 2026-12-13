@@ -5,12 +5,13 @@
     "sections": [
       "level1",
       "level1b",
+      "side1",
       "level1c",
       "level1d"
     ],
     "requires": null,
     "about": "Four linked sections with the Thorn King waiting in the last. How long you spend as each spirit decides where the path leads next.",
-    "parTime": 420,
+    "parTime": 510,
     "parSwitches": 7,
     "ranks": {
       "bronze": 1600,
@@ -98,11 +99,12 @@
     "sections": [
       "canyon1",
       "canyon2",
+      "side2",
       "canyon3"
     ],
     "requires": null,
     "about": "Red rock walls, a turquoise river and a narrow slot canyon. Coins and power items are tucked into the side rooms. Where it leads next depends on the weather you walk toward: light finds snow, dark finds dust.",
-    "parTime": 360,
+    "parTime": 450,
     "parSwitches": 6,
     "ranks": {
       "bronze": 1500,

@@ -1,30 +1,129 @@
 {
   "sectionTypes": {
-    "sprint": { "name": "Sprint", "stat": "run", "color": "#e3c88f" },
-    "water": { "name": "Swim", "stat": "swim", "color": "#3f8fe0" },
-    "climb": { "name": "Climb", "stat": "climb", "color": "#8a7a66" },
-    "glide": { "name": "Glide", "stat": "fly", "color": "#bfe6ff" },
-    "hurdles": { "name": "Hurdles", "stat": "jump", "color": "#b7d98a" },
-    "puzzle": { "name": "Puzzle stop", "stat": "intelligence", "color": "#c9a0ff" }
+    "sprint": {
+      "name": "Sprint",
+      "stat": "run",
+      "color": "#e3c88f"
+    },
+    "water": {
+      "name": "Swim",
+      "stat": "swim",
+      "color": "#3f8fe0"
+    },
+    "climb": {
+      "name": "Climb",
+      "stat": "climb",
+      "color": "#8a7a66"
+    },
+    "glide": {
+      "name": "Glide",
+      "stat": "fly",
+      "color": "#bfe6ff"
+    },
+    "hurdles": {
+      "name": "Hurdles",
+      "stat": "jump",
+      "color": "#b7d98a"
+    },
+    "puzzle": {
+      "name": "Puzzle stop",
+      "stat": "intelligence",
+      "color": "#c9a0ff"
+    }
   },
   "difficulties": [
-    { "id": "easy", "name": "Sprout Cup", "rivalLevel": 1, "spread": 1, "prize": 1 },
-    { "id": "medium", "name": "Bloom Cup", "rivalLevel": 5, "spread": 2, "prize": 2 },
-    { "id": "hard", "name": "Thorn Cup", "rivalLevel": 11, "spread": 3, "prize": 3 }
+    {
+      "id": "easy",
+      "name": "Sprout Cup",
+      "rivalLevel": 1,
+      "spread": 1,
+      "prize": 1
+    },
+    {
+      "id": "medium",
+      "name": "Bloom Cup",
+      "rivalLevel": 5,
+      "spread": 2,
+      "prize": 2
+    },
+    {
+      "id": "hard",
+      "name": "Thorn Cup",
+      "rivalLevel": 11,
+      "spread": 3,
+      "prize": 3
+    }
   ],
-  "rivalNames": ["Bramble", "Quill", "Tuft", "Ember", "Sprig", "Dusk"],
+  "rivalNames": [
+    "Bramble",
+    "Quill",
+    "Tuft",
+    "Ember",
+    "Sprig",
+    "Dusk"
+  ],
   "courses": [
     {
-      "id": "meadow", "name": "Meadow Dash",
+      "id": "meadow",
+      "name": "Meadow Dash",
       "sections": [
-        { "type": "sprint", "len": 130 },
-        { "type": "water", "len": 90 },
-        { "type": "hurdles", "len": 80 },
-        { "type": "climb", "len": 70 },
-        { "type": "glide", "len": 90 },
-        { "type": "puzzle", "len": 24 },
-        { "type": "sprint", "len": 140 }
+        {
+          "type": "sprint",
+          "len": 130
+        },
+        {
+          "type": "water",
+          "len": 90
+        },
+        {
+          "type": "hurdles",
+          "len": 80
+        },
+        {
+          "type": "climb",
+          "len": 70
+        },
+        {
+          "type": "glide",
+          "len": 90
+        },
+        {
+          "type": "puzzle",
+          "len": 24
+        },
+        {
+          "type": "sprint",
+          "len": 140
+        }
       ]
     }
-  ]
+  ],
+  "karate": {
+    "belts": [
+      {
+        "id": "white",
+        "name": "White Belt",
+        "color": "#f4f4f4",
+        "rivalLevel": 1,
+        "speed": 1,
+        "prize": 20
+      },
+      {
+        "id": "green",
+        "name": "Green Belt",
+        "color": "#4fae5a",
+        "rivalLevel": 5,
+        "speed": 1.25,
+        "prize": 45
+      },
+      {
+        "id": "black",
+        "name": "Black Belt",
+        "color": "#2a2533",
+        "rivalLevel": 11,
+        "speed": 1.55,
+        "prize": 90
+      }
+    ]
+  }
 }

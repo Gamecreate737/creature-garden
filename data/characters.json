@@ -7,7 +7,7 @@
     "glow": "#ffd95a",
     "eye": "#5a3d00",
     "speed": 1,
-    "ability": "Fires bolts of light on the action button. Its shield blocks, bounces shots back and wakes crystal lamps. Slips through sunlit gates."
+    "ability": "Fires bolts of light, aimed wherever you point. Its shield blocks, bounces shots back, stops falling rocks and wakes crystal lamps. Lights up the dark, rides updrafts, and slips through sunlit gates."
   },
   {
     "id": "morrow",
@@ -17,6 +17,6 @@
     "glow": "#b35cff",
     "eye": "#ff5470",
     "speed": 1,
-    "ability": "Strikes on the action button, dashes over small gaps, and slips through shadow gates."
+    "ability": "Strikes on the action button and breaks cracked blocks. Dashes over gaps, even in mid-air, and slips through shadow gates."
   }
 ]

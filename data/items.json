@@ -45,6 +45,50 @@
         "jump": 100
       },
       "points": 150
+    },
+    {
+      "id": "zingpear",
+      "name": "Zingpear",
+      "icon": "berry",
+      "color": "#c8e03c",
+      "growth": 1,
+      "stats": {
+        "run": 110,
+        "jump": 60
+      }
+    },
+    {
+      "id": "tidemelon",
+      "name": "Tidemelon",
+      "icon": "berry",
+      "color": "#3cc8b0",
+      "growth": 1,
+      "stats": {
+        "swim": 110,
+        "endurance": 60
+      }
+    },
+    {
+      "id": "cloudpeach",
+      "name": "Cloudpeach",
+      "icon": "berry",
+      "color": "#ffb48a",
+      "growth": 1,
+      "stats": {
+        "fly": 110,
+        "luck": 60
+      }
+    },
+    {
+      "id": "gripnut",
+      "name": "Gripnut",
+      "icon": "root",
+      "color": "#a9743c",
+      "growth": 1,
+      "stats": {
+        "climb": 110,
+        "intelligence": 60
+      }
     }
   ],
   "animals": [
@@ -374,17 +418,42 @@
     {
       "kind": "material",
       "id": "cloudstone",
-      "price": 60
+      "price": 150
     },
     {
       "kind": "material",
       "id": "darkrock",
-      "price": 60
+      "price": 150
     },
     {
       "kind": "material",
       "id": "driftwood",
+      "price": 150
+    },
+    {
+      "kind": "seed",
+      "id": "seed_sunberry",
       "price": 60
+    },
+    {
+      "kind": "seed",
+      "id": "seed_zingpear",
+      "price": 110
+    },
+    {
+      "kind": "seed",
+      "id": "seed_tidemelon",
+      "price": 110
+    },
+    {
+      "kind": "seed",
+      "id": "seed_cloudpeach",
+      "price": 110
+    },
+    {
+      "kind": "seed",
+      "id": "seed_gripnut",
+      "price": 110
     }
   ],
   "materials": [
@@ -455,6 +524,38 @@
       ],
       "mult": 1.25,
       "about": "A boardwalk out to a quiet beach."
+    }
+  ],
+  "seeds": [
+    {
+      "id": "seed_sunberry",
+      "name": "Sunberry Seed",
+      "fruit": "sunberry",
+      "leaf": "#4fae5a"
+    },
+    {
+      "id": "seed_zingpear",
+      "name": "Zingpear Seed",
+      "fruit": "zingpear",
+      "leaf": "#7fbf4a"
+    },
+    {
+      "id": "seed_tidemelon",
+      "name": "Tidemelon Seed",
+      "fruit": "tidemelon",
+      "leaf": "#3f9a7a"
+    },
+    {
+      "id": "seed_cloudpeach",
+      "name": "Cloudpeach Seed",
+      "fruit": "cloudpeach",
+      "leaf": "#8fca8a"
+    },
+    {
+      "id": "seed_gripnut",
+      "name": "Gripnut Seed",
+      "fruit": "gripnut",
+      "leaf": "#5a8a3a"
     }
   ]
 }

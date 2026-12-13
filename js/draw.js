@@ -47,9 +47,22 @@ function star(ctx, x, y, r, n = 5, inner = 0.45) {
 }
 
 // ---------- ground tiles ----------
-export function drawTile(ctx, ch, tx, ty, t = 0) {
+export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
   const P = S.palette, x = tx * TILE, y = ty * TILE, h = hash(tx, ty), T = TILE;
   const fill = c => { ctx.fillStyle = c; ctx.fillRect(x, y, T + 0.6, T + 0.6); };
+  if (side && '.,rdu^'.includes(ch)) { // side-view levels: open tiles are air in front of a back wall
+    fill(darken(P.wall, 0.55));
+    if (h > 0.78) { ctx.fillStyle = darken(P.wall, 0.62); ctx.fillRect(x + 3 + h * 8, y + 5 + hash(ty, tx) * 10, 7, 3); }
+    if (ch === 'r') { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x, y, T + 0.6, T + 0.6); }
+    if (ch === 'u') { ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const yy = y + (((i * 9 + h * 20 - t * 40) % T) + T) % T; ctx.beginPath(); ctx.moveTo(x + 5 + i * 7, yy); ctx.lineTo(x + 5 + i * 7, Math.max(y, yy - 6)); ctx.stroke(); } }
+    if (ch === '^') { ctx.fillStyle = lighten(P.wall, 0.45); for (let i = 0; i < 3; i++) { poly(ctx, [x + i * 8, y + T, x + 4 + i * 8, y + T - 12, x + 8 + i * 8, y + T]); ctx.fill(); stroke(ctx, 0.7); } }
+    return;
+  }
+  if (ch === 'x') { // a cracked block the shadow spirit can break
+    fill(P.block); ctx.strokeStyle = darken(P.block, 0.5); ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x + 4, y + 3); ctx.lineTo(x + 11, y + 10); ctx.lineTo(x + 7, y + 16); ctx.lineTo(x + 14, y + 21); ctx.moveTo(x + 20, y + 4); ctx.lineTo(x + 15, y + 12); ctx.stroke();
+    ctx.strokeRect(x + 0.6, y + 0.6, T - 1.2, T - 1.2); return;
+  }
   if (ch === '~') {
     fill(P.water); ctx.strokeStyle = P.waterAlt; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
     for (let i = 0; i < 2; i++) {
@@ -335,10 +348,29 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
       if (big) { ctx.fillStyle = '#ffffff'; star(ctx, x + 6, hy - 7, 2.4, 4, 0.4); ctx.fill(); }
       break;
     }
+    case 'gtree': { // a tree a creature planted: sprout, sapling, then a fruit tree
+      const st = extra.stage || 0, c = extra.color || '#4fae5a', fc = extra.fruitColor || '#ff5a5a', sw = Math.sin(t * 1.6 + x) * 0.8;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 4 + st * 4, 1.6 + st * 0.8); ctx.fill();
+      if (st === 0) { ctx.fillStyle = '#7a5a3a'; ell(ctx, x, y + 9, 5, 2); ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(x + sw * 0.4, y + 3); ctx.stroke(); ctx.fillStyle = c; ell(ctx, x - 3 + sw * 0.4, y + 3, 3, 1.6); ctx.fill(); ell(ctx, x + 3 + sw * 0.4, y + 2, 3, 1.6); ctx.fill(); }
+      else if (st === 1) { ctx.fillStyle = '#8a6a3a'; ctx.fillRect(x - 1.2, y - 2, 2.4, 12); ctx.fillStyle = c; circ(ctx, x + sw * 0.5, y - 5, 6.5); ctx.fill(); stroke(ctx); }
+      else {
+        ctx.fillStyle = '#8a6a3a'; rr(ctx, x - 2.5, y - 6, 5, 16, 2); ctx.fill(); stroke(ctx);
+        ctx.fillStyle = c; for (const [dx, dy, r] of [[-7, -10, 8], [7, -10, 8], [0, -17, 9.5]]) { circ(ctx, x + dx + sw * 0.5, y + dy, r); ctx.fill(); stroke(ctx); }
+        ctx.fillStyle = lighten(c, 0.3); circ(ctx, x - 3 + sw * 0.5, y - 19, 3); ctx.fill();
+        const spots = [[-8, -8], [6, -13], [0, -5], [9, -6]]; for (let i = 0; i < Math.min(extra.fruits || 0, spots.length); i++) { ctx.fillStyle = fc; circ(ctx, x + spots[i][0] + sw * 0.5, y + spots[i][1], 2.8); ctx.fill(); stroke(ctx, 0.7); }
+      }
+      break;
+    }
+    case 'dojo': { // a practice mat and a training post
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 11, 13, 3); ctx.fill();
+      ctx.fillStyle = '#c0453a'; rr(ctx, x - 12, y + 2, 24, 9, 2); ctx.fill(); stroke(ctx); ctx.fillStyle = '#f0e6c8'; rr(ctx, x - 9, y + 4, 18, 5, 1); ctx.fill();
+      ctx.fillStyle = '#9a6a3a'; rr(ctx, x - 2, y - 12, 4, 17, 1.5); ctx.fill(); stroke(ctx); rr(ctx, x - 8, y - 7, 16, 3, 1.5); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = '#e9d9b0'; circ(ctx, x, y - 13, 4); ctx.fill(); stroke(ctx); ctx.fillStyle = '#2a2533'; ctx.fillRect(x - 4, y - 14.5, 8, 1.8);
+      break;
+    }
     case 'material': {
       const K = extra.def || { shape: 'rock', color: '#8b8f9c' }, c = K.color, b = Math.sin(t * 3 + x) * 1.2;
       ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 9, 7, 2.2); ctx.fill();
-      ctx.globalAlpha = 0.25 + Math.sin(t * 4) * 0.1; ctx.fillStyle = '#fff6b0'; circ(ctx, x, y + b, 11); ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = c;
       if (K.shape === 'cloud') { for (const [dx, dy, r] of [[-4, 2, 4.5], [1, -1, 5.5], [5, 3, 3.8]]) { circ(ctx, x + dx, y + dy + b, r); ctx.fill(); stroke(ctx); } ctx.fillStyle = c; rr(ctx, x - 7, y + 2 + b, 14, 4.5, 2); ctx.fill(); }
       else if (K.shape === 'wood') { ctx.save(); ctx.translate(x, y + b + 2); ctx.rotate(-0.35); rr(ctx, -9, -3, 18, 6, 3); ctx.fill(); stroke(ctx); ctx.fillStyle = lighten(c, 0.4); ell(ctx, 8, 0, 1.6, 2.4); ctx.fill(); ctx.restore(); }

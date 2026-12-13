@@ -143,5 +143,46 @@
     "heal": 1,
     "treat": 2,
     "maxExtra": 5
+  },
+  "side": {
+    "gravity": 560,
+    "jump": 225,
+    "maxFall": 300,
+    "coyote": 0.1,
+    "updraft": 120,
+    "rockEvery": 0.3,
+    "rockSpeed": 150,
+    "lightRadius": 72,
+    "darkRadius": 20
+  },
+  "trees": {
+    "growTime": 240,
+    "fruitEvery": 120,
+    "maxFruit": 3,
+    "max": 6
+  },
+  "play": {
+    "chance": 0.5,
+    "time": 6,
+    "happy": 3
+  },
+  "build": {
+    "materialChance": 0.5
+  },
+  "karate": {
+    "hpBase": 6,
+    "hpPerLevel": 0.6,
+    "damageBase": 2,
+    "damagePerLevel": 0.25,
+    "zoneBase": 0.22,
+    "zonePerLevel": 0.012,
+    "zoneMax": 0.42,
+    "perfect": 0.35,
+    "perfectMult": 1.6,
+    "luckCrit": 0.02,
+    "sweep": 1.1,
+    "rounds": 10,
+    "winXp": 40,
+    "loseXp": 12
   }
 }
