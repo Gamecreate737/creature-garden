@@ -7,7 +7,7 @@
     "glow": "#ffd95a",
     "eye": "#5a3d00",
     "speed": 1,
-    "ability": "Shields on the action button, wakes crystal lamps with its glow, and slips through sunlit gates."
+    "ability": "Fires bolts of light on the action button. Its shield blocks, bounces shots back and wakes crystal lamps. Slips through sunlit gates."
   },
   {
     "id": "morrow",

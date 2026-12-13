@@ -31,8 +31,8 @@
       "level2b",
       "level2c"
     ],
-    "requires": "creature",
-    "about": "A high ridge split by water, vines, a chasm and a fast-closing gate. Each kind of evolved creature opens a different part of it.",
+    "requires": null,
+    "about": "A high ridge split by water, vines and a chasm. The main path is open to anyone; each kind of evolved creature reaches a different side area with extra finds.",
     "parTime": 280,
     "parSwitches": 4,
     "ranks": {

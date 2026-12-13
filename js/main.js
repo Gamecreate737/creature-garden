@@ -391,10 +391,10 @@ function crackBoss(o) {
   if (!o.armored) return;
   o.armored = false; o.daze = o.def.dazeTime * (buddyAlign() === 'light' ? 1.25 : 1); o.tele = 0; o.charging = false;
   burst(o.px, o.py, o.def.accent, 22); chime([988, 784, 659]);
-  if (!scene.crackSaid) { scene.crackSaid = true; toast(`Its armor cracks! Switch to the shadow spirit and strike.`, 3200); }
+  if (!scene.crackSaid) { scene.crackSaid = true; toast(`Its armor cracks! Hit it now. The shadow spirit's strike is fastest.`, 3200); }
 }
 function hitBoss(o, dmg, fx, fy) {
-  if (o.armored) { beep(1400, 0.05, 'square', 0.04); if (!scene.clangSaid) { scene.clangSaid = true; toast(`The strike glances off ${o.def.name}'s armor. Bounce one of its shots back with the light spirit's shield.`, 4200); } return; }
+  if (o.armored) { beep(1400, 0.05, 'square', 0.04); if (!scene.clangSaid) { scene.clangSaid = true; toast(`Nothing gets through ${o.def.name}'s armor. Bounce one of its shots back with the light spirit's shield.`, 4200); } return; }
   const before = bossPhase(o);
   o.hp -= dmg; o.flash = 0.15; beep(200, 0.08, 'square', 0.06); burst(o.px, o.py, '#ffffff', 6);
   if (o.hp <= 0) {
@@ -458,8 +458,9 @@ function doPrimary() {
       else if (o.type === 'boss' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 12) hitBoss(o, C.strikeDamage, p.x, p.y - 7);
     }
   } else {
-    scene.shieldT = C.shieldTime * (buddyAlign() === 'light' ? C.lightShieldBonus : 1);
-    scene.cdA = scene.shieldT + C.shieldCooldown; beep(880, 0.2, 'sine', 0.05);
+    // the light spirit fires a bolt: long reach, light damage
+    scene.cdA = C.boltCooldown; beep(1100, 0.07, 'triangle', 0.05);
+    scene.shots.push({ x: p.x + p.fx * 8, y: p.y - 9 + p.fy * 8, vx: p.fx * C.boltSpeed, vy: p.fy * C.boltSpeed, life: C.boltRange / C.boltSpeed, color: curChar().glow, mine: true, bolt: true });
   }
 }
 // Skill button: the shadow spirit dashes (through enemies, over a one-tile gap); the light spirit's glow wakes lamps.
@@ -478,7 +479,9 @@ function doSkill() {
     for (let k = 0; k < best; k += 8) scene.parts.push({ x: p.x + p.fx * k, y: p.y - 10 + p.fy * k, vx: 0, vy: 0, life: 0.35, color: curChar().glow, kind: 'spark', float: true });
     p.x += p.fx * best; p.y += p.fy * best; scene.invuln = Math.max(scene.invuln, 0.35); scene.cdC = C.dashCooldown; beep(660, 0.1, 'sawtooth', 0.05);
   } else {
-    scene.glowT = 0.45; scene.cdC = C.glowCooldown; beep(1200, 0.25, 'sine', 0.05);
+    // one move: a shield that blocks and bounces shots, and a glow that wakes lamps
+    scene.shieldT = C.shieldTime * (buddyAlign() === 'light' ? C.lightShieldBonus : 1);
+    scene.glowT = 0.45; scene.cdC = scene.shieldT + C.shieldCooldown; beep(1200, 0.25, 'sine', 0.05);
     for (const o of scene.objs) if (o.type === 'lamp' && !o.lit && Math.hypot(o.px - p.x, o.py - (p.y - 7)) < C.glowRadius) {
       o.lit = true; chime([784, 988, 1319]); burst(o.px, o.py - 4, curChar().glow, 12);
       if (!scene.lampSaid) { scene.lampSaid = true; toast('The lamp wakes up, and something opens.'); }
@@ -540,7 +543,7 @@ function updateWorld(dt) {
       const was = o.pressed;
       const down = (ptx === o.tx && pty === o.ty) || scene.objs.some(b => b.type === 'block' && b.tx === o.tx && b.ty === o.ty);
       // a timed plate keeps its gate open for a few seconds after you step off
-      if (down) o.hold = o.timer || 0; else if (o.hold > 0) o.hold -= dt;
+      if (down) o.hold = (o.timer || 0) * (scene.buddy ? CO.timerBonus : 1); else if (o.hold > 0) o.hold -= dt;
       o.pressed = down || o.hold > 0;
       if (o.pressed && !was) { beep(330, 0.08); if (o.timer && !o.said) { o.said = true; toast('A gate opens somewhere ahead, but not for long. Run!'); } }
     }
@@ -591,8 +594,12 @@ function updateWorld(dt) {
     if (q.mine) {
       for (const o of scene.objs) {
         if (o.gone || q.life <= 0) continue;
-        if (o.type === 'enemy' && Math.hypot(o.px - q.x, o.py - q.y) < 11) { q.life = 0; damageEnemy(o, 1, q.x - q.vx, q.y - q.vy); }
-        else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; crackBoss(o); }
+        if (o.type === 'enemy' && Math.hypot(o.px - q.x, o.py - q.y) < 11) {
+          q.life = 0;
+          if (q.bolt && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
+          else damageEnemy(o, q.bolt ? D.balance.combat.boltDamage : 1, q.x - q.vx, q.y - q.vy);
+        }
+        else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, D.balance.combat.boltDamage, q.x, q.y); else crackBoss(o); }
       }
       continue;
     }
@@ -759,7 +766,7 @@ function portalPanel(to) {
     body += `<div class="dim">Where it leads depends on how long you play as each spirit. Light: ${nm('light')} · Even: ${nm('tie')} · Dark: ${nm('dark')}</div>`;
   }
   if (need) body += `<div style="margin-top:6px"><b>This place needs a fully evolved creature at your side.</b>${adults.length ? '' : ' None of yours has evolved yet. Keep caring for one until it changes.'}</div>`;
-  else if (!adults.length) body += `<div class="dim">Once a creature has fully evolved, it can come with you and help.</div>`;
+  else body += `<div class="dim">${adults.length ? 'A creature is never required. It reaches side areas, clears obstacles that hide prizes, and makes the way a little easier.' : 'Once a creature has fully evolved, it can come with you and help. None is ever required.'}</div>`;
   const go = c => () => { closePanel(); persist(); enterMap(a.sections[0], false, c); if (c) setTimeout(() => toast(`${c.name} is with you. ${CR.companionPerks(D, c).join(' ')}`, 5000), 1200); };
   const btns = adults.map(c => ({ icon: creatureIcon(c, 34), label: `Bring ${c.name}<small>${CR.companionPerks(D, c).join(' ')}</small>`, wide: true, fn: go(c) }));
   if (!need) btns.push({ label: adults.length ? 'Go alone' : 'Enter', fn: go(null) });
@@ -921,7 +928,7 @@ function bagPanel() {
   const won = D.races.courses.flatMap(co => D.races.difficulties.filter(d => save.medals[co.id + '_' + d.id]).map(d => `${co.name}: ${d.name}`));
   md.textContent = won.length ? won.join(' · ') : 'None yet.';
   const help = document.createElement('div'); help.className = 'dim';
-  help.textContent = input.touch ? 'Stick: move. A: act, strike or shield. Skill: dash or glow. Power: your creature\'s element. Switch: change spirit.' : 'Arrow keys or WASD: move. Space: act, strike or shield. C: dash or glow. V: your creature\'s element. X: change spirit.';
+  help.textContent = input.touch ? 'Stick: move. A: act, strike or fire a bolt. Skill: dash or shield. Power: your creature\'s element. Switch: change spirit.' : 'Arrow keys or WASD: move. Space: act, strike or fire a bolt. C: dash or shield. V: your creature\'s element. X: change spirit.';
   body.append(help);
   if (Object.keys(save.best).length) { const b = sec('Best adventure scores'); b.textContent = D.adventures.filter(a => save.best[a.id]).map(a => `${a.name}: ${save.best[a.id].score} (${save.best[a.id].rank})`).join(' · '); }
   const nk = Object.keys(save.keeps).length;
@@ -1089,9 +1096,9 @@ function renderWorld(dt) {
   }
   ctx.restore();
   const dark = curChar().side === 'dark', lvl = scene.kind === 'level';
-  const label = scene.near ? (scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (dark ? 'Strike' : 'Shield') : 'A';
+  const label = scene.near ? (scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (dark ? 'Strike' : 'Bolt') : 'A';
   if ($('btnA').textContent !== label) $('btnA').textContent = label;
-  const skill = dark ? 'Dash' : 'Glow'; if ($('btnC').textContent !== skill) $('btnC').textContent = skill;
+  const skill = dark ? 'Dash' : 'Shield'; if ($('btnC').textContent !== skill) $('btnC').textContent = skill;
 }
 
 function renderRace() {

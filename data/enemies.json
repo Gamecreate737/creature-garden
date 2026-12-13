@@ -21,7 +21,8 @@
     "sight": 110,
     "leash": 190,
     "damage": 1,
-    "points": 250
+    "points": 250,
+    "boltProof": true
   },
   "sporepuff": {
     "name": "Sporepuff",
@@ -60,7 +61,8 @@
     "sight": 90,
     "leash": 170,
     "damage": 1,
-    "points": 200
+    "points": 200,
+    "boltProof": true
   },
   "duskmoth": {
     "name": "Dusk Moth",

@@ -5,10 +5,10 @@
     "=": "path",
     "#": "wall",
     "T": "tree",
-    "~": "water (a swimmer companion can cross)",
+    "~": "water (a swimmer companion crosses; use it for optional side areas, never the main path)",
     "L": "sunlit gate (light spirits only)",
     "S": "shadow gate (dark spirits only)",
-    "v": "vine wall (needs a climber companion)",
+    "v": "vine wall (a climber companion crosses; optional side areas only)",
     "o": "chasm (a flyer companion crosses; the shadow spirit can dash over a gap one tile wide)",
     "obstacles": "fire (water puts it out), bramble (fire burns it), boulder (earth cracks it), fog (wind clears it). A food or animal on the same tile is hidden until the obstacle is cleared."
   },
@@ -399,7 +399,7 @@
         "x": 9,
         "y": 12,
         "opens": "g2",
-        "timer": 1.9
+        "timer": 2
       },
       {
         "type": "gate",

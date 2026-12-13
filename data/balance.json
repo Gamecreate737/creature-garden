@@ -38,7 +38,8 @@
     "lightHearts": 1,
     "darkEnemySlow": 0.5,
     "neutralDouble": 0.25,
-    "balancedDouble": 0.5
+    "balancedDouble": 0.5,
+    "timerBonus": 1.5
   },
   "combat": {
     "strikeRange": 30,
@@ -57,7 +58,11 @@
     "biteEvery": 1.2,
     "biteRange": 38,
     "distractEvery": 7,
-    "distractTime": 2.5
+    "distractTime": 2.5,
+    "boltDamage": 1,
+    "boltSpeed": 180,
+    "boltRange": 150,
+    "boltCooldown": 0.6
   },
   "score": {
     "find": 50,
