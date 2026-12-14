@@ -22,6 +22,7 @@ async function loadData() {
 function applyStyle() {
   const st = D.styles.styles[D.styles.active] || Object.values(D.styles.styles)[0];
   setStyle(st); res = st.res || 1;
+  v3.cache.clear(); v3.pals.clear(); v3.key = '';
   if (scene) setTheme((D.themes[scene.map.theme] || {}).colors);
   cv.width = W * res; cv.height = H * res;
   cv.style.imageRendering = st.smooth ? 'auto' : 'pixelated';
@@ -2198,26 +2199,113 @@ function raceResults(rank) {
 // ---------- drawing ----------
 function heart(x, y, s) { ctx.beginPath(); ctx.moveTo(x, y + s); ctx.bezierCurveTo(x - s * 1.6, y - s * 0.2, x - s * 0.6, y - s * 1.3, x, y - s * 0.4); ctx.bezierCurveTo(x + s * 0.6, y - s * 1.3, x + s * 1.6, y - s * 0.2, x, y + s); ctx.fill(); }
 
+// ---------- the tilted 3D view (open world and garden) ----------
+// The ground is drawn flat into a hidden picture, then laid down in perspective one screen row at a time.
+// Everything that stands on it (trees, walls, houses, people, bad guys, you) is drawn upright at its own distance.
+let V3cur = null;
+const BS = 2, v3 = { buf: null, key: '', cache: new Map(), pals: new Map() };
+function v3Begin(p) {
+  const B = D.balance.view3d; V3cur = null;
+  if (!B || !B.on || scene.side || !(scene.map.world || scene.kind === 'garden')) return null;
+  const f = B.focal || 260, h = B.height || 130, hor = B.horizon ?? 10, far = B.far || 640, back = B.back || 178;
+  const near = f * h / (H - hor), half = W / 2 * back / f, mw = scene.w * TILE;
+  return V3cur = { f, h, hor, far, near, wall: B.wall || 16, camX: mw < half * 2 ? mw / 2 : clamp(p.x, half, mw - half), camY: p.y + back };
+}
+// Draws fn (which uses world positions) standing at ground point (x, gy), at the right size for its distance.
+function at(x, gy, fn) {
+  const V = V3cur; if (!V) return fn();
+  const z = V.camY - gy; if (z < V.near * 0.55 || z > V.far) return;
+  const s = V.f / z, sx = W / 2 + (x - V.camX) * s; if (sx < -70 * s - 30 || sx > W + 70 * s + 30) return;
+  ctx.save(); ctx.translate(sx, V.hor + V.f * V.h / z); ctx.scale(s, s); ctx.translate(-x, -gy); fn(); ctx.restore();
+}
+const v3Theme = (tx, ty) => scene.zt ? (scene.zt[ty] || [])[tx] || '' : scene.map.theme || '';
+function v3Pal(k) { let q = v3.pals.get(k); if (!q) { q = { ...getStyle().palette, ...((D.themes[k] || {}).colors || {}) }; v3.pals.set(k, q); } return q; }
+function v3Tile(ch, tx, ty, k, tick) {
+  const water = ch === '~', vx = water ? tx & 1 : tx & 3, vy = water ? ty & 1 : ty & 3, fr = water ? tick % 18 : 0, key = k + '|' + ch + vx + vy + '_' + fr;
+  let c = v3.cache.get(key);
+  if (!c) { c = document.createElement('canvas'); c.width = c.height = TILE * BS; const g = c.getContext('2d'); g.scale(BS, BS); g.translate(-(vx + 4) * TILE, -(vy + 4) * TILE); drawTile(g, ch, vx + 4, vy + 4, fr * 0.2493, false); v3.cache.set(key, c); }
+  return c;
+}
+function v3Range(V) { const T = TILE, hw = W / 2 * V.far / V.f; return { x0: Math.floor((V.camX - hw) / T) - 1, x1: Math.ceil((V.camX + hw) / T) + 1, y0: Math.floor((V.camY - V.far) / T) - 1, y1: Math.ceil((V.camY - V.near) / T) + 1 }; }
+function v3Ground(V) {
+  const T = TILE, { x0, x1, y0, y1 } = v3Range(V), tick = Math.floor(time * 4), key = [scene.id, x0, y0, tick].join(), bw = (x1 - x0 + 1) * T * BS, bh = (y1 - y0 + 1) * T * BS, p = scene.player;
+  if (!v3.buf) v3.buf = document.createElement('canvas');
+  const b = v3.buf; if (b.width !== bw || b.height !== bh) { b.width = bw; b.height = bh; v3.key = ''; }
+  const here = v3Pal(v3Theme(clamp(Math.floor(p.x / T), 0, scene.w - 1), clamp(Math.floor(p.y / T), 0, scene.h - 1)));
+  V.fog = lighten(here.grass, 0.5);
+  if (v3.key !== key) {
+    v3.key = key; const g = b.getContext('2d'); g.fillStyle = darken(here.wall, 0.55); g.fillRect(0, 0, bw, bh); let cur = null;
+    for (let ty = Math.max(0, y0); ty <= Math.min(scene.h - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(scene.w - 1, x1); tx++) {
+      const k = v3Theme(tx, ty); let ch = scene.tiles[ty][tx];
+      if (ch === '#') { g.fillStyle = darken(v3Pal(k).wall, 0.35); g.fillRect((tx - x0) * T * BS, (ty - y0) * T * BS, T * BS, T * BS); continue; }
+      if (ch === 'T') ch = '.';
+      if (scene.zt && k !== cur) { cur = k; setTheme((D.themes[k] || {}).colors); }
+      g.drawImage(v3Tile(ch, tx, ty, scene.zt ? k : scene.id, tick), (tx - x0) * T * BS, (ty - y0) * T * BS);
+    }
+    if (scene.zt) setTheme((D.themes[v3Theme(clamp(Math.floor(p.x / T), 0, scene.w - 1), clamp(Math.floor(p.y / T), 0, scene.h - 1))] || {}).colors);
+  }
+  const yF = Math.max(0, Math.floor(V.hor + V.f * V.h / V.far)); V.yF = yF;
+  const sky = ctx.createLinearGradient(0, 0, 0, yF + 2); sky.addColorStop(0, lighten(here.water || '#6fb6ff', 0.35)); sky.addColorStop(1, V.fog); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, yF + 2);
+  ctx.imageSmoothingEnabled = true;
+  for (let y = yF; y < H; y++) {
+    const z = V.f * V.h / (y + 0.5 - V.hor), z2 = V.f * V.h / (y + 1.5 - V.hor), sw = W * z / V.f;
+    ctx.drawImage(b, (V.camX - sw / 2 - x0 * T) * BS, (V.camY - z - y0 * T) * BS, sw * BS, Math.max(1, (z - z2) * BS), 0, y, W, 1.06);
+  }
+  ctx.imageSmoothingEnabled = false;
+}
+// Walls become solid blocks and trees stand up. They join the same back-to-front list as everything else.
+function v3Solids(V, list) {
+  const T = TILE, { x0, x1, y0, y1 } = v3Range(V), hw = V.wall, X = (x, s) => W / 2 + (x - V.camX) * s, Yg = z => V.hor + V.f * V.h / z;
+  const wall = (tx, ty) => tx < 0 || ty < 0 || tx >= scene.w || ty >= scene.h ? false : scene.tiles[ty][tx] === '#';
+  const quad = (a, b, c, d, e, f2, g, h) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f2); ctx.lineTo(g, h); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  for (let ty = Math.max(0, y0); ty <= Math.min(scene.h - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(scene.w - 1, x1); tx++) {
+    const ch = scene.tiles[ty][tx];
+    if (ch === 'T') { const P = v3Pal(v3Theme(tx, ty)), x = tx * T + 12, gy = ty * T + 23, sway = Math.sin(time * 1.3 + tx * 2.1 + ty) * 0.6;
+      list.push({ x, y: gy, f: () => {
+        ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x, gy, 9, 3, 0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = '#1a1a2a'; ctx.lineWidth = 1; ctx.fillStyle = P.trunk; ctx.fillRect(x - 2.5, gy - 13, 5, 13); ctx.strokeRect(x - 2.5, gy - 13, 5, 13);
+        ctx.fillStyle = P.tree; ctx.beginPath(); ctx.arc(x + sway, gy - 22, 11.5, 0, 6.283); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = lighten(P.tree, 0.22); ctx.beginPath(); ctx.arc(x - 3.5 + sway, gy - 26, 4.5, 0, 6.283); ctx.fill();
+      } }); continue; }
+    if (ch !== '#') continue;
+    const z1 = V.camY - (ty + 1) * T, z0 = z1 + T; if (z0 < V.near * 0.6 || z1 > V.far) continue;
+    const zc = Math.max(z1, V.near * 0.5), s1 = V.f / zc, s0 = V.f / z0, xl = tx * T, xr = xl + T, a = X(xl, s1), b = X(xr, s1), c = X(xr, s0), d = X(xl, s0);
+    if (Math.max(b, c) < -2 || Math.min(a, d) > W + 2) continue;
+    const P = v3Pal(v3Theme(tx, ty)), yb = Yg(zc), y1t = yb - hw * s1, y0b = Yg(z0), y0t = y0b - hw * s0, south = wall(tx, ty + 1), left = xl > V.camX && !wall(tx - 1, ty), right = xr < V.camX && !wall(tx + 1, ty);
+    list.push({ raw: true, y: (ty + 1) * T - 0.5, f: () => {
+      ctx.strokeStyle = 'rgba(20,20,35,0.35)'; ctx.lineWidth = 0.6;
+      if (left) { ctx.fillStyle = darken(P.wall, 0.28); quad(a, yb, a, y1t, d, y0t, d, y0b); }
+      if (right) { ctx.fillStyle = darken(P.wall, 0.28); quad(b, yb, b, y1t, c, y0t, c, y0b); }
+      if (!south) { ctx.fillStyle = P.wall; quad(a, yb, b, yb, b, y1t, a, y1t); }
+      ctx.fillStyle = P.wallTop; quad(a, y1t, b, y1t, c, y0t, d, y0t);
+    } });
+  }
+}
+// Far-off ground fades into haze, so things do not pop in at the edge of sight.
+function v3Fog(V) { ctx.fillStyle = V.fog; for (let i = 0; i < 14; i++) { ctx.globalAlpha = 1 - i / 14; ctx.fillRect(0, V.yF + i * 2 - 1, W, 2.05); } ctx.globalAlpha = 1; }
+
 function renderWorld(dt) {
   const p = scene.player, mw = scene.w * TILE, mh = scene.h * TILE, P = getStyle().palette;
   let cx = mw < W ? (mw - W) / 2 : clamp(p.x - W / 2, 0, mw - W), cy = mh < H ? (mh - H) / 2 : clamp(p.y - 12 - H / 2, 0, mh - H);
   cx = Math.round(cx * res) / res; cy = Math.round(cy * res) / res;
+  const V3 = v3Begin(p); // the open world and the garden are drawn as a tilted 3D view
   ctx.fillStyle = darken(P.wall, 0.6); ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.translate(-cx, -cy);
+  ctx.save(); if (!V3) ctx.translate(-cx, -cy);
   const x0 = Math.max(0, Math.floor(cx / TILE)), x1 = Math.min(scene.w - 1, Math.floor((cx + W) / TILE)), y0 = Math.max(0, Math.floor(cy / TILE)), y1 = Math.min(scene.h - 1, Math.floor((cy + H) / TILE));
-  if (scene.zt) { let cur = null; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const k = scene.zt[ty][tx]; if (k !== cur) { cur = k; setTheme((D.themes[k] || {}).colors); } drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, false); } setTheme((D.themes[scene.zt[clamp(Math.floor(p.y / TILE), 0, scene.h - 1)][clamp(Math.floor(p.x / TILE), 0, scene.w - 1)]] || {}).colors); }
+  if (V3) v3Ground(V3);
+  else if (scene.zt) { let cur = null; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const k = scene.zt[ty][tx]; if (k !== cur) { cur = k; setTheme((D.themes[k] || {}).colors); } drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, false); } setTheme((D.themes[scene.zt[clamp(Math.floor(p.y / TILE), 0, scene.h - 1)][clamp(Math.floor(p.x / TILE), 0, scene.w - 1)]] || {}).colors); }
   else for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side);
   const list = [];
   for (const o of scene.objs) {
     if (o.gone) continue;
-    if (o.type === 'plate') { drawObject(ctx, o, o.px, o.py, time, { pressed: o.pressed }); continue; }
-    if (o.type === 'gate' && o.open) { drawObject(ctx, o, o.px, o.py, time); continue; }
-    if (o.type === 'egg') { list.push({ y: o.py + 9, f: () => drawCreature(ctx, { stage: 'egg', body: D.creatures.base.color }, o.px, o.py + 9, 1.15, time, { wobble: scene.near && scene.near.o === o ? 3 : 1 }) }); continue; }
+    if (o.type === 'plate') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time, { pressed: o.pressed })); continue; }
+    if (o.type === 'gate' && o.open) { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
+    if (o.type === 'egg') { list.push({ x: o.px, y: o.py + 9, f: () => drawCreature(ctx, { stage: 'egg', body: D.creatures.base.color }, o.px, o.py + 9, 1.15, time, { wobble: scene.near && scene.near.o === o ? 3 : 1 }) }); continue; }
     if ((o.type === 'food' || o.type === 'animal' || o.type === 'keepsake') && covered(o)) continue;
-    if (o.type === 'keepsake' || o.type === 'keep') { list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py - (o._lift || 0), time, { def: keepDef(o.id) }) }); continue; }
+    if (o.type === 'keepsake' || o.type === 'keep') { list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py - (o._lift || 0), time, { def: keepDef(o.id) }) }); continue; }
     if (o.type === 'boss') {
       const swell = o.tele > 0 ? 1 - o.tele / 0.65 : 0;
-      list.push({ y: o.py + 16, f: () => {
+      list.push({ x: o.px, y: o.py + 16, f: () => {
         if (o.tele > 0 && o.next === 'charge') { ctx.strokeStyle = 'rgba(255,84,112,0.7)'; ctx.lineWidth = 3; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(o.px, o.py); ctx.lineTo(p.x, p.y - 7); ctx.stroke(); ctx.setLineDash([]); }
         drawObject(ctx, o, o.px, o.py, time, { def: o.def, armored: o.armored, dazed: o.daze > 0, swell, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0) });
         if (o.def.style === 'eclipse') { const sun = o.face === 'sun', soon = o.flipT < 1 && Math.floor(time * 10) % 2 === 0; ctx.globalAlpha = soon ? 0.35 : 0.8; ctx.strokeStyle = sun ? '#ffd95a' : '#9a5cff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(o.px, o.py, 25 + Math.sin(time * 5) * 1.5, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 0.16; ctx.fillStyle = sun ? '#ffd95a' : '#5a2fb0'; ctx.fill(); ctx.globalAlpha = 1; }
@@ -2230,7 +2318,7 @@ function renderWorld(dt) {
     }
     if (o.type === 'enemy') {
       const C = D.balance.combat, swell = o.wind > 0 ? 1 - o.wind / C.windup : (o.def.shoots && o.chase && o.shotT < 0.5 ? 1 - o.shotT / 0.5 : 0);
-      list.push({ y: o.py + 10, f: () => {
+      list.push({ x: o.px, y: o.py + 10, f: () => {
         if (o.def.act === 'lure' && !o.seen) { drawObject(ctx, { type: 'coin' }, o.px, o.py, time, {}); return; } // a Lanternjaw looks like a coin
         if (o.st === 'blast' && o.colH) { const h = o.colH * (o.colK || 0), w = 9 + Math.sin(time * 30) * 1.5; ctx.globalAlpha = 0.8; ctx.fillStyle = '#6fb6ff'; ctx.fillRect(o.px - w, o.py - h, w * 2, h); ctx.fillStyle = '#d6efff'; ctx.fillRect(o.px - w * 0.45, o.py - h, w * 0.9, h); ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(o.px, o.py - h, w + 4, 4, 0, 0, 6.283); ctx.fill(); }
         drawObject(ctx, o, o.px, o.py, time, { def: o.def, o, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0), stun: o.stun > 0, swell, sleep: o.asleep });
@@ -2240,44 +2328,49 @@ function renderWorld(dt) {
       } });
       continue;
     }
-    if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, mood: moodOf(v), mark: npcMark(o) }) }); continue; }
-    if (o.type === 'web') { drawObject(ctx, o, o.px, o.py, time); continue; }
-    list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
+    if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, mood: moodOf(v), mark: npcMark(o) }) }); continue; }
+    if (o.type === 'web') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
+    list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }
-  if (scene.kind === 'garden') for (const c of here()) list.push({ y: c.y, f: () => {
+  if (scene.kind === 'garden') for (const c of here()) list.push({ x: c.x, y: c.y, f: () => {
     drawCreature(ctx, CR.look(D, c), c.x, c.y - (c._lift || 0), 1.15 * CS(), time, { phase: c.x, tilt: c._tilt || 0 });
     if (c.cocoon > 0 || !(c.awards || []).length) return;
     const br = c._act && c._act.kind === 'brag' ? c._act : null, b = bestAward(c), L = CR.look(D, c), big = L.stage === 'baby' ? 0.8 : 1;
     if (br) drawAward(ctx, br.award.tier, c.x, c.y - (c._lift || 0) - 31 * big * CS() - Math.abs(Math.sin(time * 5)) * 2, 1.25, br.award.ribbon, time);
     else if (!(c._tilt > 0.5)) drawAward(ctx, b.tier === 'trophy' ? 'gold' : b.tier, c.x, c.y - (c._lift || 0) - 6.5 * big * CS(), 0.78, b.ribbon);
   } });
-  if (scene.buddy) list.push({ y: scene.by - 0.1, f: () => {
+  if (scene.buddy) list.push({ x: scene.bx, y: scene.by - 0.1, f: () => {
     if (scene.buddyInv > 0 && Math.floor(time * 12) % 2) return; // blinks after a hit
     drawCreature(ctx, CR.look(D, scene.buddy), scene.bx, scene.by, 1.05 * CS(), time * (p.moving ? 2.4 : 1), { noShadow: tileAt(Math.floor(scene.bx / TILE), Math.floor((scene.by - 3) / TILE)) === '~' });
     if (scene.buddyHp < scene.buddyMax) for (let i = 0; i < scene.buddyMax; i++) { ctx.fillStyle = i < scene.buddyHp ? '#7fe08a' : 'rgba(0,0,0,0.45)'; ctx.fillRect(scene.bx - scene.buddyMax * 2 + i * 4, scene.by - 8 - 22 * CS(), 3, 2.2); }
   } });
   const blink = scene.invuln > 0 && Math.floor(time * 12) % 2;
-  list.push({ y: p.y, f: () => drawSpirit(ctx, curChar(), p.x, p.y, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }) });
-  list.sort((a, b) => a.y - b.y); for (const e of list) e.f();
+  list.push({ x: p.x, y: p.y, f: () => drawSpirit(ctx, curChar(), p.x, p.y, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }) });
+  if (V3) v3Solids(V3, list);
+  list.sort((a, b) => a.y - b.y); for (const e of list) e.raw ? e.f() : at(e.x, e.y, e.f);
 
   for (const q of scene.parts) {
     q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.float) q.vy += 60 * dt;
+    at(q.x, q.y, () => {
     ctx.globalAlpha = clamp(q.life / 0.5, 0, 1); ctx.fillStyle = q.color;
     if (q.kind === 'heart') heart(q.x, q.y, 2.6);
     else if (q.kind === 'coin') { ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#8a6a12'; ctx.lineWidth = 0.7; ctx.stroke(); }
     else if (q.kind === 'text') { ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 2; ctx.strokeText(q.text, q.x, q.y); ctx.fillText(q.text, q.x, q.y); }
     else if (q.kind === 'cross') { ctx.strokeStyle = q.color; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(q.x - 2.5, q.y - 2.5); ctx.lineTo(q.x + 2.5, q.y + 2.5); ctx.moveTo(q.x + 2.5, q.y - 2.5); ctx.lineTo(q.x - 2.5, q.y + 2.5); ctx.stroke(); }
     else { ctx.beginPath(); ctx.arc(q.x, q.y, 1.6, 0, 6.283); ctx.fill(); }
+    });
   }
   ctx.globalAlpha = 1; scene.parts = scene.parts.filter(q => q.life > 0);
 
   // combat effects
   const glowCol = curChar().glow;
-  for (const q of scene.shots) { ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, 3.2, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 6.283); ctx.fill(); }
+  for (const q of scene.shots) at(q.x, q.y + 9, () => { ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, 3.2, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 6.283); ctx.fill(); });
+  at(p.x, p.y, () => {
   if (scene.slashT > 0) { const a = Math.atan2(p.fy, p.fx); ctx.globalAlpha = clamp(scene.slashT / 0.18, 0, 1); ctx.strokeStyle = glowCol; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(p.x, p.y - 8, 18, a - 0.95, a + 0.95); ctx.stroke(); ctx.globalAlpha = 1; }
   if (scene.shieldT > 0) { ctx.globalAlpha = 0.18; ctx.fillStyle = glowCol; ctx.beginPath(); ctx.arc(p.x, p.y - 11, 16, 0, 6.283); ctx.fill(); ctx.globalAlpha = 0.6 + 0.3 * Math.sin(time * 18); ctx.strokeStyle = glowCol; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
   if (scene.powT > 0) { const k = 1 - scene.powT / 0.5; ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = scene.powCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y - 8, (scene.powR || D.balance.elements.radius) * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = (1 - k) * 0.25; ctx.fillStyle = scene.powCol; ctx.fill(); ctx.globalAlpha = 1; }
   if (scene.glowT > 0) { const k = 1 - scene.glowT / 0.45; ctx.globalAlpha = 1 - k; ctx.strokeStyle = glowCol; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y - 8, D.balance.combat.glowRadius * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
+  });
 
   if (scene.side) {
     for (const k of scene.rocks) { ctx.fillStyle = '#8b8f9c'; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#b9bdc9'; ctx.beginPath(); ctx.arc(k.x - 1, k.y - 1, k.r * 0.4, 0, 6.283); ctx.fill(); }
@@ -2295,18 +2388,20 @@ function renderWorld(dt) {
     }
     ctx.globalAlpha = 1;
   }
-  for (const a of scene.arcs) { ctx.globalAlpha = clamp(a.life / 0.22, 0, 1); ctx.strokeStyle = a.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a.pts[0], a.pts[1]); for (let i = 2; i < a.pts.length; i += 2) ctx.lineTo(a.pts[i] + Math.sin(time * 60 + i) * 2, a.pts[i + 1] + Math.cos(time * 50 + i) * 2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; }
-  for (const r of scene.rings) { ctx.globalAlpha = clamp((r.max - r.r) / 30, 0, 1) * 0.9; ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.283); ctx.stroke(); ctx.strokeStyle = '#c0453a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r + 3, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
-  for (const st of scene.strikes) {
+  for (const a of scene.arcs) at(a.pts[0], a.pts[1] + 9, () => { ctx.globalAlpha = clamp(a.life / 0.22, 0, 1); ctx.strokeStyle = a.color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(a.pts[0], a.pts[1]); for (let i = 2; i < a.pts.length; i += 2) ctx.lineTo(a.pts[i] + Math.sin(time * 60 + i) * 2, a.pts[i + 1] + Math.cos(time * 50 + i) * 2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; });
+  for (const r of scene.rings) at(r.x, r.y, () => { ctx.globalAlpha = clamp((r.max - r.r) / 30, 0, 1) * 0.9; ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.283); ctx.stroke(); ctx.strokeStyle = '#c0453a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(r.x, r.y, r.r + 3, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; });
+  for (const st of scene.strikes) at(st.x, st.y, () => {
     const R = D.balance.weather.lightningRadius;
     if (!st.done) { const k = 1 - st.t / D.balance.weather.lightningWarn; ctx.globalAlpha = 0.25 + 0.2 * Math.sin(time * 24); ctx.fillStyle = '#fff36a'; ctx.beginPath(); ctx.arc(st.x, st.y, R, 0, 6.283); ctx.fill(); ctx.globalAlpha = 0.9; ctx.strokeStyle = '#fff36a'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.beginPath(); ctx.arc(st.x, st.y, R * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     else { ctx.globalAlpha = clamp(st.fade / 0.25, 0, 1); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(st.x + 14, st.y - 150); ctx.lineTo(st.x - 6, st.y - 90); ctx.lineTo(st.x + 8, st.y - 50); ctx.lineTo(st.x, st.y); ctx.stroke(); ctx.globalAlpha = 1; }
-  }
-  if (scene.near && !input.locked) {
+  });
+  if (scene.near && !input.locked) at(scene.near.x, scene.near.o && scene.near.o.py != null ? scene.near.o.py + 10 : scene.near.y + 22, () => {
     const n = scene.near, yy = n.y + Math.sin(time * 6) * 1.5;
     ctx.fillStyle = P.uiAccent; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(n.x - 4, yy - 5); ctx.lineTo(n.x + 4, yy - 5); ctx.lineTo(n.x, yy); ctx.closePath(); ctx.fill(); ctx.stroke();
-  }
+  });
+  if (V3) v3Fog(V3);
+  V3cur = null;
   ctx.restore();
   // weather, drawn over the whole screen
   const wz = scene.kind === 'level' ? scene.map.weather : null;
@@ -2426,4 +2521,4 @@ start().catch(e => { document.body.insertAdjacentHTML('beforeend', `<pre style="
 function tick(n = 1, dt = 1 / 60) {
   for (let i = 0; i < n; i++) { time += dt; readMove(); if (!input.locked) { if (mode === 'world') updateWorld(dt); else if (mode === 'race') updateRace(dt); else if (mode === 'karate') updateKarate(dt); } endFrame(); }
 }
-window.__game = { tick, get save() { return save; }, get scene() { return scene; }, get race() { return race; }, get karate() { return karate; }, get mode() { return mode; }, D, persist, enterMap: (id, buddy) => enterMap(id, true, buddy), CR, get input() { return input; } };
+window.__game = { draw: () => { ctx.setTransform(res, 0, 0, res, 0, 0); renderWorld(0); }, tick, get save() { return save; }, get scene() { return scene; }, get race() { return race; }, get karate() { return karate; }, get mode() { return mode; }, D, persist, enterMap: (id, buddy) => enterMap(id, true, buddy), CR, get input() { return input; } };

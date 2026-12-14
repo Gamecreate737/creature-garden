@@ -53,9 +53,9 @@
     "shieldStun": 0.8,
     "lightShieldBonus": 1.5,
     "dashDistance": 58,
-    "dashCooldown": 1.0,
+    "dashCooldown": 1,
     "glowRadius": 62,
-    "glowCooldown": 1.0,
+    "glowCooldown": 1,
     "hurtInvuln": 1.2,
     "windup": 0.4,
     "biteEvery": 1.2,
@@ -138,7 +138,7 @@
     "snowGrip": 1.5,
     "snowSlideAbove": 0.35,
     "lightningEvery": 3.5,
-    "lightningWarn": 1.0,
+    "lightningWarn": 1,
     "lightningRadius": 16,
     "gustEvery": 5,
     "gustTime": 1.6,
@@ -201,5 +201,14 @@
     "rivalBond": 4,
     "friendBond": 2,
     "rivalFirst": 0.8
+  },
+  "view3d": {
+    "on": true,
+    "height": 130,
+    "focal": 260,
+    "horizon": 10,
+    "far": 640,
+    "back": 178,
+    "wall": 16
   }
 }
