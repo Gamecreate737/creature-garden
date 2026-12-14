@@ -39,6 +39,105 @@
     "cragram",
     "mimic"
    ]
+  },
+  {
+   "id": "lake",
+   "name": "Crystal Lake",
+   "theme": "lake",
+   "opens": "ridge",
+   "spawns": 9,
+   "own": [
+    "mirrorshell",
+    "lanternjaw",
+    "puffer",
+    "rippleray"
+   ]
+  },
+  {
+   "id": "marsh",
+   "name": "Twilight Marsh",
+   "theme": "twilight",
+   "opens": "lake",
+   "spawns": 9,
+   "own": [
+    "foglurker",
+    "shadeling",
+    "spitvine",
+    "bogleaper"
+   ]
+  },
+  {
+   "id": "ruins",
+   "name": "Sunken Ruins",
+   "theme": "ruins",
+   "opens": "dusk",
+   "spawns": 9,
+   "own": [
+    "rubblecrab",
+    "shieldbearer",
+    "bellringer",
+    "stonewatcher"
+   ]
+  },
+  {
+   "id": "caves",
+   "name": "Deep Caves",
+   "theme": "hollow",
+   "opens": "ruins",
+   "spawns": 9,
+   "own": [
+    "dropper",
+    "geode",
+    "blastcap"
+   ]
+  },
+  {
+   "id": "canyon",
+   "name": "Emberwall Canyon",
+   "theme": "redrock",
+   "opens": "hollow",
+   "spawns": 9,
+   "own": [
+    "geysercrab",
+    "snatcher",
+    "cinderslug"
+   ]
+  },
+  {
+   "id": "frost",
+   "name": "Frostcap Rim",
+   "theme": "snow",
+   "opens": "canyon",
+   "spawns": 9,
+   "own": [
+    "rimeroller",
+    "chillcap",
+    "hailspitter"
+   ]
+  },
+  {
+   "id": "mesa",
+   "name": "Thunder Mesa",
+   "theme": "storm",
+   "opens": "frost",
+   "spawns": 9,
+   "own": [
+    "sparkbeetle",
+    "stormcaller",
+    "flicker"
+   ]
+  },
+  {
+   "id": "dust",
+   "name": "Dust Hollow",
+   "theme": "dustbowl",
+   "opens": "mesa",
+   "spawns": 9,
+   "own": [
+    "burrower",
+    "dustdevil",
+    "sandskitter"
+   ]
   }
  ],
  "villages": [

@@ -1,587 +1,954 @@
 {
-  "thornling": {
-    "name": "Thornling",
-    "shape": "spike",
-    "color": "#4a2560",
-    "hp": 2,
-    "speed": 44,
-    "chaseSpeed": 60,
-    "sight": 84,
-    "leash": 150,
-    "damage": 1,
-    "points": 100,
-    "drops": [
-      {
-        "id": "hare",
-        "chance": 0.35
-      }
-    ]
-  },
-  "stoneback": {
-    "name": "Stoneback",
-    "shape": "shell",
-    "color": "#6a6f82",
-    "hp": 5,
-    "speed": 20,
-    "chaseSpeed": 36,
-    "sight": 110,
-    "leash": 190,
-    "damage": 1,
-    "points": 250,
-    "boltProof": true,
-    "drops": [
-      {
-        "id": "gecko",
-        "chance": 0.4
-      },
-      {
-        "id": "goat",
-        "chance": 0.15
-      }
-    ],
-    "coins": 10
-  },
-  "sporepuff": {
-    "name": "Sporepuff",
-    "shape": "puff",
-    "color": "#c2579e",
-    "hp": 2,
-    "speed": 0,
-    "chaseSpeed": 0,
-    "sight": 130,
-    "leash": 140,
-    "damage": 1,
-    "points": 150,
-    "shoots": true,
-    "shotEvery": 2.4,
-    "shotSpeed": 70,
-    "drops": [
-      {
-        "id": "gecko",
-        "chance": 0.35
-      }
-    ]
-  },
-  "wisp": {
-    "name": "Glimmer Wisp",
-    "shape": "wisp",
-    "color": "#bfefff",
-    "hp": 1,
-    "speed": 40,
-    "chaseSpeed": 78,
-    "sight": 96,
-    "leash": 170,
-    "damage": 1,
-    "points": 120,
-    "flies": true,
-    "drops": [
-      {
-        "id": "swallow",
-        "chance": 0.35
-      }
-    ]
-  },
-  "rubblecrab": {
-    "name": "Rubble Crab",
-    "shape": "shell",
-    "color": "#5a4a42",
-    "hp": 4,
-    "speed": 26,
-    "chaseSpeed": 48,
-    "sight": 90,
-    "leash": 170,
-    "damage": 1,
-    "points": 200,
-    "boltProof": true,
-    "drops": [
-      {
-        "id": "otter",
-        "chance": 0.4
-      },
-      {
-        "id": "seal",
-        "chance": 0.15
-      }
-    ],
-    "coins": 10
-  },
-  "duskmoth": {
-    "name": "Dusk Moth",
-    "shape": "spike",
-    "color": "#8a5ab0",
-    "hp": 2,
-    "speed": 36,
-    "chaseSpeed": 66,
-    "sight": 100,
-    "leash": 170,
-    "damage": 1,
-    "points": 140,
-    "flies": true,
-    "drops": [
-      {
-        "id": "swallow",
-        "chance": 0.3
-      }
-    ]
-  },
-  "cavebat": {
-    "name": "Cave Bat",
-    "shape": "bat",
-    "color": "#5b4a86",
-    "hp": 1,
-    "speed": 50,
-    "chaseSpeed": 84,
-    "sight": 105,
-    "leash": 190,
-    "damage": 1,
-    "points": 80,
-    "flies": true,
-    "hangs": true,
-    "drops": [
-      {
-        "id": "swallow",
-        "chance": 0.25
-      }
-    ]
-  },
-  "mirrorshell": {
-    "speed": 22,
-    "chaseSpeed": 40,
-    "sight": 90,
-    "leash": 170,
-    "damage": 1,
-    "name": "Mirrorshell",
-    "shape": "beetle",
-    "color": "#7fb6c9",
-    "hp": 4,
-    "points": 260,
-    "coins": 10,
-    "boltProof": true,
-    "reflects": true,
-    "drops": [
-      {
-        "id": "gecko",
-        "chance": 0.3
-      },
-      {
-        "id": "goat",
-        "chance": 0.3
-      }
-    ]
-  },
-  "shadeling": {
-    "speed": 34,
-    "chaseSpeed": 58,
-    "sight": 90,
-    "leash": 170,
-    "damage": 1,
-    "name": "Shadeling",
-    "shape": "shade",
-    "color": "#3a2f55",
-    "hp": 2,
-    "points": 130,
-    "flies": true,
-    "only": "bolt",
-    "drops": [
-      {
-        "id": "swallow",
-        "chance": 0.4
-      }
-    ]
-  },
-  "burrower": {
-    "speed": 30,
-    "chaseSpeed": 62,
-    "sight": 100,
-    "leash": 170,
-    "damage": 1,
-    "name": "Burrower",
-    "shape": "burrower",
-    "color": "#8a6a4a",
-    "hp": 2,
-    "points": 140,
-    "act": "burrow",
-    "upTime": 1.6,
-    "drops": [
-      {
-        "id": "hare",
-        "chance": 0.45
-      }
-    ]
-  },
-  "splitter": {
-    "speed": 26,
-    "chaseSpeed": 44,
-    "sight": 90,
-    "leash": 170,
-    "damage": 1,
-    "name": "Splitter",
-    "shape": "blob",
-    "color": "#57b98a",
-    "hp": 2,
-    "points": 120,
-    "splitsInto": "splitling",
-    "drops": []
-  },
-  "splitling": {
-    "speed": 40,
-    "chaseSpeed": 82,
-    "sight": 90,
-    "leash": 170,
-    "damage": 1,
-    "name": "Splitling",
-    "shape": "blob",
-    "size": 0.62,
-    "color": "#7fd6a8",
-    "hp": 1,
-    "points": 40,
-    "coins": 1,
-    "drops": [
-      {
-        "id": "otter",
-        "chance": 0.2
-      }
-    ]
-  },
-  "snatcher": {
-    "speed": 40,
-    "chaseSpeed": 80,
-    "sight": 110,
-    "leash": 260,
-    "damage": 1,
-    "name": "Coin Snatcher",
-    "shape": "snatcher",
-    "color": "#b9843f",
-    "hp": 2,
-    "points": 180,
-    "coins": 6,
-    "act": "snatch",
-    "harmless": true,
-    "stealMin": 4,
-    "stealMax": 8,
-    "fleeSpeed": 66,
-    "fleeTime": 7,
-    "drops": [
-      {
-        "id": "fox",
-        "chance": 0.5
-      }
-    ]
-  },
-  "lanternjaw": {
-    "speed": 0,
-    "chaseSpeed": 0,
-    "sight": 0,
-    "leash": 170,
-    "damage": 1,
-    "name": "Lanternjaw",
-    "shape": "jaw",
-    "color": "#4d6a8a",
-    "hp": 3,
-    "points": 200,
-    "coins": 6,
-    "act": "lure",
-    "reveal": 72,
-    "drops": [
-      {
-        "id": "otter",
-        "chance": 0.3
-      },
-      {
-        "id": "seal",
-        "chance": 0.25
-      }
-    ]
-  },
-  "bellringer": {
-    "speed": 24,
-    "chaseSpeed": 40,
-    "sight": 115,
-    "leash": 220,
-    "damage": 1,
-    "name": "Bellringer",
-    "shape": "bell",
-    "color": "#c9a23c",
-    "hp": 2,
-    "points": 160,
-    "act": "bell",
-    "harmless": true,
-    "ringEvery": 3,
-    "ringRadius": 220,
-    "drops": [
-      {
-        "id": "hare",
-        "chance": 0.4
-      }
-    ]
-  },
-  "shieldbearer": {
-    "speed": 20,
-    "chaseSpeed": 38,
-    "sight": 90,
-    "leash": 170,
-    "damage": 1,
-    "name": "Shieldbearer",
-    "shape": "guard",
-    "color": "#8c5a5a",
-    "hp": 4,
-    "points": 280,
-    "coins": 10,
-    "act": "guard",
-    "shield": true,
-    "turn": 1.5,
-    "drops": [
-      {
-        "id": "hare",
-        "chance": 0.3
-      },
-      {
-        "id": "fox",
-        "chance": 0.3
-      }
-    ]
-  },
-  "puffer": {
-    "speed": 14,
-    "chaseSpeed": 18,
-    "sight": 110,
-    "leash": 170,
-    "damage": 1,
-    "name": "Puffer",
-    "shape": "urchin",
-    "color": "#d98a5a",
-    "hp": 2,
-    "points": 150,
-    "act": "puff",
-    "trigger": 52,
-    "restTime": 2.2,
-    "drops": [
-      {
-        "id": "otter",
-        "chance": 0.4
-      }
-    ]
-  },
-  "mender": {
-    "speed": 24,
-    "chaseSpeed": 46,
-    "sight": 100,
-    "leash": 200,
-    "damage": 1,
-    "name": "Mender",
-    "shape": "mender",
-    "color": "#6fbf8a",
-    "hp": 2,
-    "points": 200,
-    "coins": 6,
-    "act": "mend",
-    "harmless": true,
-    "healEvery": 2.5,
-    "drops": [
-      {
-        "id": "swallow",
-        "chance": 0.4
-      },
-      {
-        "id": "owl",
-        "chance": 0.1
-      }
-    ]
-  },
-  "dropper": {
-    "speed": 0,
-    "chaseSpeed": 0,
-    "sight": 0,
-    "leash": 170,
-    "damage": 1,
-    "name": "Ceiling Dropper",
-    "shape": "dropper",
-    "color": "#5a6a4a",
-    "hp": 2,
-    "points": 150,
-    "act": "drop",
-    "floorTime": 1.8,
-    "drops": [
-      {
-        "id": "gecko",
-        "chance": 0.45
-      }
-    ]
-  },
-  "hopper": {
-    "speed": 24,
-    "chaseSpeed": 50,
-    "sight": 120,
-    "leash": 220,
-    "damage": 1,
-    "name": "Ledge Hopper",
-    "shape": "hopper",
-    "color": "#6aa84f",
-    "hp": 2,
-    "points": 180,
-    "coins": 6,
-    "act": "hop",
-    "hopEvery": 1.1,
-    "hopSpeed": 85,
-    "hopPower": 230,
-    "drops": [
-      {
-        "id": "hare",
-        "chance": 0.4
-      },
-      {
-        "id": "fox",
-        "chance": 0.1
-      }
-    ]
-  },
-  "spitvine": {
-    "speed": 0,
-    "chaseSpeed": 0,
-    "sight": 150,
-    "leash": 190,
-    "damage": 1,
-    "name": "Spitter Vine",
-    "shape": "vine",
-    "color": "#4f9a4a",
-    "hp": 2,
-    "points": 150,
-    "act": "lob",
-    "shotEvery": 2.2,
-    "shotSpeed": 80,
-    "drops": [
-      {
-        "id": "gecko",
-        "chance": 0.4
-      }
-    ]
-  },
-  "geysercrab": {
-    "speed": 0,
-    "chaseSpeed": 0,
-    "sight": 0,
-    "leash": 170,
-    "damage": 1,
-    "name": "Geyser Crab",
-    "shape": "crab",
-    "color": "#c2603f",
-    "hp": 3,
-    "points": 220,
-    "coins": 6,
-    "act": "geyser",
-    "every": 3.6,
-    "blastTime": 1.7,
-    "height": 5,
-    "lift": 215,
-    "drops": [
-      {
-        "id": "otter",
-        "chance": 0.35
-      },
-      {
-        "id": "seal",
-        "chance": 0.25
-      }
-    ]
-  },
-  "foglurker": {
-    "speed": 22,
-    "chaseSpeed": 46,
-    "sight": 100,
-    "leash": 170,
-    "damage": 1,
-    "name": "Fog Lurker",
-    "shape": "foglurk",
-    "color": "#9aa6b8",
-    "hp": 3,
-    "points": 260,
-    "coins": 10,
-    "act": "fog",
-    "reveal": 62,
-    "drops": [
-      {
-        "id": "owl",
-        "chance": 0.4
-      }
-    ]
-  },
-  "webspinner": {
-    "name": "Webspinner",
-    "shape": "spider",
-    "color": "#6a5a8a",
-    "hp": 2,
-    "speed": 30,
-    "chaseSpeed": 52,
-    "sight": 100,
-    "leash": 180,
-    "damage": 1,
-    "points": 150,
-    "act": "web",
-    "webEvery": 2.2,
-    "webTime": 7,
-    "webSlow": 0.45,
-    "drops": [
-      {
-        "id": "otter",
-        "chance": 0.3
-      },
-      {
-        "id": "seal",
-        "chance": 0.15
-      }
-    ]
-  },
-  "cragram": {
-    "name": "Cragram",
-    "shape": "ram",
-    "color": "#b9a98a",
-    "hp": 3,
-    "speed": 24,
-    "chaseSpeed": 40,
-    "sight": 110,
-    "leash": 200,
-    "damage": 1,
-    "points": 200,
-    "coins": 6,
-    "act": "charge",
-    "aimTime": 0.7,
-    "chargeSpeed": 190,
-    "chargeTime": 1.1,
-    "dazeTime": 1.6,
-    "drops": [
-      {
-        "id": "hare",
-        "chance": 0.3
-      },
-      {
-        "id": "fox",
-        "chance": 0.25
-      }
-    ]
-  },
-  "mimic": {
-    "name": "Echo Mimic",
-    "shape": "mimic",
-    "color": "#9a9aa8",
-    "hp": 3,
-    "speed": 28,
-    "chaseSpeed": 50,
-    "sight": 100,
-    "leash": 190,
-    "damage": 1,
-    "points": 220,
-    "coins": 6,
-    "act": "mimic",
-    "copyTime": 1.4,
-    "drops": [
-      {
-        "id": "swallow",
-        "chance": 0.3
-      },
-      {
-        "id": "owl",
-        "chance": 0.25
-      }
-    ]
-  }
+ "thornling": {
+  "name": "Thornling",
+  "shape": "spike",
+  "color": "#4a2560",
+  "hp": 2,
+  "speed": 44,
+  "chaseSpeed": 60,
+  "sight": 84,
+  "leash": 150,
+  "damage": 1,
+  "points": 100,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.35
+   }
+  ]
+ },
+ "stoneback": {
+  "name": "Stoneback",
+  "shape": "shell",
+  "color": "#6a6f82",
+  "hp": 5,
+  "speed": 20,
+  "chaseSpeed": 36,
+  "sight": 110,
+  "leash": 190,
+  "damage": 1,
+  "points": 250,
+  "boltProof": true,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.4
+   },
+   {
+    "id": "goat",
+    "chance": 0.15
+   }
+  ],
+  "coins": 10
+ },
+ "sporepuff": {
+  "name": "Sporepuff",
+  "shape": "puff",
+  "color": "#c2579e",
+  "hp": 2,
+  "speed": 0,
+  "chaseSpeed": 0,
+  "sight": 130,
+  "leash": 140,
+  "damage": 1,
+  "points": 150,
+  "shoots": true,
+  "shotEvery": 2.4,
+  "shotSpeed": 70,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.35
+   }
+  ]
+ },
+ "wisp": {
+  "name": "Glimmer Wisp",
+  "shape": "wisp",
+  "color": "#bfefff",
+  "hp": 1,
+  "speed": 40,
+  "chaseSpeed": 78,
+  "sight": 96,
+  "leash": 170,
+  "damage": 1,
+  "points": 120,
+  "flies": true,
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.35
+   }
+  ]
+ },
+ "rubblecrab": {
+  "name": "Rubble Crab",
+  "shape": "shell",
+  "color": "#5a4a42",
+  "hp": 4,
+  "speed": 26,
+  "chaseSpeed": 48,
+  "sight": 90,
+  "leash": 170,
+  "damage": 1,
+  "points": 200,
+  "boltProof": true,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.4
+   },
+   {
+    "id": "seal",
+    "chance": 0.15
+   }
+  ],
+  "coins": 10
+ },
+ "duskmoth": {
+  "name": "Dusk Moth",
+  "shape": "spike",
+  "color": "#8a5ab0",
+  "hp": 2,
+  "speed": 36,
+  "chaseSpeed": 66,
+  "sight": 100,
+  "leash": 170,
+  "damage": 1,
+  "points": 140,
+  "flies": true,
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.3
+   }
+  ]
+ },
+ "cavebat": {
+  "name": "Cave Bat",
+  "shape": "bat",
+  "color": "#5b4a86",
+  "hp": 1,
+  "speed": 50,
+  "chaseSpeed": 84,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 80,
+  "flies": true,
+  "hangs": true,
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.25
+   }
+  ]
+ },
+ "mirrorshell": {
+  "speed": 22,
+  "chaseSpeed": 40,
+  "sight": 90,
+  "leash": 170,
+  "damage": 1,
+  "name": "Mirrorshell",
+  "shape": "beetle",
+  "color": "#7fb6c9",
+  "hp": 4,
+  "points": 260,
+  "coins": 10,
+  "boltProof": true,
+  "reflects": true,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.3
+   },
+   {
+    "id": "goat",
+    "chance": 0.3
+   }
+  ]
+ },
+ "shadeling": {
+  "speed": 34,
+  "chaseSpeed": 58,
+  "sight": 90,
+  "leash": 170,
+  "damage": 1,
+  "name": "Shadeling",
+  "shape": "shade",
+  "color": "#3a2f55",
+  "hp": 2,
+  "points": 130,
+  "flies": true,
+  "only": "bolt",
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.4
+   }
+  ]
+ },
+ "burrower": {
+  "speed": 30,
+  "chaseSpeed": 62,
+  "sight": 100,
+  "leash": 170,
+  "damage": 1,
+  "name": "Burrower",
+  "shape": "burrower",
+  "color": "#8a6a4a",
+  "hp": 2,
+  "points": 140,
+  "act": "burrow",
+  "upTime": 1.6,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.45
+   }
+  ]
+ },
+ "splitter": {
+  "speed": 26,
+  "chaseSpeed": 44,
+  "sight": 90,
+  "leash": 170,
+  "damage": 1,
+  "name": "Splitter",
+  "shape": "blob",
+  "color": "#57b98a",
+  "hp": 2,
+  "points": 120,
+  "splitsInto": "splitling",
+  "drops": []
+ },
+ "splitling": {
+  "speed": 40,
+  "chaseSpeed": 82,
+  "sight": 90,
+  "leash": 170,
+  "damage": 1,
+  "name": "Splitling",
+  "shape": "blob",
+  "size": 0.62,
+  "color": "#7fd6a8",
+  "hp": 1,
+  "points": 40,
+  "coins": 1,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.2
+   }
+  ]
+ },
+ "snatcher": {
+  "speed": 40,
+  "chaseSpeed": 80,
+  "sight": 110,
+  "leash": 260,
+  "damage": 1,
+  "name": "Coin Snatcher",
+  "shape": "snatcher",
+  "color": "#b9843f",
+  "hp": 2,
+  "points": 180,
+  "coins": 6,
+  "act": "snatch",
+  "harmless": true,
+  "stealMin": 4,
+  "stealMax": 8,
+  "fleeSpeed": 66,
+  "fleeTime": 7,
+  "drops": [
+   {
+    "id": "fox",
+    "chance": 0.5
+   }
+  ]
+ },
+ "lanternjaw": {
+  "speed": 0,
+  "chaseSpeed": 0,
+  "sight": 0,
+  "leash": 170,
+  "damage": 1,
+  "name": "Lanternjaw",
+  "shape": "jaw",
+  "color": "#4d6a8a",
+  "hp": 3,
+  "points": 200,
+  "coins": 6,
+  "act": "lure",
+  "reveal": 72,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.3
+   },
+   {
+    "id": "seal",
+    "chance": 0.25
+   }
+  ]
+ },
+ "bellringer": {
+  "speed": 24,
+  "chaseSpeed": 40,
+  "sight": 115,
+  "leash": 220,
+  "damage": 1,
+  "name": "Bellringer",
+  "shape": "bell",
+  "color": "#c9a23c",
+  "hp": 2,
+  "points": 160,
+  "act": "bell",
+  "harmless": true,
+  "ringEvery": 3,
+  "ringRadius": 220,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.4
+   }
+  ]
+ },
+ "shieldbearer": {
+  "speed": 20,
+  "chaseSpeed": 38,
+  "sight": 90,
+  "leash": 170,
+  "damage": 1,
+  "name": "Shieldbearer",
+  "shape": "guard",
+  "color": "#8c5a5a",
+  "hp": 4,
+  "points": 280,
+  "coins": 10,
+  "act": "guard",
+  "shield": true,
+  "turn": 1.5,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.3
+   },
+   {
+    "id": "fox",
+    "chance": 0.3
+   }
+  ]
+ },
+ "puffer": {
+  "speed": 14,
+  "chaseSpeed": 18,
+  "sight": 110,
+  "leash": 170,
+  "damage": 1,
+  "name": "Puffer",
+  "shape": "urchin",
+  "color": "#d98a5a",
+  "hp": 2,
+  "points": 150,
+  "act": "puff",
+  "trigger": 52,
+  "restTime": 2.2,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.4
+   }
+  ]
+ },
+ "mender": {
+  "speed": 24,
+  "chaseSpeed": 46,
+  "sight": 100,
+  "leash": 200,
+  "damage": 1,
+  "name": "Mender",
+  "shape": "mender",
+  "color": "#6fbf8a",
+  "hp": 2,
+  "points": 200,
+  "coins": 6,
+  "act": "mend",
+  "harmless": true,
+  "healEvery": 2.5,
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.4
+   },
+   {
+    "id": "owl",
+    "chance": 0.1
+   }
+  ]
+ },
+ "dropper": {
+  "speed": 0,
+  "chaseSpeed": 0,
+  "sight": 0,
+  "leash": 170,
+  "damage": 1,
+  "name": "Ceiling Dropper",
+  "shape": "dropper",
+  "color": "#5a6a4a",
+  "hp": 2,
+  "points": 150,
+  "act": "drop",
+  "floorTime": 1.8,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.45
+   }
+  ]
+ },
+ "hopper": {
+  "speed": 24,
+  "chaseSpeed": 50,
+  "sight": 120,
+  "leash": 220,
+  "damage": 1,
+  "name": "Ledge Hopper",
+  "shape": "hopper",
+  "color": "#6aa84f",
+  "hp": 2,
+  "points": 180,
+  "coins": 6,
+  "act": "hop",
+  "hopEvery": 1.1,
+  "hopSpeed": 85,
+  "hopPower": 230,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.4
+   },
+   {
+    "id": "fox",
+    "chance": 0.1
+   }
+  ]
+ },
+ "spitvine": {
+  "speed": 0,
+  "chaseSpeed": 0,
+  "sight": 150,
+  "leash": 190,
+  "damage": 1,
+  "name": "Spitter Vine",
+  "shape": "vine",
+  "color": "#4f9a4a",
+  "hp": 2,
+  "points": 150,
+  "act": "lob",
+  "shotEvery": 2.2,
+  "shotSpeed": 80,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.4
+   }
+  ]
+ },
+ "geysercrab": {
+  "speed": 0,
+  "chaseSpeed": 0,
+  "sight": 0,
+  "leash": 170,
+  "damage": 1,
+  "name": "Geyser Crab",
+  "shape": "crab",
+  "color": "#c2603f",
+  "hp": 3,
+  "points": 220,
+  "coins": 6,
+  "act": "geyser",
+  "every": 3.6,
+  "blastTime": 1.7,
+  "height": 5,
+  "lift": 215,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.35
+   },
+   {
+    "id": "seal",
+    "chance": 0.25
+   }
+  ]
+ },
+ "foglurker": {
+  "speed": 22,
+  "chaseSpeed": 46,
+  "sight": 100,
+  "leash": 170,
+  "damage": 1,
+  "name": "Fog Lurker",
+  "shape": "foglurk",
+  "color": "#9aa6b8",
+  "hp": 3,
+  "points": 260,
+  "coins": 10,
+  "act": "fog",
+  "reveal": 62,
+  "drops": [
+   {
+    "id": "owl",
+    "chance": 0.4
+   }
+  ]
+ },
+ "webspinner": {
+  "name": "Webspinner",
+  "shape": "spider",
+  "color": "#6a5a8a",
+  "hp": 2,
+  "speed": 30,
+  "chaseSpeed": 52,
+  "sight": 100,
+  "leash": 180,
+  "damage": 1,
+  "points": 150,
+  "act": "web",
+  "webEvery": 2.2,
+  "webTime": 7,
+  "webSlow": 0.45,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.3
+   },
+   {
+    "id": "seal",
+    "chance": 0.15
+   }
+  ]
+ },
+ "cragram": {
+  "name": "Cragram",
+  "shape": "ram",
+  "color": "#b9a98a",
+  "hp": 3,
+  "speed": 24,
+  "chaseSpeed": 40,
+  "sight": 110,
+  "leash": 200,
+  "damage": 1,
+  "points": 200,
+  "coins": 6,
+  "act": "charge",
+  "aimTime": 0.7,
+  "chargeSpeed": 190,
+  "chargeTime": 1.1,
+  "dazeTime": 1.6,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.3
+   },
+   {
+    "id": "fox",
+    "chance": 0.25
+   }
+  ]
+ },
+ "mimic": {
+  "name": "Echo Mimic",
+  "shape": "mimic",
+  "color": "#9a9aa8",
+  "hp": 3,
+  "speed": 28,
+  "chaseSpeed": 50,
+  "sight": 100,
+  "leash": 190,
+  "damage": 1,
+  "points": 220,
+  "coins": 6,
+  "act": "mimic",
+  "copyTime": 1.4,
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.3
+   },
+   {
+    "id": "owl",
+    "chance": 0.25
+   }
+  ]
+ },
+ "rippleray": {
+  "name": "Ripple Ray",
+  "shape": "ray",
+  "color": "#5fb6d9",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 46,
+  "sight": 120,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "charge",
+  "aimTime": 0.45,
+  "chargeSpeed": 170,
+  "chargeTime": 0.55,
+  "dazeTime": 0.8,
+  "drops": [
+   {
+    "id": "otter",
+    "chance": 0.35
+   },
+   {
+    "id": "seal",
+    "chance": 0.2
+   }
+  ]
+ },
+ "bogleaper": {
+  "name": "Bog Leaper",
+  "shape": "frog",
+  "color": "#7a9a4a",
+  "hp": 3,
+  "speed": 26,
+  "chaseSpeed": 46,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "leap",
+  "leapAt": 110,
+  "crouchTime": 0.55,
+  "leapTime": 0.5,
+  "restTime": 1.1,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.35
+   },
+   {
+    "id": "otter",
+    "chance": 0.2
+   }
+  ]
+ },
+ "stonewatcher": {
+  "name": "Stone Watcher",
+  "shape": "statue",
+  "color": "#8a8f9a",
+  "hp": 4,
+  "speed": 26,
+  "chaseSpeed": 78,
+  "sight": 150,
+  "leash": 260,
+  "damage": 1,
+  "points": 250,
+  "coins": 10,
+  "act": "stalk",
+  "only": "strike",
+  "drops": [
+   {
+    "id": "goat",
+    "chance": 0.3
+   },
+   {
+    "id": "owl",
+    "chance": 0.2
+   }
+  ]
+ },
+ "geode": {
+  "name": "Geode",
+  "shape": "geode",
+  "color": "#7a6a9a",
+  "hp": 4,
+  "speed": 26,
+  "chaseSpeed": 26,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 220,
+  "coins": 10,
+  "act": "clam",
+  "shutTime": 2.6,
+  "openTime": 1.7,
+  "shards": 4,
+  "shotSpeed": 75,
+  "drops": [
+   {
+    "id": "gecko",
+    "chance": 0.3
+   },
+   {
+    "id": "goat",
+    "chance": 0.25
+   }
+  ]
+ },
+ "blastcap": {
+  "name": "Blast Cap",
+  "shape": "blastcap",
+  "color": "#d9634a",
+  "hp": 1,
+  "speed": 26,
+  "chaseSpeed": 62,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 3,
+  "act": "bomb",
+  "fuseAt": 34,
+  "fuse": 1.0,
+  "blast": 40,
+  "drops": [
+   {
+    "id": "fox",
+    "chance": 0.3
+   }
+  ]
+ },
+ "cinderslug": {
+  "name": "Cinder Slug",
+  "shape": "slug",
+  "color": "#c2542f",
+  "hp": 3,
+  "speed": 26,
+  "chaseSpeed": 34,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "web",
+  "trail": "ember",
+  "webEvery": 0.9,
+  "webTime": 4.5,
+  "drops": [
+   {
+    "id": "fox",
+    "chance": 0.35
+   },
+   {
+    "id": "gecko",
+    "chance": 0.2
+   }
+  ]
+ },
+ "rimeroller": {
+  "name": "Rime Roller",
+  "shape": "roller",
+  "color": "#bfe3f5",
+  "hp": 3,
+  "speed": 70,
+  "chaseSpeed": 46,
+  "sight": 140,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "roll",
+  "trail": "ice",
+  "webEvery": 0.7,
+  "webTime": 5,
+  "webSlow": 0.5,
+  "drops": [
+   {
+    "id": "seal",
+    "chance": 0.35
+   },
+   {
+    "id": "otter",
+    "chance": 0.2
+   }
+  ]
+ },
+ "chillcap": {
+  "name": "Chillcap",
+  "shape": "chillcap",
+  "color": "#8fc6e8",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 40,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "aura",
+  "auraR": 56,
+  "auraSlow": 0.5,
+  "drops": [
+   {
+    "id": "seal",
+    "chance": 0.3
+   },
+   {
+    "id": "swallow",
+    "chance": 0.2
+   }
+  ]
+ },
+ "hailspitter": {
+  "name": "Hailspitter",
+  "shape": "hail",
+  "color": "#9ab6d9",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 22,
+  "sight": 130,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "shoots": true,
+  "shotEvery": 2.0,
+  "shotSpeed": 85,
+  "drops": [
+   {
+    "id": "goat",
+    "chance": 0.3
+   },
+   {
+    "id": "seal",
+    "chance": 0.2
+   }
+  ]
+ },
+ "sparkbeetle": {
+  "name": "Spark Beetle",
+  "shape": "sparkbeetle",
+  "color": "#e8c63a",
+  "hp": 3,
+  "speed": 26,
+  "chaseSpeed": 44,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 220,
+  "coins": 10,
+  "act": "zap",
+  "zapEvery": 2.8,
+  "zapR": 40,
+  "spentTime": 2.2,
+  "drops": [
+   {
+    "id": "owl",
+    "chance": 0.3
+   },
+   {
+    "id": "swallow",
+    "chance": 0.25
+   }
+  ]
+ },
+ "stormcaller": {
+  "name": "Stormcaller",
+  "shape": "caller",
+  "color": "#6a5a9a",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 40,
+  "sight": 150,
+  "leash": 240,
+  "damage": 1,
+  "points": 220,
+  "coins": 10,
+  "act": "storm",
+  "callEvery": 2.6,
+  "keepAway": 75,
+  "drops": [
+   {
+    "id": "owl",
+    "chance": 0.4
+   }
+  ]
+ },
+ "flicker": {
+  "name": "Flicker",
+  "shape": "flicker",
+  "color": "#f2e96a",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 50,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "blink",
+  "blinkEvery": 2.6,
+  "blinkR": 30,
+  "drops": [
+   {
+    "id": "swallow",
+    "chance": 0.4
+   },
+   {
+    "id": "owl",
+    "chance": 0.1
+   }
+  ]
+ },
+ "dustdevil": {
+  "name": "Dust Devil",
+  "shape": "devil",
+  "color": "#c9a56a",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 80,
+  "sight": 120,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "orbit",
+  "spin": 2.4,
+  "pull": 16,
+  "flies": true,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.35
+   },
+   {
+    "id": "fox",
+    "chance": 0.2
+   }
+  ]
+ },
+ "sandskitter": {
+  "name": "Sand Skitter",
+  "shape": "skitter",
+  "color": "#b98a4a",
+  "hp": 2,
+  "speed": 26,
+  "chaseSpeed": 58,
+  "sight": 105,
+  "leash": 190,
+  "damage": 1,
+  "points": 180,
+  "coins": 6,
+  "act": "zigzag",
+  "zigRate": 8,
+  "zigWidth": 80,
+  "drops": [
+   {
+    "id": "hare",
+    "chance": 0.3
+   },
+   {
+    "id": "gecko",
+    "chance": 0.3
+   }
+  ]
+ }
 }

@@ -501,15 +501,17 @@ function moveEnemy(o, dx, dy) {
 // Why a hit does nothing to this bad guy right now, or null if it lands.
 function enemyBlocks(o, by, fx, fy) {
   const E = o.def;
-  if (o.buried || o.hidden) return 'miss';
+  if (o.buried || o.hidden || o.air) return 'miss';
   if (o.cling) return 'cling';
+  if (E.act === 'clam' && !o.open) return 'shut';
+  if (E.act === 'zap' && o.st !== 'spent') return 'charged';
   if (E.act === 'mimic' && o.side && ((by === 'bolt' && o.side === 'light') || (by === 'strike' && o.side === 'dark'))) return 'mimic';
   if (by === 'strike' && E.only === 'bolt') return 'ghost';
   if (by === 'bolt' && E.only === 'strike') return 'proof';
   if (E.shield && by !== 'power') { let d = Math.abs(Math.atan2(fy - o.py, fx - o.px) - (o.fa || 0)) % 6.283; if (d > Math.PI) d = 6.283 - d; if (d < 1.15) return 'shield'; }
   return null;
 }
-const BLOCK_SAY = { mimic: E => `The ${E.name} has copied your spirit, so that attack does nothing. Switch spirits and hit it before it copies you again.`, ghost: E => `Strikes pass straight through the ${E.name}. The light spirit's bolt hurts it.`, shield: E => `The ${E.name}'s shield stops that. Get behind it.`, cling: E => `The ${E.name} holds tight to the ceiling. Hit it after it drops.`, proof: E => `Bolts glance off the ${E.name}. The shadow spirit's strike gets through.` };
+const BLOCK_SAY = { shut: E => `The ${E.name} is shut tight. Wait for it to open, then hit it.`, charged: E => `The ${E.name} crackles with sparks. Hit it right after it zaps, while it is dim.`, mimic: E => `The ${E.name} has copied your spirit, so that attack does nothing. Switch spirits and hit it before it copies you again.`, ghost: E => `Strikes pass straight through the ${E.name}. The light spirit's bolt hurts it.`, shield: E => `The ${E.name}'s shield stops that. Get behind it.`, cling: E => `The ${E.name} holds tight to the ceiling. Hit it after it drops.`, proof: E => `Bolts glance off the ${E.name}. The shadow spirit's strike gets through.` };
 // A beaten bad guy may leave an animal behind. Each kind has its own list; the first roll that lands wins.
 function dropAnimal(o, list) {
   let r = Math.random();
@@ -545,7 +547,126 @@ function damageEnemy(o, dmg, fx, fy, by = 'power') {
 // ---------- the newer bad guys: each kind of behaviour, by its "act" ----------
 const awayFrom = (o, tx, ty, v) => { const d = Math.hypot(o.px - tx, o.py - ty) || 1; return moveEnemy(o, (o.px - tx) / d * v, (o.py - ty) / d * v); };
 const canBite = () => scene.invuln <= 0 && scene.shieldT <= 0;
+// A trail left on the ground: a sticky web, an ice patch (both slow you) or a hot ember (hurts).
+function leaveTrail(o, dt, E) {
+  o.trT = (o.trT ?? 1) - dt; if (o.trT > 0) return;
+  o.trT = E.webEvery || 2.2; const w = makeObj({ type: 'web', x: Math.floor(o.px / TILE), y: Math.floor(o.py / TILE) });
+  w.px = o.px; w.py = o.py + 4; w.life = E.webTime || 7; w.slow = E.webSlow || 0.45; w.look = E.trail; w.hurts = E.trail === 'ember'; scene.objs.push(w);
+}
+const tipOnce = (key, text) => { if (!scene[key]) { scene[key] = true; toast(text, 3200); } };
 const ACTS = {
+  leap(o, dt, c) { // crouches, then jumps to where you stand. It cannot be hit in the air; hit it when it lands
+    const E = c.E;
+    if (o.st === 'crouch') { o.tm -= dt; if (o.tm <= 0) { o.st = 'air'; o.air = true; o.tm = o.airT = E.leapTime || 0.5; o.sx = o.px; o.sy = o.py; o.gx = c.tx; o.gy = c.ty; } return false; }
+    if (o.st === 'air') {
+      o.tm -= dt; const k = clamp(1 - o.tm / o.airT, 0, 1); o.px = o.sx + (o.gx - o.sx) * k; o.py = o.sy + (o.gy - o.sy) * k; o.jump = Math.sin(k * Math.PI) * 20;
+      if (o.tm <= 0) { o.st = 'rest'; o.air = false; o.jump = 0; o.tm = E.restTime || 1.1; burst(o.px, o.py + 6, '#ffffff', 8); beep(140, 0.12, 'square', 0.05); if (c.onPlayer && Math.hypot(c.tx - o.px, c.ty - o.py) < 15 && canBite()) return hurt({ x: o.px, y: o.py }); }
+      return false;
+    }
+    if (o.st === 'rest') { o.tm -= dt; if (o.tm <= 0) o.st = ''; return false; }
+    if (!o.chase) return undefined;
+    if (c.onPlayer && c.d < (E.leapAt || 110)) { o.st = 'crouch'; o.tm = E.crouchTime || 0.55; tipOnce('leapSaid', `The ${E.name} is about to jump at you. Move, then hit it where it lands.`); return false; }
+    return undefined;
+  },
+  stalk(o, dt, c) { // stands like a statue while you face it, and rushes you when you look away
+    if (!o.chase) { o.frozen = false; return undefined; }
+    const p = c.p, dot = ((o.px - p.x) * p.fx + (o.py - (p.y - 7)) * (scene.side ? 0 : p.fy)) / c.d;
+    o.frozen = dot > 0.35;
+    if (o.frozen) { tipOnce('stalkSaid', `The ${c.E.name} only moves when you look away. Face it and it stands still.`); return false; }
+    return undefined;
+  },
+  clam(o, dt, c) { // shut tight most of the time; when it opens it throws shards, and only then can it be hurt
+    const E = c.E; o.tm = (o.tm ?? 1.5) - dt;
+    if (o.open) { if (o.tm <= 0) { o.open = false; o.tm = E.shutTime || 2.6; } return false; }
+    if (o.tm <= 0 && o.chase) {
+      o.open = true; o.tm = E.openTime || 1.7; beep(900, 0.08, 'triangle', 0.05);
+      const n = E.shards || 4, v = E.shotSpeed || 75, a0 = Math.atan2(c.ty - o.py, c.tx - o.px);
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283; scene.shots.push({ x: o.px, y: o.py - 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2.2, color: '#d9c6ff', src: o }); }
+      return false;
+    }
+    return undefined;
+  },
+  bomb(o, dt, c) { // runs at you, then blows up. Back away, or beat it before the fuse ends
+    const E = c.E;
+    if (o.st === 'fuse') {
+      o.tm -= dt; o.fuseK = 1 - o.tm / (E.fuse || 1);
+      if (o.tm <= 0) {
+        const R = E.blast || 40; o.gone = true; burst(o.px, o.py, '#ffb347', 26); burst(o.px, o.py, '#ffffff', 10); beep(70, 0.35, 'sawtooth', 0.08); scene.flashT = 0.08;
+        for (const q of scene.objs) if (q.type === 'enemy' && !q.gone && q !== o && Math.hypot(q.px - o.px, q.py - o.py) < R) damageEnemy(q, 1, o.px, o.py);
+        if (c.onPlayer && c.d < R && canBite()) return hurt({ x: o.px, y: o.py });
+      }
+      return false;
+    }
+    if (!o.chase) return undefined;
+    if (c.d < (E.fuseAt || 34)) { o.st = 'fuse'; o.tm = E.fuse || 1; beep(1200, 0.06, 'square', 0.04); tipOnce('bombSaid', `The ${E.name} is about to blow. Back away!`); return false; }
+    return undefined;
+  },
+  roll(o, dt, c) { // never stops rolling; bounces off walls and leaves ice behind
+    const E = c.E;
+    if (o.vx == null) { const a = scene.side ? 0 : Math.floor(Math.random() * 4) * 1.5708 + 0.7854; o.vx = Math.cos(a); o.vy = scene.side ? 0 : Math.sin(a); }
+    if (c.d > 330) return false;
+    const v = (E.speed || 70) * c.slow * dt;
+    if (!moveEnemy(o, o.vx * v, 0)) o.vx = -o.vx;
+    if (o.vy && !moveEnemy(o, 0, o.vy * v)) o.vy = -o.vy;
+    o.spinA = (o.spinA || 0) + v * 0.12 * Math.sign(o.vx || 1);
+    if (E.trail) leaveTrail(o, dt, E);
+    if (c.onPlayer && c.d < 13 && canBite()) return hurt({ x: o.px, y: o.py });
+    return false;
+  },
+  aura(o, dt, c) { // the cold around it slows you down
+    const E = c.E;
+    if (c.onPlayer && c.d < (E.auraR || 56)) { scene.webT = 0.2; scene.webK = E.auraSlow || 0.5; tipOnce('auraSaid', `The cold around the ${E.name} slows you. Hit it from a distance or be quick.`); }
+    return undefined;
+  },
+  zap(o, dt, c) { // builds up a charge, zaps everything close, then sits dim for a moment: that is when to hit it
+    const E = c.E;
+    if (o.zapT > 0) o.zapT -= dt;
+    if (o.st === 'spent') { o.tm -= dt; if (o.tm <= 0) { o.st = ''; o.tm = E.zapEvery || 2.8; } return false; }
+    if (!o.chase) { o.warn = false; return undefined; }
+    o.tm = (o.tm ?? (E.zapEvery || 2.8)) - dt; o.warn = o.tm < 0.7;
+    if (o.tm <= 0) {
+      const R = E.zapR || 40; o.st = 'spent'; o.tm = E.spentTime || 2.2; o.warn = false; o.zapT = 0.3; beep(1600, 0.12, 'sawtooth', 0.06); burst(o.px, o.py, '#fff36a', 16);
+      if (c.onPlayer && c.d < R && canBite()) return hurt({ x: o.px, y: o.py });
+      return false;
+    }
+    return undefined;
+  },
+  storm(o, dt, c) { // keeps its distance and calls lightning down where you stand
+    const E = c.E; if (!o.chase) return undefined;
+    o.tm = (o.tm ?? 1.4) - dt; o.casting = o.tm < 0.5;
+    if (o.tm <= 0) { o.tm = E.callEvery || 2.6; scene.strikes.push({ x: c.tx, y: c.ty, t: D.balance.weather.lightningWarn }); tipOnce('stormSaid', `The ${E.name} calls lightning where a ring appears. Step out of the ring.`); }
+    const v = E.chaseSpeed * c.slow * dt, away = E.keepAway || 75;
+    if (c.d < away) awayFrom(o, c.tx, c.ty, v); else if (c.d > away + 45) moveEnemy(o, (c.tx - o.px) / c.d * v, (c.ty - o.py) / c.d * v);
+    return false;
+  },
+  blink(o, dt, c) { // vanishes and reappears right beside you
+    const E = c.E; if (!o.chase || scene.side) return undefined;
+    o.tm = (o.tm ?? 1.6) - dt;
+    if (o.tm <= 0) {
+      o.tm = E.blinkEvery || 2.6;
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * 6.283, r = E.blinkR || 30, x = c.tx + Math.cos(a) * r, y = c.ty + Math.sin(a) * r, tx = Math.floor(x / TILE), ty = Math.floor((y + 5) / TILE);
+        if (!'.,='.includes(tileAt(tx, ty)) || solidObjAt(tx, ty)) continue;
+        burst(o.px, o.py, c.E.color, 8); o.px = x; o.py = y; burst(x, y, '#ffffff', 8); beep(1300, 0.06, 'sine', 0.05); o.stun = 0.35; break;
+      }
+    }
+    return undefined;
+  },
+  orbit(o, dt, c) { // circles you, closing in a little each turn
+    const E = c.E; if (!o.chase) { o.rad = null; return undefined; }
+    if (o.rad == null) { o.rad = Math.min(c.d, 90); o.ang = Math.atan2(o.py - c.ty, o.px - c.tx); }
+    o.ang += (E.spin || 2.4) * dt; o.rad = Math.max(6, o.rad - (E.pull || 16) * dt);
+    const gx = c.tx + Math.cos(o.ang) * o.rad, gy = c.ty + Math.sin(o.ang) * o.rad, dd = Math.hypot(gx - o.px, gy - o.py) || 1, v = Math.min(dd, E.chaseSpeed * 1.6 * c.slow * dt);
+    moveEnemy(o, (gx - o.px) / dd * v, (gy - o.py) / dd * v);
+    if (c.onPlayer && c.d < 13 && canBite()) { o.rad = 70; return hurt({ x: o.px, y: o.py }); }
+    return false;
+  },
+  zigzag(o, dt, c) { // darts side to side as it comes, so it is hard to line up a bolt
+    const E = c.E; if (!o.chase) return undefined;
+    o.zt = (o.zt || 0) + dt; const s = Math.cos(o.zt * (E.zigRate || 8)) * (E.zigWidth || 80) * dt;
+    moveEnemy(o, -(c.ty - o.py) / c.d * s, (c.tx - o.px) / c.d * s);
+    return undefined;
+  },
   burrow(o, dt, c) { // travels underground, pops up under you, can only be hit while it is up
     const E = c.E;
     if (o.st === 'up') { o.tm -= dt; if (o.tm <= 0) { o.st = 'under'; o.buried = true; o.tm = 1.1; burst(o.px, o.py + 6, '#7a5a3a', 8); } return false; }
@@ -664,10 +785,9 @@ const ACTS = {
     if (Math.hypot(p.x - o.px, p.y - 8 - o.py) < 11 && canBite() && c.onPlayer) return hurt({ x: o.px, y: o.py });
     return false;
   },
-  web(o, dt, c) { // leaves sticky webs behind it as it chases you
+  web(o, dt, c) { // leaves sticky webs (or hot embers) behind it as it chases you
     if (!o.chase) return undefined;
-    o.tm = (o.tm ?? 1) - dt;
-    if (o.tm <= 0) { o.tm = c.E.webEvery || 2.2; const w = makeObj({ type: 'web', x: Math.floor(o.px / TILE), y: Math.floor(o.py / TILE) }); w.px = o.px; w.py = o.py + 4; w.life = c.E.webTime || 7; w.slow = c.E.webSlow || 0.45; scene.objs.push(w); }
+    leaveTrail(o, dt, c.E);
     return undefined;
   },
   charge(o, dt, c) { // lowers its horns, then runs in a straight line. Step aside and it knocks itself silly on a wall
@@ -1155,7 +1275,7 @@ function updateWorld(dt) {
           toast(`${pd.name}! Your attack becomes ${pd.attack.name} for ${pd.uses} uses. ${input.touch ? 'The new button' : 'The R key'} does ${pd.effect.name} (costs ${pd.effect.cost}).`, 5600); }
       }
     }
-    else if (o.type === 'web') { o.life -= dt; if (o.life <= 0) o.gone = true; else if (Math.hypot(o.px - p.x, o.py - (p.y - 3)) < 12) { scene.webT = 0.25; scene.webK = o.slow; if (!scene.webSaid) { scene.webSaid = true; toast('A sticky web! You move slowly until you are out of it.', 2600); } } }
+    else if (o.type === 'web') { o.life -= dt; if (o.life <= 0) o.gone = true; else if (Math.hypot(o.px - p.x, o.py - (p.y - 3)) < 12) { if (o.hurts) { if (canBite() && hurt({ x: o.px, y: o.py })) return; } else { scene.webT = 0.25; scene.webK = o.slow; } if (!o.look && !scene.webSaid) { scene.webSaid = true; toast('A sticky web! You move slowly until you are out of it.', 2600); } } }
     else if (o.type === 'key') { if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) { o.gone = true; scene.keys++; toast('You found a key.'); chime([880, 1175]); updateHud(); } }
     else if (o.type === 'enemy') {
       if (scene.shieldT > 0) {
@@ -1236,8 +1356,8 @@ function updateWorld(dt) {
     const bx = scene.bx, by = scene.by - 7;
     if (scene.objs.some(o => !o.gone && ((o.type === 'enemy' && !(o.stun > 0) && !o.def.shoots && !o.def.harmless && !o.buried && !o.cling && !['lure', 'lob', 'geyser'].includes(o.def.act) && Math.hypot(o.px - bx, o.py - by) < 11) || (o.type === 'boss' && o.woke && !(o.daze > 0) && Math.hypot(o.px - bx, o.py - by) < 20)))) hurtBuddy();
   }
-  if (wz === 'storm') {
-    scene.stT -= dt;
+  if (wz === 'storm' || scene.strikes.length) {
+    if (wz === 'storm') scene.stT -= dt;
     if (scene.stT <= 0) { scene.stT = WB.lightningEvery * (0.7 + Math.random() * 0.6); scene.strikes.push({ x: p.x + (Math.random() - 0.5) * 90, y: p.y - 7 + (Math.random() - 0.5) * 70, t: WB.lightningWarn }); }
     for (const st of scene.strikes) {
       st.t -= dt;
@@ -1544,11 +1664,12 @@ function worldSetup() {
   for (const z of m.zones || []) {
     const b = bio(z.biome); if (!b) continue;
     const kinds = [...b.own, ...WD().common].filter(k => D.enemies[k] && !['drop', 'hop', 'geyser'].includes(D.enemies[k].act) && !D.enemies[k].hangs);
+    const sure = kinds.filter(k => b.own.includes(k)); // one of each of the biome's own first, then a random mix
     let n = kinds.length ? b.spawns || 0 : 0, tries = 500;
     while (n > 0 && tries-- > 0) {
       const x = z.x0 + Math.floor(Math.random() * (z.x1 - z.x0 + 1)), y = z.y0 + Math.floor(Math.random() * (z.y1 - z.y0 + 1));
       if (!'.,'.includes(tileAt(x, y)) || taken.has(x + ',' + y) || inV(x, y)) continue;
-      taken.add(x + ',' + y); scene.objs.push(makeObj({ type: 'enemy', kind: pick(kinds), x, y })); n--;
+      taken.add(x + ',' + y); scene.objs.push(makeObj({ type: 'enemy', kind: sure.length ? sure.shift() : pick(kinds), x, y })); n--;
     }
   }
 }
@@ -1556,7 +1677,7 @@ function enterWorld(tx, ty, quiet) {
   enterMap('world', true); const p = scene.player;
   if (tx != null) { p.x = (tx + 0.5) * TILE; p.y = (ty + 0.85) * TILE; scene.bx = p.x - 12; scene.by = p.y; }
   for (const o of scene.objs) if (o.type === 'enemy' && Math.hypot(o.px - p.x, o.py - p.y) < 7 * TILE) o.gone = true; // nothing waits right where you arrive
-  save.ret = null; persist(); if (!quiet) toast(scene.map.name);
+  save.ret = null; persist();
 }
 // Each frame in the world: notice which village you are standing in.
 function worldTick() {
@@ -1564,7 +1685,7 @@ function worldTick() {
   const vz = (scene.map.villages || []).find(v => tx >= v.x0 && tx <= v.x1 && ty >= v.y0 && ty <= v.y1), id = vz ? vz.id : null;
   if (id !== scene.vil) { scene.vil = id; updateHud(); const v = id && villageDef(id); if (v) toast(`${v.name}: ${feelLine(v)}.`, 3600); }
   const z = (scene.map.zones || []).find(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1), b = z && WD().biomes.find(q => q.id === z.biome);
-  if (b && b.id !== scene.bio) { if (scene.bio) toast(b.name, 2000); scene.bio = b.id; }
+  if (b && b.id !== scene.bio) { toast(b.name, 2200); scene.bio = b.id; }
 }
 const besideObj = o => { for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { const x = o.x + dx, y = o.y + dy, ch = (D.maps.world.tiles[y] || '')[x]; if ('.,='.includes(ch) && !D.maps.world.objects.some(q => q.x === x && q.y === y && SOLID_OBJ.includes(q.type))) return { x, y }; } return { x: o.x, y: o.y + 1 }; };
 function gatePanel() {
@@ -1667,7 +1788,19 @@ function questLog() {
   const vs = WD().villages.filter(v => (save.stones || {})[v.id] || (save.rep || {})[v.id] || Q.some(q => q.village === v.id && questState(q.id)));
   openPanel('Quests', (act.length ? act.map(row).join('') : 'No quests yet. People in villages give them: look for a <b>!</b> over a hooded head.') +
     (done.length ? `<div class="dim" style="margin-top:8px">Done: ${done.map(q => q.name).join(', ')}</div>` : '') +
-    (vs.length ? `<div class="dim" style="margin-top:8px">${vs.map(v => `${v.name} ${feelLine(v)}`).join('<br>')}</div>` : ''), [{ label: 'Close' }]);
+    (vs.length ? `<div class="dim" style="margin-top:8px">${vs.map(v => `${v.name} ${feelLine(v)}`).join('<br>')}</div>` : '') +
+    '<canvas id="wmap" style="width:100%;margin-top:8px;border-radius:6px;image-rendering:pixelated"></canvas><div class="dim">The world. White dot: you. Blue: portal stones you have touched. Purple: adventure doors. Gold: villages.</div>', [{ label: 'Close' }]);
+  drawWorldMap($('wmap'));
+}
+function drawWorldMap(cv) {
+  const m = D.maps.world; if (!cv || !m) return; const K = 2, w = m.tiles[0].length, h = m.tiles.length; cv.width = w * K; cv.height = h * K;
+  const g = cv.getContext('2d'), base = { grass: '#7ec46a', path: '#e6d2a0', water: '#5ab0e0', wall: '#6f6f78', tree: '#3f8a4a' };
+  for (const z of m.zones) { const b = WD().biomes.find(q => q.id === z.biome), col = Object.assign({}, base, (D.themes[b && b.theme] || {}).colors);
+    for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) { const ch = m.tiles[y][x]; g.fillStyle = ch === '#' ? col.wall : ch === '~' ? col.water : ch === '=' ? col.path : ch === 'T' ? col.tree : col.grass; g.fillRect(x * K, y * K, K, K); } }
+  const dot = (x, y, c, r = 2) => { g.fillStyle = '#000'; g.fillRect(x * K - r - 1, y * K - r - 1, r * 2 + 3, r * 2 + 3); g.fillStyle = c; g.fillRect(x * K - r, y * K - r, r * 2 + 1, r * 2 + 1); };
+  for (const o of m.objects) { if (o.type === 'stone') dot(o.x, o.y, (save.stones || {})[o.id] ? '#6fe0ff' : '#8a8f9a', 1); else if (o.type === 'entrance') dot(o.x, o.y, '#c77dff', 1); else if (o.type === 'barrier' && !save.best[o.needs]) dot(o.x, o.y, '#d6455a', 1); }
+  for (const v of m.villages || []) dot((v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2, '#ffd84a', 2);
+  if (scene && scene.map === m) dot(scene.player.x / TILE, scene.player.y / TILE, '#ffffff', 2);
 }
 $('questBtn').onclick = () => { if (mode === 'world' && !input.locked && D.world) { beep(520, 0.05); questLog(); } };
 window.addEventListener('keydown', e => { if (e.code === 'KeyL' && mode === 'world' && !input.locked && D.world) questLog(); });
