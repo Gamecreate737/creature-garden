@@ -232,6 +232,7 @@ function makeObj(o) {
     c.kind = o.kind || 'thornling'; c.def = D.enemies[c.kind] || Object.values(D.enemies)[0];
     c.hp = c.def.hp; c.hx = c.px; c.hy = c.py; c.shotT = c.def.shotEvery || 0;
     if (o.to) { c.ax = c.px; c.ay = c.py; c.bx = (o.to.x + 0.5) * TILE; c.by = (o.to.y + 0.5) * TILE; c.goal = 1; }
+    c.fa = 0; if (c.def.act === 'burrow') c.buried = true; if (c.def.act === 'drop' && scene && scene.side !== false) c.cling = true; if (c.def.act === 'fog') c.hidden = true; if (c.def.act === 'geyser') c.tm = (c.def.every || 3.5) * (0.4 + Math.random() * 0.6);
   }
   return c;
 }
@@ -490,16 +491,177 @@ function moveEnemy(o, dx, dy) {
   if (dy && !hitAt(o.px, o.py + 5 + dy, false)) { o.py += dy; moved = true; }
   return moved;
 }
-function damageEnemy(o, dmg, fx, fy) {
+// Why a hit does nothing to this bad guy right now, or null if it lands.
+function enemyBlocks(o, by, fx, fy) {
+  const E = o.def;
+  if (o.buried || o.hidden) return 'miss';
+  if (o.cling) return 'cling';
+  if (by === 'strike' && E.only === 'bolt') return 'ghost';
+  if (by === 'bolt' && E.only === 'strike') return 'proof';
+  if (E.shield && by !== 'power') { let d = Math.abs(Math.atan2(fy - o.py, fx - o.px) - (o.fa || 0)) % 6.283; if (d > Math.PI) d = 6.283 - d; if (d < 1.15) return 'shield'; }
+  return null;
+}
+const BLOCK_SAY = { ghost: E => `Strikes pass straight through the ${E.name}. The light spirit's bolt hurts it.`, shield: E => `The ${E.name}'s shield stops that. Get behind it.`, cling: E => `The ${E.name} holds tight to the ceiling. Hit it after it drops.`, proof: E => `Bolts glance off the ${E.name}. The shadow spirit's strike gets through.` };
+// A beaten bad guy may leave an animal behind. Each kind has its own list; the first roll that lands wins.
+function dropAnimal(o, list) {
+  let r = Math.random();
+  for (const d of list || []) { if (r < d.chance && itemById(d.id)) { spawnDrop(d.id, o.px, o.py); return d.id; } r -= d.chance; }
+  return null;
+}
+function spawnDrop(id, px, py) {
+  const c = makeObj({ type: 'animal', id, x: Math.floor(px / TILE), y: Math.floor(py / TILE) });
+  c.px = px; c.py = py; c.drop = true; c.pop = 0.45; scene.objs.push(c); burst(px, py, (itemById(id) || {}).color || '#fff', 10); chime([659, 880]);
+  if (!scene.dropSaid) { scene.dropSaid = true; toast(`It left a ${(itemById(id) || {}).name} behind. Walk over it to pick it up.`, 3000); }
+}
+function damageEnemy(o, dmg, fx, fy, by = 'power') {
+  const why = enemyBlocks(o, by, fx, fy);
+  if (why) {
+    if (why !== 'miss') { beep(why === 'ghost' ? 700 : 1400, 0.05, why === 'ghost' ? 'sine' : 'square', 0.04); burst(o.px, o.py, why === 'ghost' ? o.def.color : '#ffffff', 4); o.chase = true; if (!scene['say_' + why]) { scene['say_' + why] = true; toast(BLOCK_SAY[why](o.def), 3800); } }
+    return false;
+  }
   o.hp -= dmg; o.flash = 0.15; o.stun = Math.max(o.stun || 0, 0.3); o.chase = true; o.asleep = false; beep(240, 0.06, 'square', 0.05);
   const d = Math.hypot(o.px - fx, o.py - fy) || 1; moveEnemy(o, (o.px - fx) / d * 8, (o.py - fy) / d * 8);
   if (o.hp <= 0) {
     o.gone = true; burst(o.px, o.py, o.def.color, 16); chime([330, 262]);
     if (scene.run) { scene.run.kills++; scene.run.score += o.def.points || 0; }
     const cn = (o.def.coins != null ? o.def.coins : D.balance.money.enemy) * (buddyAlign() === 'neutral' ? (D.balance.companion.neutralEnemyCoins ?? 2) : 1); addCoins(cn);
-    toast(`${o.def.name} defeated. +${o.def.points || 0}${cn ? ' and ● ' + cn : ''}`, 1300); updateHud();
+    if (o.loot > 0) { save.coins += o.loot; if (scene.run) scene.run.coins = (scene.run.coins || 0) + o.loot; }
+    toast(o.loot > 0 ? `You got your ● ${o.loot} back, and ● ${cn} more.` : `${o.def.name} defeated. +${o.def.points || 0}${cn ? ' and ● ' + cn : ''}`, 1500);
+    const sp = o.def.splitsInto && D.enemies[o.def.splitsInto];
+    if (sp) for (const sg of [-1, 1]) { const c = makeObj({ type: 'enemy', kind: o.def.splitsInto, x: Math.floor(o.px / TILE), y: Math.floor(o.py / TILE) }); c.px = o.px; c.py = o.py; c.chase = true; c.stun = 0.35; c.cling = false; scene.objs.push(c); for (let i = 0; i < 5; i++) moveEnemy(c, sg * 2, 0); c.hx = c.px; c.hy = c.py; }
+    dropAnimal(o, o.def.drops); updateHud();
   }
+  return true;
 }
+// ---------- the newer bad guys: each kind of behaviour, by its "act" ----------
+const awayFrom = (o, tx, ty, v) => { const d = Math.hypot(o.px - tx, o.py - ty) || 1; return moveEnemy(o, (o.px - tx) / d * v, (o.py - ty) / d * v); };
+const canBite = () => scene.invuln <= 0 && scene.shieldT <= 0;
+const ACTS = {
+  burrow(o, dt, c) { // travels underground, pops up under you, can only be hit while it is up
+    const E = c.E;
+    if (o.st === 'up') { o.tm -= dt; if (o.tm <= 0) { o.st = 'under'; o.buried = true; o.tm = 1.1; burst(o.px, o.py + 6, '#7a5a3a', 8); } return false; }
+    if (o.st === 'rise') { o.tm -= dt; if (o.tm <= 0) { o.st = 'up'; o.buried = false; o.tm = E.upTime || 1.6; burst(o.px, o.py + 4, '#7a5a3a', 14); beep(120, 0.15, 'square', 0.05); if (c.onPlayer && c.d < 17 && canBite()) return hurt({ x: o.px, y: o.py }); } return false; }
+    o.buried = true; if (o.tm > 0) o.tm -= dt;
+    if (!o.chase) return undefined;
+    if (c.d < 9 && !(o.tm > 0)) { o.st = 'rise'; o.tm = 0.6; return false; }
+    const v = E.chaseSpeed * c.slow * dt; moveEnemy(o, (c.tx - o.px) / c.d * v, (c.ty - o.py) / c.d * v); return false;
+  },
+  snatch(o, dt, c) { // steals coins and runs; catch it to get them back
+    const E = c.E;
+    if (o.st === 'flee') {
+      o.tm -= dt; awayFrom(o, c.tx, c.ty, (E.fleeSpeed || 66) * c.slow * dt);
+      if (o.tm <= 0) { o.gone = true; burst(o.px, o.py, '#d9b25a', 14); beep(300, 0.2, 'sine', 0.05); if (o.loot > 0) toast(`The ${E.name} got away with ● ${o.loot}.`, 2600); }
+      return false;
+    }
+    if (!o.chase) return undefined;
+    if (c.onPlayer && c.d < 14) {
+      const lo = E.stealMin || 4, hi = Math.max(lo, E.stealMax || 8), n = buddyAlign() === 'neutral' ? 0 : Math.min(save.coins || 0, lo + Math.floor(Math.random() * (hi - lo + 1)));
+      if (n > 0) { save.coins -= n; if (scene.run) scene.run.coins = (scene.run.coins || 0) - n; o.loot = n; for (let i = 0; i < n; i++) scene.parts.push({ x: c.tx, y: c.ty, vx: (Math.random() * 2 - 1) * 40, vy: -50 - Math.random() * 30, life: 0.8, color: '#f2c230', kind: 'coin' }); beep(880, 0.1, 'square', 0.05); toast(`The ${E.name} grabbed ● ${n}! Catch it before it gets away.`, 3000); updateHud(); }
+      o.st = 'flee'; o.tm = E.fleeTime || 7; return false;
+    }
+    const v = E.chaseSpeed * c.slow * dt; moveEnemy(o, (c.tx - o.px) / c.d * v, (c.ty - o.py) / c.d * v); return false;
+  },
+  lure(o, dt, c) { // looks like a coin until the light spirit comes close; bites whoever steps on it
+    o.seen = (curChar().side === 'light' && c.d < (c.E.reveal || 72)) || o.showT > 0 || o.hp < c.E.hp;
+    if (o.showT > 0) o.showT -= dt;
+    if (o.rest > 0) { o.rest -= dt; return false; }
+    if (c.onPlayer && c.d < 13 && scene.invuln <= 0) { o.showT = 2.2; o.rest = 1.6; beep(200, 0.15, 'sawtooth', 0.06); if (scene.shieldT <= 0) return hurt({ x: o.px, y: o.py }); }
+    return false;
+  },
+  bell(o, dt, c) { // harmless, but its bell wakes and calls every bad guy around
+    const E = c.E; if (o.ring > 0) o.ring -= dt;
+    if (!o.chase) return undefined;
+    o.tm = (o.tm ?? 1.2) - dt;
+    if (o.tm <= 0) {
+      o.tm = E.ringEvery || 3; o.ring = 0.5; chime([988, 784, 988]);
+      for (const q of scene.objs) if (q.type === 'enemy' && !q.gone && q !== o && Math.hypot(q.px - o.px, q.py - o.py) < (E.ringRadius || 220)) { if (!q.chase || q.asleep) q.alert = 0.7; q.chase = true; q.asleep = false; q.callT = (E.ringEvery || 3) + 1; }
+      if (!scene.bellSaid) { scene.bellSaid = true; toast(`The ${E.name}'s bell calls every bad guy nearby. Stop it first.`, 3400); }
+    }
+    if (c.d < 80) awayFrom(o, c.tx, c.ty, E.chaseSpeed * c.slow * dt);
+    return false;
+  },
+  guard(o, dt, c) { // a shield that always tries to face you, but turns slowly
+    if (scene.side) { const want = c.tx > o.px ? 0 : Math.PI; if (o.fw !== want) { o.fw = want; o.ft = 2.2 / (c.E.turn || 1.5); } if (o.ft > 0) { o.ft -= dt; if (o.ft <= 0) o.fa = want; } }
+    else if (o.chase) { let df = Math.atan2(c.ty - o.py, c.tx - o.px) - (o.fa || 0); while (df > Math.PI) df -= 6.283; while (df < -Math.PI) df += 6.283; o.fa = (o.fa || 0) + clamp(df, -(c.E.turn || 1.5) * dt, (c.E.turn || 1.5) * dt); }
+    return undefined;
+  },
+  puff(o, dt, c) { // swells when you come near, then bursts into spines
+    const E = c.E;
+    if (o.st === 'swell') { o.tm -= dt; o.swellK = 1 - o.tm / 0.9; if (o.tm <= 0) { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; scene.shots.push({ x: o.px, y: o.py, vx: Math.cos(a) * 92, vy: Math.sin(a) * 92, life: 0.62, color: E.color, src: o }); } beep(260, 0.12, 'sawtooth', 0.06); o.st = 'rest'; o.tm = E.restTime || 2.2; o.swellK = 0; } return false; }
+    if (o.st === 'rest') { o.tm -= dt; if (o.tm <= 0) o.st = ''; return false; }
+    if (c.onPlayer && c.d < (E.trigger || 52)) { o.st = 'swell'; o.tm = 0.9; if (!scene.puffSaid) { scene.puffSaid = true; toast(`The ${E.name} is about to burst. Back away, or hit it from a distance.`, 3200); } return false; }
+    if (o.chase) { const v = E.chaseSpeed * c.slow * dt; moveEnemy(o, (c.tx - o.px) / c.d * v, (c.ty - o.py) / c.d * v); return false; }
+    return undefined;
+  },
+  mend(o, dt, c) { // heals other bad guys and keeps its distance
+    const E = c.E; if (o.heal > 0) o.heal -= dt;
+    o.tm = (o.tm ?? (E.healEvery || 2.5)) - dt;
+    if (o.tm <= 0) {
+      o.tm = E.healEvery || 2.5;
+      const q = scene.objs.filter(q => q.type === 'enemy' && !q.gone && q !== o && q.hp < q.def.hp && Math.hypot(q.px - o.px, q.py - o.py) < 135).sort((a, b) => a.hp / a.def.hp - b.hp / b.def.hp)[0];
+      if (q) { q.hp = Math.min(q.def.hp, q.hp + 1); o.heal = 0.5; beep(660, 0.12, 'sine', 0.05); for (let i = 0; i <= 6; i++) scene.parts.push({ x: o.px + (q.px - o.px) * i / 6, y: o.py + (q.py - o.py) * i / 6 - 4, vx: 0, vy: -10, life: 0.7, color: '#7fe08a', kind: 'heart', float: true }); if (!scene.mendSaid) { scene.mendSaid = true; toast(`The ${E.name} is healing the others. Beat it first.`, 3200); } }
+    }
+    if (o.chase && c.d < 78) { awayFrom(o, c.tx, c.ty, E.chaseSpeed * c.slow * dt); return false; }
+    return o.chase ? false : undefined;
+  },
+  drop(o, dt, c) { // side-on only: clings to the ceiling, drops on you, then climbs slowly back
+    if (!scene.side) { o.cling = false; return undefined; }
+    const p = scene.player, hit = () => Math.hypot(p.x - o.px, p.y - 8 - o.py) < 12 && canBite();
+    if (!o.st || o.st === 'cling') { o.cling = true; if (Math.abs(p.x - o.px) < 13 && p.y > o.py && p.y - o.py < (c.E.dropRange || 230)) { let clear = true; for (let y = o.py + 14; y < p.y - 12; y += 10) if (sideSolidAt(o.px, y)) clear = false; if (clear) { o.st = 'shake'; o.tm = 0.3; beep(900, 0.06, 'square', 0.03); } } return false; }
+    if (o.st === 'shake') { o.tm -= dt; if (o.tm <= 0) { o.st = 'fall'; o.cling = false; } return false; }
+    if (o.st === 'fall') { o.py += 330 * dt; if (hit()) { o.st = 'floor'; o.tm = c.E.floorTime || 1.8; return hurt({ x: o.px, y: o.py - 10 }); } if (sideSolidAt(o.px, o.py + 8) || o.py > scene.h * TILE) { o.py = Math.floor((o.py + 8) / TILE) * TILE - 8; o.st = 'floor'; o.tm = c.E.floorTime || 1.8; burst(o.px, o.py + 6, '#b9b9c8', 6); beep(140, 0.1, 'square', 0.05); } return false; }
+    if (o.st === 'floor') { o.tm -= dt; if (o.tm <= 0) o.st = 'climb'; else if (o.tm < (c.E.floorTime || 1.8) - 0.3 && hit()) return hurt({ x: o.px, y: o.py }); return false; }
+    o.py -= 36 * dt; if (o.py <= o.hy) { o.py = o.hy; o.st = 'cling'; o.cling = true; } return false;
+  },
+  hop(o, dt, c) { // side-on only: jumps toward you and knocks you backward
+    if (!scene.side) return undefined;
+    const E = c.E, p = scene.player, SD = D.balance.side;
+    if (o.onG) { if (!sideSolidAt(o.px, o.py + 10)) o.onG = false; else if (o.chase) { o.tm = (o.tm || 0) - dt; if (o.tm <= 0) { const air = 2 * (E.hopPower || 230) / SD.gravity, hs = (E.hopSpeed || 85) * c.slow; o.vx = clamp((c.tx - o.px) / air, -hs, hs); o.vy = -(E.hopPower || 230); o.onG = false; beep(520, 0.06, 'triangle', 0.04); } } }
+    else {
+      o.vy = Math.min(SD.maxFall, (o.vy || 0) + SD.gravity * dt); const nx = o.px + (o.vx || 0) * dt, ny = o.py + o.vy * dt;
+      if (!sideSolidAt(nx + Math.sign(o.vx || 0) * 7, o.py)) o.px = nx; else o.vx = 0;
+      if (o.vy > 0 && sideSolidAt(o.px, ny + 9)) { o.py = Math.floor((ny + 9) / TILE) * TILE - 9.01; o.onG = true; o.vy = 0; o.vx = 0; o.tm = E.hopEvery || 1.1; }
+      else if (o.vy < 0 && sideSolidAt(o.px, ny - 8)) o.vy = 0; else o.py = ny;
+      if (o.py > scene.h * TILE + 40) { o.gone = true; return false; }
+    }
+    if (c.onPlayer && Math.hypot(p.x - o.px, p.y - 8 - o.py) < 13 && canBite()) { const dir = Math.sign(p.x - o.px) || 1; for (let i = 0; i < 12; i++) if (!sideHit(p.x + dir * 3, p.y)) p.x += dir * 3; p.vy = -130; scene.onGround = false; return hurt({ x: o.px, y: o.py }); }
+    return false;
+  },
+  lob(o, dt, c) { // rooted in place; lobs seeds in an arc. The shield sends them back
+    const E = c.E; if (!o.chase) { o.shotT = Math.max(o.shotT || 0, 0.8); return false; }
+    o.shotT -= dt;
+    if (o.shotT <= 0) {
+      o.shotT = E.shotEvery || 2.2; beep(360, 0.08, 'triangle', 0.04);
+      if (scene.side) { const T = clamp(c.d / 150, 0.6, 1.1), g = 420; scene.shots.push({ x: o.px, y: o.py - 7, vx: (c.tx - o.px) / T, vy: (c.ty - (o.py - 7)) / T - g * T / 2, g, life: 3, color: '#c9e07a', src: o }); }
+      else { const v = E.shotSpeed || 80; scene.shots.push({ x: o.px, y: o.py - 4, vx: (c.tx - o.px) / c.d * v, vy: (c.ty - o.py) / c.d * v, life: 3.5, color: '#c9e07a', src: o }); }
+    }
+    return false;
+  },
+  geyser(o, dt, c) { // side-on only: blasts water straight up on a timer. The blast lifts you
+    if (!scene.side) return undefined;
+    const E = c.E, p = scene.player;
+    if (o.st === 'blast') {
+      o.bt -= dt; o.colK = Math.min(1, (o.colK || 0) + dt / 0.25);
+      const top = o.py - o.colH * o.colK;
+      if (Math.abs(p.x - o.px) < 11 && p.y <= o.py + 16 && p.y > top + 6) { p.vy = Math.min(p.vy, -(E.lift || 215)); scene.onGround = false; scene.airDash = true; if (!scene.geySaid) { scene.geySaid = true; toast(`The ${E.name}'s blast carries you up.`, 2400); } }
+      if (o.bt <= 0) { o.st = ''; o.tm = E.every || 3.6; o.colK = 0; }
+      return false;
+    }
+    o.tm -= dt; o.warn = o.tm < 0.7;
+    if (o.tm <= 0) {
+      o.st = 'blast'; o.bt = E.blastTime || 1.7; o.colK = 0; o.warn = false; let h = 0; const max = (E.height || 5) * TILE; while (h < max && !sideSolidAt(o.px, o.py - 10 - h)) h += 6; o.colH = h + 6; beep(200, 0.3, 'sawtooth', 0.05);
+      if (Math.abs(p.x - o.px) < 13 && Math.abs(p.y - 12 - o.py) < 22 && canBite()) return hurt({ x: o.px, y: o.py + 10 });
+    }
+    if (Math.hypot(p.x - o.px, p.y - 8 - o.py) < 11 && canBite() && c.onPlayer) return hurt({ x: o.px, y: o.py });
+    return false;
+  },
+  fog(o, dt, c) { // cannot be seen or hurt until the light spirit is close, or wind blows its fog away
+    if (o.revealT > 0) o.revealT -= dt;
+    const was = o.hidden; o.hidden = !((curChar().side === 'light' && c.d < (c.E.reveal || 62)) || o.revealT > 0);
+    if (was && !o.hidden) { burst(o.px, o.py, '#dfe6f0', 10); if (!scene.fogSaid) { scene.fogSaid = true; toast(`A ${c.E.name} was hiding in the fog! It can be hit while you can see it.`, 3400); } }
+    return undefined;
+  },
+};
 // Enemies notice you, chase, wind up before they hit, and give up if you get far enough away.
 function updateEnemy(o, dt) {
   if (o.slowT > 0) o.slowT -= dt;
@@ -518,8 +680,10 @@ function updateEnemy(o, dt) {
   let tx = p.x, ty = p.y - 7, onPlayer = true;
   if (o.distract > 0) { o.distract -= dt; tx = scene.bx; ty = scene.by - 7; onPlayer = false; }
   const d = Math.hypot(tx - o.px, ty - o.py) || 1;
-  if (!o.chase && d < E.sight && !(E.hangs && curChar().side !== 'light')) { o.chase = true; o.alert = 0.7; beep(520, 0.07, 'square', 0.04); }
-  else if (o.chase && d > E.leash) o.chase = false;
+  if (!o.chase && d < E.sight && !(E.hangs && curChar().side !== 'light')) { o.chase = true; if (!o.buried && !o.hidden) { o.alert = 0.7; beep(520, 0.07, 'square', 0.04); } }
+  else if (o.chase && d > E.leash && o.st !== 'flee' && !(o.callT > 0)) o.chase = false;
+  if (o.callT > 0) o.callT -= dt;
+  if (E.act && ACTS[E.act]) { const r = ACTS[E.act](o, dt, { E, p, slow, tx, ty, d, onPlayer }); if (r !== undefined) return r; }
   if (E.shoots) {
     if (!o.chase) { o.shotT = Math.max(o.shotT, 0.9); return false; }
     o.shotT -= dt;
@@ -589,6 +753,7 @@ function hitBoss(o, dmg, fx, fy, by = 'strike') {
     if (kd && !(rw in save.keeps)) scene.objs.push(makeObj({ type: 'keepsake', id: rw, x: o.tx, y: o.ty }));
     else scene.objs.push(makeObj({ type: 'food', id: itemById(rw) ? rw : 'starfruit', x: o.tx, y: o.ty }));
     const last = scene.objs[scene.objs.length - 1]; last.px = o.px; last.py = o.py;
+    const rare = (o.def.drops && o.def.drops.length ? null : D.items.animals.filter(a => a.rare)); if (rare === null) dropAnimal({ px: o.px + 14, py: o.py }, o.def.drops); else if (rare.length) spawnDrop(pick(rare).id, o.px + 14, o.py);
     toast(`${o.def.name} is defeated! +${o.def.points || 0}. The golden arch is open.`, 4500); updateHud();
   } else if (bossPhase(o) !== before) { o.daze = 0; o.armored = st !== 'eclipse'; o.cool = 0.6; burst(o.px, o.py, o.def.accent, 16); toast(`${o.def.name} grows angrier${st === 'armor' ? ', and its armor closes again' : ''}.`, 2600); } // one third of its health per opening, at most
 }
@@ -769,7 +934,7 @@ function doPrimary() {
     const cx = p.x + p.fx * 12, cy = p.y - 7 + p.fy * 12;
     for (const o of scene.objs) {
       if (o.gone) continue;
-      if (o.type === 'enemy' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75) damageEnemy(o, C.strikeDamage, p.x, p.y - 7);
+      if (o.type === 'enemy' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75) damageEnemy(o, C.strikeDamage, p.x, p.y - 7, 'strike');
       else if (o.type === 'boss' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 12) hitBoss(o, C.strikeDamage, p.x, p.y - 7);
     }
     for (const o of scene.objs) if (o.type === 'gong' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 10) { o.rung = o.time > 0 ? o.time : 1e9; o.shake = 0.5; chime([196, 147, 196]); burst(o.px, o.py, '#d9a23c', 10); if (!scene.gongSaid) { scene.gongSaid = true; toast(o.time > 0 ? `The gong opens a gate, but only for ${o.time} seconds. Hurry!` : 'The gong rings, and a gate opens.', 3200); } }
@@ -828,6 +993,7 @@ function doPower() {
     else if (o.type === 'boss') { o.slowT = E.waterSlowTime * wk; burst(o.px, o.py, el.color, 14); if (!scene.bossElSaid) { scene.bossElSaid = true; toast(`${scene.buddy.name}'s ${el.name.toLowerCase()} slows ${o.def.name} down.`, 2400); } if (el.clears === 'bramble' && !o.armored) hitBoss(o, E.fireDamage * wk, p.x, p.y - 7, 'power'); }
     else if (o.type === 'enemy') {
       const dx = o.px - p.x, dy = o.py - (p.y - 7), d = Math.hypot(dx, dy) || 1;
+      if (el.clears === 'fog' && o.def.act === 'fog') { o.revealT = 6; o.hidden = false; }
       burst(o.px, o.py, el.color, 6); o.chase = true;
       if (el.clears === 'fire') o.slowT = E.waterSlowTime * wk;                            // water soaks and slows
       else if (el.clears === 'bramble') damageEnemy(o, E.fireDamage * wk, p.x, p.y - 7);     // fire burns
@@ -892,7 +1058,14 @@ function updateWorld(dt) {
     }
     else if (o.type === 'food' || o.type === 'animal') {
       if (covered(o)) continue;
-      o.dx = o.type === 'animal' ? Math.sin(time * 1.3 + o.px) * 5 : 0;
+      if (o.drop) { // an animal a bad guy left behind: it lands, then trots to you when you come near
+        if (o.pop > 0) o.pop -= dt;
+        const dd = Math.hypot(p.x - o.px, p.y - 6 - o.py) || 1;
+        if (scene.side && !o.home) { if (!sideSolidAt(o.px, o.py + 11)) { o.py += 150 * dt; if (o.py > scene.h * TILE - 14) o.home = true; } }
+        else if (!scene.side && o.home == null) o.home = !!hitAt(o.px, o.py + 5, false);
+        if (o.home || dd < 44) { const v = (o.home ? 90 : 60) * dt; o.px += (p.x - o.px) / dd * v; o.py += (p.y - 6 - o.py) / dd * v; }
+      }
+      o.dx = o.type === 'animal' && !o.drop ? Math.sin(time * 1.3 + o.px) * 5 : 0;
       if (Math.hypot(o.px + o.dx - p.x, o.py - (p.y - 6)) < 13) {
         const it = itemById(o.id); o.gone = true; scene.found++;
         const lucky = Math.random() < (buddyIs('balanced') ? CO.balancedDouble : 0);
@@ -963,6 +1136,7 @@ function updateWorld(dt) {
   }
   // shots: walls stop them; the shield bounces them back at whoever fired
   for (const q of scene.shots) {
+    if (q.g && !q.mine) q.vy += q.g * dt; // a lobbed seed falls in an arc
     q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     const tx = Math.floor(q.x / TILE), ty = Math.floor(q.y / TILE);
     if (q.mine && q.bolt && !q.power) { const lamp = scene.objs.find(o => o.type === 'lamp' && !o.lit && Math.hypot(o.px - q.x, o.py - q.y) < 12); if (lamp) { lightLamp(lamp); q.life = 0; } } // a bolt wakes a lamp from far away
@@ -973,8 +1147,9 @@ function updateWorld(dt) {
         if (o.gone || q.life <= 0) continue;
         if (o.type === 'enemy' && Math.hypot(o.px - q.x, o.py - q.y) < 11) {
           q.life = 0;
-          if (q.bolt && !q.power && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
-          else { damageEnemy(o, q.dmg || (q.bolt ? D.balance.combat.boltDamage : 1), q.x - q.vx, q.y - q.vy); if (q.freeze && !o.gone) { o.stun = Math.max(o.stun || 0, q.freeze); o.wind = 0; burst(o.px, o.py, q.color, 6); } }
+          if (o.buried || o.hidden) { q.life = 1; continue; }
+          if (q.bolt && !q.power && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (o.def.reflects) { const v = Math.hypot(q.vx, q.vy) * 0.75, dd = Math.hypot(p.x - q.x, p.y - 8 - q.y) || 1; scene.shots.push({ x: q.x, y: q.y, vx: (p.x - q.x) / dd * v, vy: (p.y - 8 - q.y) / dd * v, life: 2.5, color: '#dff6ff', src: o }); if (!scene.mirSaid) { scene.mirSaid = true; scene.proofSaid = true; toast(`The ${o.def.name} bounces your bolt straight back! Use the shadow spirit's strike.`, 3600); } } if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
+          else { damageEnemy(o, q.dmg || (q.bolt ? D.balance.combat.boltDamage : 1), q.x - q.vx, q.y - q.vy, q.bolt && !q.power ? 'bolt' : 'power'); if (q.freeze && !o.gone) { o.stun = Math.max(o.stun || 0, q.freeze); o.wind = 0; burst(o.px, o.py, q.color, 6); } }
         }
         else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, q.dmg || D.balance.combat.boltDamage, q.x, q.y, q.power ? 'power' : 'bolt'); else crackBoss(o); }
       }
@@ -1020,7 +1195,7 @@ function updateWorld(dt) {
   // the creature can be hurt too: by anything that touches it
   if (scene.buddy && scene.buddyInv <= 0) {
     const bx = scene.bx, by = scene.by - 7;
-    if (scene.objs.some(o => !o.gone && ((o.type === 'enemy' && !(o.stun > 0) && !o.def.shoots && Math.hypot(o.px - bx, o.py - by) < 11) || (o.type === 'boss' && o.woke && !(o.daze > 0) && Math.hypot(o.px - bx, o.py - by) < 20)))) hurtBuddy();
+    if (scene.objs.some(o => !o.gone && ((o.type === 'enemy' && !(o.stun > 0) && !o.def.shoots && !o.def.harmless && !o.buried && !o.cling && !['lure', 'lob', 'geyser'].includes(o.def.act) && Math.hypot(o.px - bx, o.py - by) < 11) || (o.type === 'boss' && o.woke && !(o.daze > 0) && Math.hypot(o.px - bx, o.py - by) < 20)))) hurtBuddy();
   }
   if (wz === 'storm') {
     scene.stT -= dt;
@@ -1723,7 +1898,10 @@ function renderWorld(dt) {
     if (o.type === 'enemy') {
       const C = D.balance.combat, swell = o.wind > 0 ? 1 - o.wind / C.windup : (o.def.shoots && o.chase && o.shotT < 0.5 ? 1 - o.shotT / 0.5 : 0);
       list.push({ y: o.py + 10, f: () => {
-        drawObject(ctx, o, o.px, o.py, time, { def: o.def, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0), stun: o.stun > 0, swell, sleep: o.asleep });
+        if (o.def.act === 'lure' && !o.seen) { drawObject(ctx, { type: 'coin' }, o.px, o.py, time, {}); return; } // a Lanternjaw looks like a coin
+        if (o.st === 'blast' && o.colH) { const h = o.colH * (o.colK || 0), w = 9 + Math.sin(time * 30) * 1.5; ctx.globalAlpha = 0.8; ctx.fillStyle = '#6fb6ff'; ctx.fillRect(o.px - w, o.py - h, w * 2, h); ctx.fillStyle = '#d6efff'; ctx.fillRect(o.px - w * 0.45, o.py - h, w * 0.9, h); ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(o.px, o.py - h, w + 4, 4, 0, 0, 6.283); ctx.fill(); }
+        drawObject(ctx, o, o.px, o.py, time, { def: o.def, o, flash: o.flash > 0 || (swell > 0 && Math.floor(time * 14) % 2 === 0), stun: o.stun > 0, swell, sleep: o.asleep });
+        if (o.buried || o.hidden) return;
         if (o.hp < o.def.hp) for (let i = 0; i < o.def.hp; i++) { ctx.fillStyle = i < o.hp ? '#ff5470' : 'rgba(0,0,0,0.45)'; ctx.fillRect(o.px - o.def.hp * 2.5 + i * 5, o.py - 17, 4, 2.5); }
         if (o.alert > 0) { ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('!', o.px + 0.8, o.py - 19.2); ctx.fillStyle = '#ffd84a'; ctx.fillText('!', o.px, o.py - 20); }
       } });

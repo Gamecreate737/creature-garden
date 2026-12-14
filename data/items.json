@@ -139,6 +139,58 @@
         "fly": 160,
         "luck": 40
       }
+    },
+    {
+      "id": "fox",
+      "name": "Ember Fox",
+      "icon": "fox",
+      "color": "#e2703a",
+      "type": "run",
+      "growth": 2,
+      "stats": {
+        "run": 320,
+        "jump": 120
+      },
+      "rare": true
+    },
+    {
+      "id": "seal",
+      "name": "Tide Seal",
+      "icon": "seal",
+      "color": "#7f95b8",
+      "type": "swim",
+      "growth": 2,
+      "stats": {
+        "swim": 320,
+        "endurance": 80
+      },
+      "rare": true
+    },
+    {
+      "id": "goat",
+      "name": "Crag Goat",
+      "icon": "goat",
+      "color": "#cfc6b4",
+      "type": "climb",
+      "growth": 2,
+      "stats": {
+        "climb": 320,
+        "jump": 80
+      },
+      "rare": true
+    },
+    {
+      "id": "owl",
+      "name": "Storm Owl",
+      "icon": "owl",
+      "color": "#8d7bb5",
+      "type": "fly",
+      "growth": 2,
+      "stats": {
+        "fly": 320,
+        "luck": 80
+      },
+      "rare": true
     }
   ],
   "keepsakes": [

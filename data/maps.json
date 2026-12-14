@@ -26,7 +26,8 @@
     "n": "shadow bridge (side levels: solid only for the shadow spirit)",
     "c": "crumbling floor (side levels: falls away just after you step on it)",
     "m": "bounce pad (side levels: throws you high)",
-    "puzzle": "gong (the shadow spirit's strike rings it and opens a gate, for a few seconds if it has a time), mirror (turns the light spirit's bolt up or down)"
+    "puzzle": "gong (the shadow spirit's strike rings it and opens a gate, for a few seconds if it has a time), mirror (turns the light spirit's bolt up or down)",
+    "objects": []
   },
   "garden": {
     "name": "The Garden",
@@ -179,12 +180,6 @@
         "y": 5
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 10,
-        "y": 5
-      },
-      {
         "type": "block",
         "x": 18,
         "y": 5
@@ -219,18 +214,6 @@
         "y": 1
       },
       {
-        "type": "animal",
-        "id": "otter",
-        "x": 21,
-        "y": 4
-      },
-      {
-        "type": "animal",
-        "id": "swallow",
-        "x": 26,
-        "y": 6
-      },
-      {
         "type": "key",
         "x": 10,
         "y": 14
@@ -247,12 +230,6 @@
         "kind": "thornling"
       },
       {
-        "type": "animal",
-        "id": "gecko",
-        "x": 3,
-        "y": 12
-      },
-      {
         "type": "food",
         "id": "brainroot",
         "x": 5,
@@ -265,39 +242,15 @@
         "y": 9
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 16,
-        "y": 10
-      },
-      {
         "type": "food",
         "id": "brainroot",
         "x": 18,
         "y": 14
       },
       {
-        "type": "animal",
-        "id": "otter",
-        "x": 17,
-        "y": 15
-      },
-      {
         "type": "door",
         "x": 20,
         "y": 13
-      },
-      {
-        "type": "animal",
-        "id": "gecko",
-        "x": 23,
-        "y": 12
-      },
-      {
-        "type": "animal",
-        "id": "swallow",
-        "x": 25,
-        "y": 14
       },
       {
         "type": "food",
@@ -405,6 +358,18 @@
         "type": "crystal",
         "x": 26,
         "y": 15
+      },
+      {
+        "type": "enemy",
+        "x": 23,
+        "y": 13,
+        "kind": "splitter"
+      },
+      {
+        "type": "enemy",
+        "x": 2,
+        "y": 14,
+        "kind": "snatcher"
       }
     ]
   },
@@ -458,12 +423,6 @@
         "y": 9
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 15,
-        "y": 7
-      },
-      {
         "type": "enemy",
         "x": 9,
         "y": 8,
@@ -481,33 +440,9 @@
         "y": 6
       },
       {
-        "type": "animal",
-        "id": "swallow",
-        "x": 3,
-        "y": 4
-      },
-      {
-        "type": "animal",
-        "id": "gecko",
-        "x": 2,
-        "y": 9
-      },
-      {
         "type": "food",
         "id": "starfruit",
         "x": 12,
-        "y": 1
-      },
-      {
-        "type": "animal",
-        "id": "otter",
-        "x": 9,
-        "y": 2
-      },
-      {
-        "type": "animal",
-        "id": "hare",
-        "x": 16,
         "y": 1
       },
       {
@@ -515,18 +450,6 @@
         "id": "starfruit",
         "x": 23,
         "y": 6
-      },
-      {
-        "type": "animal",
-        "id": "hare",
-        "x": 22,
-        "y": 4
-      },
-      {
-        "type": "animal",
-        "id": "gecko",
-        "x": 23,
-        "y": 9
       },
       {
         "type": "plate",
@@ -552,18 +475,6 @@
         "id": "starfruit",
         "x": 22,
         "y": 12
-      },
-      {
-        "type": "animal",
-        "id": "otter",
-        "x": 21,
-        "y": 11
-      },
-      {
-        "type": "animal",
-        "id": "swallow",
-        "x": 23,
-        "y": 13
       },
       {
         "type": "exit",
@@ -701,6 +612,18 @@
         "type": "heal",
         "x": 22,
         "y": 11
+      },
+      {
+        "type": "enemy",
+        "x": 19,
+        "y": 12,
+        "kind": "burrower"
+      },
+      {
+        "type": "enemy",
+        "x": 16,
+        "y": 4,
+        "kind": "shieldbearer"
       }
     ]
   },
@@ -735,12 +658,6 @@
         "y": 2
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 4,
-        "y": 6
-      },
-      {
         "type": "enemy",
         "kind": "thornling",
         "x": 9,
@@ -769,12 +686,6 @@
         "y": 4
       },
       {
-        "type": "animal",
-        "id": "otter",
-        "x": 14,
-        "y": 6
-      },
-      {
         "type": "enemy",
         "kind": "sporepuff",
         "x": 20,
@@ -784,12 +695,6 @@
         "type": "food",
         "id": "brainroot",
         "x": 19,
-        "y": 6
-      },
-      {
-        "type": "animal",
-        "id": "swallow",
-        "x": 22,
         "y": 6
       },
       {
@@ -871,6 +776,12 @@
         "type": "treat",
         "x": 18,
         "y": 4
+      },
+      {
+        "type": "enemy",
+        "x": 7,
+        "y": 4,
+        "kind": "lanternjaw"
       }
     ]
   },
@@ -918,12 +829,6 @@
         "y": 8
       },
       {
-        "type": "animal",
-        "id": "gecko",
-        "x": 7,
-        "y": 5
-      },
-      {
         "type": "enemy",
         "kind": "stoneback",
         "x": 12,
@@ -948,22 +853,10 @@
         "y": 9
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 12,
-        "y": 2
-      },
-      {
         "type": "food",
         "id": "brainroot",
         "x": 19,
         "y": 4
-      },
-      {
-        "type": "animal",
-        "id": "swallow",
-        "x": 15,
-        "y": 6
       },
       {
         "type": "exit",
@@ -1055,6 +948,18 @@
         "id": "cloudstone",
         "x": 20,
         "y": 8
+      },
+      {
+        "type": "enemy",
+        "x": 19,
+        "y": 8,
+        "kind": "mender"
+      },
+      {
+        "type": "enemy",
+        "x": 16,
+        "y": 3,
+        "kind": "foglurker"
       }
     ]
   },
@@ -1136,12 +1041,6 @@
         "type": "enemy",
         "kind": "sporepuff",
         "x": 18,
-        "y": 5
-      },
-      {
-        "type": "animal",
-        "id": "otter",
-        "x": 15,
         "y": 5
       },
       {
@@ -1405,18 +1304,6 @@
         "y": 6
       },
       {
-        "type": "animal",
-        "id": "otter",
-        "x": 10,
-        "y": 5
-      },
-      {
-        "type": "animal",
-        "id": "swallow",
-        "x": 12,
-        "y": 2
-      },
-      {
         "type": "food",
         "id": "luckleaf",
         "x": 9,
@@ -1506,6 +1393,24 @@
         "id": "cloudstone",
         "x": 1,
         "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 9,
+        "y": 4,
+        "kind": "lanternjaw"
+      },
+      {
+        "type": "enemy",
+        "x": 17,
+        "y": 6,
+        "kind": "splitter"
+      },
+      {
+        "type": "enemy",
+        "x": 11,
+        "y": 5,
+        "kind": "puffer"
       }
     ]
   },
@@ -1583,18 +1488,6 @@
         "id": "sunberry",
         "x": 3,
         "y": 6
-      },
-      {
-        "type": "animal",
-        "id": "gecko",
-        "x": 10,
-        "y": 5
-      },
-      {
-        "type": "animal",
-        "id": "hare",
-        "x": 12,
-        "y": 2
       },
       {
         "type": "food",
@@ -1681,6 +1574,24 @@
         "id": "darkrock",
         "x": 6,
         "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 6,
+        "y": 2,
+        "kind": "mirrorshell"
+      },
+      {
+        "type": "enemy",
+        "x": 6,
+        "y": 5,
+        "kind": "lanternjaw"
+      },
+      {
+        "type": "enemy",
+        "x": 5,
+        "y": 7,
+        "kind": "snatcher"
       }
     ]
   },
@@ -1758,18 +1669,6 @@
         "id": "luckleaf",
         "x": 3,
         "y": 6
-      },
-      {
-        "type": "animal",
-        "id": "otter",
-        "x": 10,
-        "y": 5
-      },
-      {
-        "type": "animal",
-        "id": "gecko",
-        "x": 12,
-        "y": 2
       },
       {
         "type": "food",
@@ -1851,6 +1750,24 @@
         "id": "driftwood",
         "x": 1,
         "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 17,
+        "y": 3,
+        "kind": "foglurker"
+      },
+      {
+        "type": "enemy",
+        "x": 9,
+        "y": 4,
+        "kind": "mender"
+      },
+      {
+        "type": "enemy",
+        "x": 11,
+        "y": 5,
+        "kind": "shadeling"
       }
     ]
   },
@@ -2013,12 +1930,6 @@
         "y": 11
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 25,
-        "y": 1
-      },
-      {
         "type": "food",
         "id": "brainroot",
         "x": 17,
@@ -2050,6 +1961,18 @@
         "type": "crystal",
         "x": 26,
         "y": 5
+      },
+      {
+        "type": "enemy",
+        "x": 10,
+        "y": 9,
+        "kind": "burrower"
+      },
+      {
+        "type": "enemy",
+        "x": 7,
+        "y": 6,
+        "kind": "shieldbearer"
       }
     ]
   },
@@ -2230,12 +2153,6 @@
         "y": 6
       },
       {
-        "type": "animal",
-        "id": "otter",
-        "x": 21,
-        "y": 3
-      },
-      {
         "type": "boulder",
         "x": 13,
         "y": 1
@@ -2272,6 +2189,24 @@
         "id": "driftwood",
         "x": 22,
         "y": 9
+      },
+      {
+        "type": "enemy",
+        "x": 21,
+        "y": 6,
+        "kind": "mirrorshell"
+      },
+      {
+        "type": "enemy",
+        "x": 21,
+        "y": 4,
+        "kind": "spitvine"
+      },
+      {
+        "type": "enemy",
+        "x": 19,
+        "y": 6,
+        "kind": "snatcher"
       }
     ]
   },
@@ -2441,12 +2376,6 @@
         "y": 1
       },
       {
-        "type": "animal",
-        "id": "gecko",
-        "x": 3,
-        "y": 6
-      },
-      {
         "type": "fog",
         "x": 14,
         "y": 7
@@ -2473,6 +2402,18 @@
         "id": "cloudstone",
         "x": 24,
         "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 13,
+        "y": 2,
+        "kind": "shieldbearer"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 6,
+        "kind": "puffer"
       }
     ],
     "weather": "snow"
@@ -2587,12 +2528,6 @@
         "y": 7
       },
       {
-        "type": "animal",
-        "id": "swallow",
-        "x": 14,
-        "y": 7
-      },
-      {
         "type": "fire",
         "x": 14,
         "y": 1
@@ -2619,6 +2554,24 @@
         "id": "driftwood",
         "x": 24,
         "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 10,
+        "y": 6,
+        "kind": "burrower"
+      },
+      {
+        "type": "enemy",
+        "x": 17,
+        "y": 2,
+        "kind": "bellringer"
+      },
+      {
+        "type": "enemy",
+        "x": 9,
+        "y": 2,
+        "kind": "mender"
       }
     ],
     "weather": "storm"
@@ -2737,12 +2690,6 @@
         "y": 7
       },
       {
-        "type": "animal",
-        "id": "hare",
-        "x": 10,
-        "y": 1
-      },
-      {
         "type": "boulder",
         "x": 8,
         "y": 7
@@ -2769,6 +2716,24 @@
         "id": "darkrock",
         "x": 24,
         "y": 7
+      },
+      {
+        "type": "enemy",
+        "x": 17,
+        "y": 2,
+        "kind": "burrower"
+      },
+      {
+        "type": "enemy",
+        "x": 6,
+        "y": 6,
+        "kind": "snatcher"
+      },
+      {
+        "type": "enemy",
+        "x": 12,
+        "y": 6,
+        "kind": "shieldbearer"
       }
     ],
     "weather": "sand"
@@ -3001,6 +2966,18 @@
         "x": 12,
         "y": 1,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 18,
+        "y": 9,
+        "kind": "hopper"
+      },
+      {
+        "type": "enemy",
+        "x": 43,
+        "y": 1,
+        "kind": "dropper"
       }
     ]
   },
@@ -3138,6 +3115,18 @@
         "x": 12,
         "y": 12,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 18,
+        "y": 17,
+        "kind": "hopper"
+      },
+      {
+        "type": "enemy",
+        "x": 24,
+        "y": 1,
+        "kind": "dropper"
       }
     ]
   },
@@ -3273,6 +3262,24 @@
         "x": 12,
         "y": 1,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 42,
+        "y": 11,
+        "kind": "hopper"
+      },
+      {
+        "type": "enemy",
+        "x": 34,
+        "y": 1,
+        "kind": "dropper"
+      },
+      {
+        "type": "enemy",
+        "x": 7,
+        "y": 13,
+        "kind": "bellringer"
       }
     ]
   },
@@ -3420,6 +3427,24 @@
         "x": 12,
         "y": 8,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 44,
+        "y": 9,
+        "kind": "geysercrab"
+      },
+      {
+        "type": "enemy",
+        "x": 42,
+        "y": 9,
+        "kind": "puffer"
+      },
+      {
+        "type": "enemy",
+        "x": 52,
+        "y": 1,
+        "kind": "dropper"
       }
     ]
   },
@@ -3572,6 +3597,18 @@
         "x": 12,
         "y": 6,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 8,
+        "y": 10,
+        "kind": "geysercrab"
+      },
+      {
+        "type": "enemy",
+        "x": 44,
+        "y": 8,
+        "kind": "lanternjaw"
       }
     ]
   },
@@ -3692,6 +3729,24 @@
         "x": 12,
         "y": 1,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 22,
+        "y": 7,
+        "kind": "shadeling"
+      },
+      {
+        "type": "enemy",
+        "x": 27,
+        "y": 12,
+        "kind": "foglurker"
+      },
+      {
+        "type": "enemy",
+        "x": 26,
+        "y": 1,
+        "kind": "dropper"
       }
     ]
   },
@@ -3829,6 +3884,24 @@
         "x": 12,
         "y": 1,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 22,
+        "y": 7,
+        "kind": "mirrorshell"
+      },
+      {
+        "type": "enemy",
+        "x": 36,
+        "y": 11,
+        "kind": "shadeling"
+      },
+      {
+        "type": "enemy",
+        "x": 30,
+        "y": 1,
+        "kind": "dropper"
       }
     ]
   },
@@ -3949,6 +4022,18 @@
         "x": 21,
         "y": 7,
         "kind": "cavebat"
+      },
+      {
+        "type": "enemy",
+        "x": 7,
+        "y": 8,
+        "kind": "hopper"
+      },
+      {
+        "type": "enemy",
+        "x": 15,
+        "y": 11,
+        "kind": "geysercrab"
       }
     ]
   },
@@ -4105,6 +4190,12 @@
         "type": "coin",
         "x": 37,
         "y": 12
+      },
+      {
+        "type": "enemy",
+        "x": 23,
+        "y": 9,
+        "kind": "dropper"
       }
     ]
   },
@@ -4279,6 +4370,12 @@
         "type": "coin",
         "x": 8,
         "y": 5
+      },
+      {
+        "type": "enemy",
+        "x": 13,
+        "y": 2,
+        "kind": "dropper"
       }
     ]
   },
@@ -4765,6 +4862,12 @@
         "type": "coin",
         "x": 13,
         "y": 5
+      },
+      {
+        "type": "enemy",
+        "x": 4,
+        "y": 16,
+        "kind": "bellringer"
       }
     ]
   },
@@ -5024,6 +5127,12 @@
         "type": "coin",
         "x": 5,
         "y": 18
+      },
+      {
+        "type": "enemy",
+        "x": 23,
+        "y": 6,
+        "kind": "dropper"
       }
     ]
   },
