@@ -465,10 +465,64 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
       ctx.fillStyle = '#e6d6b4'; rr(ctx, x - 12, y - 4, 24, 15, 1); ctx.fill(); stroke(ctx);
       ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 12, y + 3); ctx.lineTo(x + 12, y + 3); ctx.moveTo(x - 5, y - 4); ctx.lineTo(x - 5, y + 11); ctx.moveTo(x + 5, y - 4); ctx.lineTo(x + 5, y + 11); ctx.stroke();
       ctx.fillStyle = '#5a3a22'; rr(ctx, x - 3, y + 3, 6, 8, 1); ctx.fill();
+      if (o.door) { ctx.fillStyle = '#ffd98a'; rr(ctx, x - 2, y + 4, 4, 7, 1); ctx.fill(); ctx.fillStyle = '#c9a56a'; ctx.fillRect(x - 4, y + 10.5, 8, 2); } // an open, lit doorway means you can go in
       ctx.fillStyle = '#ffe9a0'; ctx.fillRect(x + 6.5, y - 1.5, 4, 3.5); ctx.fillRect(x - 10.5, y - 1.5, 4, 3.5);
       ctx.fillStyle = rc; poly(ctx, [x - 15, y - 3, x, y - 17, x + 15, y - 3]); ctx.fill(); stroke(ctx);
       ctx.fillStyle = darken(rc, 0.25); ctx.fillRect(x + 6, y - 15, 3.5, 6);
       if (o.type === 'inn') { ctx.fillStyle = '#6b4423'; ctx.fillRect(x + 12, y - 8, 1.5, 12); ctx.fillStyle = '#f2c230'; rr(ctx, x + 13, y - 7, 7, 6, 1); ctx.fill(); stroke(ctx, 0.8); ctx.fillStyle = '#6b4423'; ctx.fillRect(x + 15, y - 5.5, 3, 3); }
+      break;
+    }
+    case 'exitdoor': {
+      ctx.fillStyle = '#4a3220'; rr(ctx, x - 9, y - 12, 18, 22, 2); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = '#bfe3ff'; rr(ctx, x - 6.5, y - 9.5, 13, 19, 1); ctx.fill();
+      ctx.fillStyle = '#8fd07a'; ctx.fillRect(x - 6.5, y + 3, 13, 6.5);
+      ctx.fillStyle = '#fff'; poly(ctx, [x - 3.5, y - 4 + Math.sin(t * 4), x + 3.5, y - 4 + Math.sin(t * 4), x, y + 1 + Math.sin(t * 4)]); ctx.fill(); stroke(ctx, 0.7);
+      break;
+    }
+    case 'hearth': {
+      ctx.fillStyle = '#8a8a92'; rr(ctx, x - 11, y - 12, 22, 22, 2); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = '#2a2026'; rr(ctx, x - 7, y - 4, 14, 13, 3); ctx.fill();
+      const f = Math.sin(t * 9) * 1.2; ctx.fillStyle = '#ff8a3a'; poly(ctx, [x - 5, y + 8, x - 2, y - 2 + f, x, y + 3, x + 2.5, y - 4 - f, x + 5, y + 8]); ctx.fill();
+      ctx.fillStyle = '#ffd95a'; poly(ctx, [x - 2.5, y + 8, x, y + 1 - f, x + 2.5, y + 8]); ctx.fill();
+      ctx.fillStyle = '#6a6a72'; ctx.fillRect(x - 12, y - 14, 24, 3);
+      break;
+    }
+    case 'bed': {
+      ctx.fillStyle = '#6b4423'; rr(ctx, x - 9, y - 11, 18, 22, 2); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = o.plain ? '#6a8ab8' : '#b8505a'; rr(ctx, x - 7.5, y - 3, 15, 12.5, 1.5); ctx.fill(); stroke(ctx, 0.7);
+      ctx.fillStyle = '#f4f0e6'; rr(ctx, x - 6, y - 9.5, 12, 6, 2); ctx.fill(); stroke(ctx, 0.7);
+      break;
+    }
+    case 'barrel': {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 8, 2.5); ctx.fill();
+      ctx.fillStyle = '#9a6a3a'; rr(ctx, x - 7, y - 8, 14, 18, 4); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = '#5a5a62'; ctx.fillRect(x - 7, y - 4, 14, 1.8); ctx.fillRect(x - 7, y + 4, 14, 1.8);
+      break;
+    }
+    case 'table': {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 11, 3); ctx.fill();
+      ctx.fillStyle = '#6b4423'; ctx.fillRect(x - 8, y, 2.5, 10); ctx.fillRect(x + 5.5, y, 2.5, 10);
+      ctx.fillStyle = '#b98a52'; rr(ctx, x - 11, y - 4, 22, 6, 1.5); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = '#e8e2d2'; rr(ctx, x - 5, y - 8, 4, 4.5, 1); ctx.fill(); stroke(ctx, 0.6);
+      ctx.fillStyle = '#d9a23a'; ell(ctx, x + 4, y - 5, 3.5, 1.6); ctx.fill(); stroke(ctx, 0.6);
+      break;
+    }
+    case 'shelf': {
+      ctx.fillStyle = '#6b4423'; rr(ctx, x - 10, y - 13, 20, 23, 1); ctx.fill(); stroke(ctx);
+      ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x - 8, y - 11, 16, 5.5); ctx.fillRect(x - 8, y - 3.5, 16, 5.5); ctx.fillRect(x - 8, y + 4, 16, 4.5);
+      ['#c0453a', '#5a8ac0', '#e0c050', '#7ab06a', '#b07ac0', '#e0e0e0'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x - 7 + (i % 3) * 5.2, y - 10 + Math.floor(i / 3) * 7.5, 3.6, 4.5); });
+      break;
+    }
+    case 'rug': {
+      ctx.fillStyle = '#a8434a'; ell(ctx, x, y + 2, 17, 8); ctx.fill(); stroke(ctx, 0.8);
+      ctx.strokeStyle = '#f2d28a'; ctx.lineWidth = 1; ell(ctx, x, y + 2, 12, 5); ctx.stroke();
+      break;
+    }
+    case 'chest': {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 10, 2.5); ctx.fill();
+      ctx.fillStyle = '#8a5a2a'; rr(ctx, x - 9, y - 2, 18, 12, 1.5); ctx.fill(); stroke(ctx);
+      if (extra.open) { ctx.fillStyle = '#3a2412'; ctx.fillRect(x - 8, y - 5, 16, 4); ctx.fillStyle = '#a06a32'; rr(ctx, x - 9, y - 12, 18, 6, 1.5); ctx.fill(); stroke(ctx); }
+      else { ctx.fillStyle = '#a06a32'; rr(ctx, x - 9, y - 8, 18, 7, 3); ctx.fill(); stroke(ctx); ctx.fillStyle = '#f2c230'; ctx.fillRect(x - 1.5, y - 3, 3, 4); }
       break;
     }
     case 'well': {

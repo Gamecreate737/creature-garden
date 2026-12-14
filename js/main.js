@@ -275,7 +275,7 @@ function tileSolid(ch, forPlayer, overGap) {
   return false;
 }
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
-const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', ...OBSTACLES];
+const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', 'exitdoor', 'hearth', 'bed', 'barrel', 'table', 'shelf', 'chest', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
 const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[balancedBuddy() ? scene.bEl : buddyType()] || null : null;
 function solidObjAt(tx, ty) {
@@ -336,8 +336,8 @@ function switchChar() {
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier'].includes(o.type)) continue;
-    const d = Math.hypot(o.px - px, o.py - py); if (d < bd) { bd = d; best = { kind: o.type, o, x: o.px, y: o.py - 16 }; }
+    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest'].includes(o.type) || (o.type === 'house' && !o.door)) continue;
+    const d = Math.hypot(o.px - px, o.py - py); if (d < bd) { bd = d; best = { kind: o.door ? 'indoor' : o.type, o, x: o.px, y: o.py - 16 }; }
   }
   if (scene.kind === 'garden') for (const c of here()) {
     if (c.cocoon > 0) continue;
@@ -345,7 +345,7 @@ function nearest() {
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look' };
+const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -394,7 +394,7 @@ function hurt(src) {
   }
   if (scene.hearts <= 0) {
     leaveToGarden();
-    toast(scene.map.world || scene.kind === 'garden' ? 'Your spirit faded and woke up safe.' : 'Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
+    toast(scene.map.world || scene.map.room || scene.kind === 'garden' ? 'Your spirit faded and woke up safe.' : 'Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
     return true;
   }
   if (scene.side) p.vy = -110;
@@ -1641,6 +1641,9 @@ function interact(n) {
   else if (n.kind === 'barrier') { const a = D.adventures.find(x => x.id === n.o.needs); toast(`The pass is shut. It opens when you finish ${a ? a.name : 'the adventure before it'}.`, 3200); }
   else if (n.kind === 'npc') talkPanel(n.o);
   else if (n.kind === 'inn') innPanel(villageDef(n.o.village));
+  else if (n.kind === 'indoor') enterRoom(n.o.door);
+  else if (n.kind === 'exitdoor') leaveRoom();
+  else if (n.kind === 'chest') openChest(n.o);
   else if (n.kind === 'stall') { const v = villageDef(n.o.village); if (v) shopPanel(v); }
 }
 
@@ -1681,6 +1684,22 @@ function enterWorld(tx, ty, quiet) {
   save.ret = null; persist();
 }
 // Each frame in the world: notice which village you are standing in.
+// Going into a building. Hearts carry in and out, so a doorway is never a free refill.
+function enterRoom(id) {
+  const m = D.maps[id]; if (!m) return; const hps = scene.hps.slice();
+  enterMap(id, true); scene.hps = hps; scene.vil = m.inside || null; updateHud(); persist();
+}
+function leaveRoom() {
+  const b = scene.map.back, hps = scene.hps.slice();
+  if (!b || !D.maps.world) { enterMap('garden', true); return; }
+  enterWorld(b.x, b.y, true); scene.hps = hps; updateHud();
+}
+function openChest(o) {
+  const v = villageDef(scene.map.inside), got = (save.chests = save.chests || {})[o.id];
+  if (got) return toast('The chest is empty now.', 1800);
+  if (v && moodOf(v) === 'hate') return toast(`The chest is locked. ${v.name} does not trust ${curChar().name}.`, 2800);
+  save.chests[o.id] = 1; addCoins(o.coins || 10); persist(); chime([659, 880, 1047]); toast(`A gift from the house: ● ${o.coins || 10}.`, 2400);
+}
 function worldTick() {
   const p = scene.player, tx = Math.floor(p.x / TILE), ty = Math.floor((p.y - 4) / TILE);
   const vz = (scene.map.villages || []).find(v => tx >= v.x0 && tx <= v.x1 && ty >= v.y0 && ty <= v.y1), id = vz ? vz.id : null;
@@ -1747,12 +1766,13 @@ function finishQuest(q) {
   if (r.item && itemById(r.item)) save.bag[r.item] = (save.bag[r.item] || 0) + (r.count || 1);
   if (v) addFeeling(v, ch.side, R.questFeeling || 0);
   const av = q.anger && villageDef(q.anger.village); if (av) for (const c of D.characters) addFeeling(av, c.side, -q.anger.amount);
+  const pv = q.please && villageDef(q.please.village); if (pv) for (const c of D.characters) addFeeling(pv, c.side, q.please.amount);
   persist(); closePanel(); chime([523, 659, 784, 1047]); updateHud();
   toast(`Quest done: ${q.name}. You got ${rewardText(q)}.${v ? ` ${v.name} thinks better of ${ch.name}.` : ''}${av ? ` ${av.name} is angry.` : ''}`, 4600);
 }
 function offerQuest(q, v, o) {
   const av = q.anger && villageDef(q.anger.village);
-  openPanel(q.name, `${q.text}<div style="margin-top:4px"><b>Reward: ${rewardText(q)}</b>, and ${v.name} will think better of ${curChar().name}.</div>${av ? `<div style="margin-top:4px"><b>Careful:</b> finishing this will anger ${av.name} (${signed(-q.anger.amount)} for both spirits).</div>` : ''}`, [
+  openPanel(q.name, `${q.text}<div style="margin-top:4px"><b>Reward: ${rewardText(q)}</b>, and ${v.name} will think better of ${curChar().name}.</div>${av ? `<div style="margin-top:4px"><b>Careful:</b> finishing this will anger ${av.name} (${signed(-q.anger.amount)} for both spirits).</div>` : ''}${q.please && villageDef(q.please.village) ? `<div style="margin-top:4px">${villageDef(q.please.village).name} will think better of you too (${signed(q.please.amount)} for both spirits).</div>` : ''}`, [
     { label: 'Accept', fn: () => { save.quests[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Quests button shows what to do.`, 3200); } },
     { label: 'Not now', fn: () => talkPanel(o) }]);
 }
@@ -1761,16 +1781,21 @@ function talkPanel(o) {
   const md = moodOf(v), ch = curChar(), btns = [], shut = md === 'hate' && pr.silent;
   let line = pr.lines[md] || pr.lines.neutral || '…';
   if (md !== 'hate' && WD().quests.some(q => q.giver === pr.id && q.village === v.id && (questState(q.id) || {}).state === 'done')) line = `You did right by us, ${ch.name}. ` + line;
+  const rude = md === 'hate';
+  if (!rude && pr.info) line += `<div style="margin-top:5px">${pr.info}</div>`;
   if (shut) line = `${pr.name} pulls the hood low and turns away without a word.`;
   else for (const q of WD().quests) {
     const st = questState(q.id);
     if (q.kind === 'deliver' && q.to === pr.id && st && st.state === 'active') { const wrong = q.spirit && q.spirit !== ch.side; btns.push({ label: `Hand over: ${q.name}<small>${wrong ? 'Only ' + spiritName(q.spirit) + ' carries it. Switch spirits.' : 'Reward: ' + rewardText(q)}</small>`, wide: true, disabled: !!wrong, fn: () => finishQuest(q) }); }
     if (q.giver !== pr.id || q.village !== v.id || (st && st.state === 'done')) continue;
+    if (!st && rude) continue; // someone who dislikes you offers nothing
     if (!st) { const why = questClosed(q, v); btns.push({ label: `Quest: ${q.name}<small>${why || q.text}</small>`, wide: true, disabled: !!why, fn: () => offerQuest(q, v, o) }); }
     else { const ready = questReady(q) && q.kind !== 'deliver', wrong = q.spirit && q.spirit !== ch.side; btns.push({ label: `${ready && !wrong ? 'Finish' : 'In progress'}: ${q.name}<small>${ready && wrong ? 'Come back as ' + spiritName(q.spirit) + '.' : questProgress(q)}</small>`, wide: true, disabled: !ready || !!wrong, fn: () => finishQuest(q) }); }
   }
+  if (!shut && pr.job === 'innkeeper') btns.push({ label: `Rest for the night<small>Fills every heart · ● ${priceFor(v, v.inn || 5)}</small>`, wide: true, fn: () => innPanel(v) });
+  if (!shut && pr.job === 'merchant' && (v.shop || []).length) btns.push({ label: 'See the wares', wide: true, fn: () => shopPanel(v) });
   btns.push({ label: 'Goodbye' });
-  openPanel(`${pr.name} the ${pr.job}`, `${line}<div class="dim">${v.name} ${feelLine(v)}.${shut ? ` Come back as the other spirit, or earn a better name here.` : ''}</div>`, btns);
+  openPanel(`${pr.name} the ${pr.job}`, `${line}<div class="dim">${v.name} ${feelLine(v)}.${rude && !shut ? ` ${pr.name} has no time for ${ch.name}. Come back as the other spirit, or earn a better name here.` : ''}${shut ? ` Come back as the other spirit, or earn a better name here.` : ''}</div>`, btns);
 }
 // '!' over someone with a quest to give, '?' over someone you can finish one with
 function npcMark(o) {
@@ -1779,7 +1804,7 @@ function npcMark(o) {
   for (const q of WD().quests) {
     const st = questState(q.id), wrong = q.spirit && q.spirit !== curChar().side;
     if (st && st.state === 'active' && !wrong && ((q.kind === 'deliver' && q.to === pr.id) || (q.kind !== 'deliver' && q.giver === pr.id && q.village === v.id && questReady(q)))) return '?';
-    if (!st && q.giver === pr.id && q.village === v.id && !questClosed(q, v)) mark = '!';
+    if (!st && q.giver === pr.id && q.village === v.id && !questClosed(q, v) && moodOf(v) !== 'hate') mark = '!';
   }
   return mark;
 }
@@ -2206,10 +2231,10 @@ let V3cur = null;
 const BS = 2, v3 = { buf: null, key: '', cache: new Map(), pals: new Map() };
 function v3Begin(p) {
   const B = D.balance.view3d; V3cur = null;
-  if (!B || !B.on || scene.side || !(scene.map.world || scene.kind === 'garden')) return null;
+  if (!B || !B.on || scene.side || !(scene.map.world || scene.map.room || scene.kind === 'garden')) return null;
   const f = B.focal || 260, h = B.height || 130, hor = B.horizon ?? 10, far = B.far || 640, back = B.back || 178;
   const near = f * h / (H - hor), half = W / 2 * back / f, mw = scene.w * TILE;
-  return V3cur = { f, h, hor, far, near, wall: B.wall || 16, camX: mw < half * 2 ? mw / 2 : clamp(p.x, half, mw - half), camY: p.y + back };
+  return V3cur = { f, h, hor, far, near, wall: scene.map.room ? 34 : B.wall || 16, camX: mw < half * 2 ? mw / 2 : clamp(p.x, half, mw - half), camY: p.y + back };
 }
 // Draws fn (which uses world positions) standing at ground point (x, gy), at the right size for its distance.
 function at(x, gy, fn) {
@@ -2232,7 +2257,7 @@ function v3Ground(V) {
   if (!v3.buf) v3.buf = document.createElement('canvas');
   const b = v3.buf; if (b.width !== bw || b.height !== bh) { b.width = bw; b.height = bh; v3.key = ''; }
   const here = v3Pal(v3Theme(clamp(Math.floor(p.x / T), 0, scene.w - 1), clamp(Math.floor(p.y / T), 0, scene.h - 1)));
-  V.fog = lighten(here.grass, 0.5);
+  V.fog = scene.map.room ? darken(here.wall, 0.55) : lighten(here.grass, 0.5);
   if (v3.key !== key) {
     v3.key = key; const g = b.getContext('2d'); g.fillStyle = darken(here.wall, 0.55); g.fillRect(0, 0, bw, bh); let cur = null;
     for (let ty = Math.max(0, y0); ty <= Math.min(scene.h - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(scene.w - 1, x1); tx++) {
@@ -2245,7 +2270,7 @@ function v3Ground(V) {
     if (scene.zt) setTheme((D.themes[v3Theme(clamp(Math.floor(p.x / T), 0, scene.w - 1), clamp(Math.floor(p.y / T), 0, scene.h - 1))] || {}).colors);
   }
   const yF = Math.max(0, Math.floor(V.hor + V.f * V.h / V.far)); V.yF = yF;
-  const sky = ctx.createLinearGradient(0, 0, 0, yF + 2); sky.addColorStop(0, lighten(here.water || '#6fb6ff', 0.35)); sky.addColorStop(1, V.fog); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, yF + 2);
+  const sky = ctx.createLinearGradient(0, 0, 0, yF + 2); sky.addColorStop(0, scene.map.room ? darken(here.wall, 0.7) : lighten(here.water || '#6fb6ff', 0.35)); sky.addColorStop(1, V.fog); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, yF + 2);
   ctx.imageSmoothingEnabled = true;
   for (let y = yF; y < H; y++) {
     const z = V.f * V.h / (y + 0.5 - V.hor), z2 = V.f * V.h / (y + 1.5 - V.hor), sw = W * z / V.f;
@@ -2255,7 +2280,7 @@ function v3Ground(V) {
 }
 // Walls become solid blocks and trees stand up. They join the same back-to-front list as everything else.
 function v3Solids(V, list) {
-  const T = TILE, { x0, x1, y0, y1 } = v3Range(V), hw = V.wall, X = (x, s) => W / 2 + (x - V.camX) * s, Yg = z => V.hor + V.f * V.h / z;
+  const T = TILE, { x0, x1, y0, y1 } = v3Range(V), X = (x, s) => W / 2 + (x - V.camX) * s, Yg = z => V.hor + V.f * V.h / z;
   const wall = (tx, ty) => tx < 0 || ty < 0 || tx >= scene.w || ty >= scene.h ? false : scene.tiles[ty][tx] === '#';
   const quad = (a, b, c, d, e, f2, g, h) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f2); ctx.lineTo(g, h); ctx.closePath(); ctx.fill(); ctx.stroke(); };
   for (let ty = Math.max(0, y0); ty <= Math.min(scene.h - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(scene.w - 1, x1); tx++) {
@@ -2271,7 +2296,7 @@ function v3Solids(V, list) {
     const z1 = V.camY - (ty + 1) * T, z0 = z1 + T; if (z0 < V.near * 0.6 || z1 > V.far) continue;
     const zc = Math.max(z1, V.near * 0.5), s1 = V.f / zc, s0 = V.f / z0, xl = tx * T, xr = xl + T, a = X(xl, s1), b = X(xr, s1), c = X(xr, s0), d = X(xl, s0);
     if (Math.max(b, c) < -2 || Math.min(a, d) > W + 2) continue;
-    const P = v3Pal(v3Theme(tx, ty)), yb = Yg(zc), y1t = yb - hw * s1, y0b = Yg(z0), y0t = y0b - hw * s0, south = wall(tx, ty + 1), left = xl > V.camX && !wall(tx - 1, ty), right = xr < V.camX && !wall(tx + 1, ty);
+    const hw = scene.map.room && ty === scene.h - 1 ? 3 : V.wall, P = v3Pal(v3Theme(tx, ty)), yb = Yg(zc), y1t = yb - hw * s1, y0b = Yg(z0), y0t = y0b - hw * s0, south = wall(tx, ty + 1), left = xl > V.camX && !wall(tx - 1, ty), right = xr < V.camX && !wall(tx + 1, ty);
     list.push({ raw: true, y: (ty + 1) * T - 0.5, f: () => {
       ctx.strokeStyle = 'rgba(20,20,35,0.35)'; ctx.lineWidth = 0.6;
       if (left) { ctx.fillStyle = darken(P.wall, 0.28); quad(a, yb, a, y1t, d, y0t, d, y0b); }
@@ -2282,7 +2307,7 @@ function v3Solids(V, list) {
   }
 }
 // Far-off ground fades into haze, so things do not pop in at the edge of sight.
-function v3Fog(V) { ctx.fillStyle = V.fog; for (let i = 0; i < 14; i++) { ctx.globalAlpha = 1 - i / 14; ctx.fillRect(0, V.yF + i * 2 - 1, W, 2.05); } ctx.globalAlpha = 1; }
+function v3Fog(V) { if (scene.map.room) return; ctx.fillStyle = V.fog; for (let i = 0; i < 14; i++) { ctx.globalAlpha = 1 - i / 14; ctx.fillRect(0, V.yF + i * 2 - 1, W, 2.05); } ctx.globalAlpha = 1; }
 
 function renderWorld(dt) {
   const p = scene.player, mw = scene.w * TILE, mh = scene.h * TILE, P = getStyle().palette;
@@ -2298,6 +2323,8 @@ function renderWorld(dt) {
   const list = [];
   for (const o of scene.objs) {
     if (o.gone) continue;
+    if (o.type === 'rug') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
+    if (o.type === 'chest') { list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { open: !!(save.chests || {})[o.id] }) }); continue; }
     if (o.type === 'plate') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time, { pressed: o.pressed })); continue; }
     if (o.type === 'gate' && o.open) { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
     if (o.type === 'egg') { list.push({ x: o.px, y: o.py + 9, f: () => drawCreature(ctx, { stage: 'egg', body: D.creatures.base.color }, o.px, o.py + 9, 1.15, time, { wobble: scene.near && scene.near.o === o ? 3 : 1 }) }); continue; }

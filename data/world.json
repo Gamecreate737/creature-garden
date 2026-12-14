@@ -176,7 +176,8 @@
       "like": "Lumi! Our lanterns burn a little brighter when you walk by.",
       "neutral": "The oaks have stood longer than this village. Mind the thorns on the south path.",
       "hate": "Shadow. The lamps gutter when you pass. Say what you came to say."
-     }
+     },
+     "info": "Finish the Whisper Woods adventure and the pass to Echo Ridge opens. Look for its arched door off the road."
     },
     {
      "id": "bram",
@@ -211,7 +212,8 @@
       "like": "A bed by the window for you, and the soft pillow.",
       "neutral": "Beds are clean and the soup is hot. That is all anyone can promise.",
       "hate": "I will take your coin. I will not pretend to like it."
-     }
+     },
+     "info": "Mossgate is the other village in Whisper Woods. They do not mind Lumi and do not mind Morrow."
     },
     {
      "id": "wren",
@@ -234,7 +236,8 @@
       "neutral": "Gate closes at dusk. Not that it keeps much out.",
       "hate": "I am watching you. Every step."
      },
-     "silent": true
+     "silent": true,
+     "info": "Sporepuffs spit from far off. Get in close. Beat the Mender first, or it heals the rest."
     }
    ]
   },
@@ -278,7 +281,8 @@
       "like": "Morrow. You walk like one of us. The pass is yours.",
       "neutral": "Rams on the pass again. Knocked my helmet clean off.",
       "hate": "Too bright. You will bring every beast on the ridge down on us."
-     }
+     },
+     "info": "Bolts bounce off a Stoneback. Use the shadow strike. When a Cragram lowers its horns, step sideways."
     },
     {
      "id": "dara",
@@ -301,7 +305,8 @@
       "like": "Sit by the hearth. Nobody here asks questions.",
       "neutral": "Stew, a bench and a roof. Eight coins buys all three.",
       "hate": "You can sleep here. You will pay first."
-     }
+     },
+     "info": "Highcairn is the other village in Echo Ridge. They like Lumi and do not mind Morrow."
     },
     {
      "id": "ines",
@@ -324,7 +329,8 @@
       "neutral": "We have watched this ridge for nine generations. It watches back.",
       "hate": "We have nothing to say to you."
      },
-     "silent": true
+     "silent": true,
+     "info": "Finish the Echo Ridge adventure and the pass to Crystal Lake opens. Look for its arched door off the road."
     },
     {
      "id": "fenn",
@@ -337,6 +343,1509 @@
       "hate": "You are scary. Go away."
      },
      "silent": true
+    }
+   ]
+  },
+  {
+   "id": "mossgate",
+   "name": "Mossgate",
+   "biome": "woods",
+   "light": 5,
+   "dark": -5,
+   "about": "Woodcutters and charcoal burners. They judge you by your work.",
+   "inn": 6,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "brainroot",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 12
+    }
+   ],
+   "people": [
+    {
+     "id": "hesk",
+     "name": "Hesk",
+     "job": "elder",
+     "color": "#6a7a4a",
+     "lines": {
+      "like": "You have done right by the wood. Sit by the kiln a while.",
+      "neutral": "Wood does not care who cuts it. Neither do we, much.",
+      "hate": "We know your sort. Keep to the road."
+     },
+     "info": "Finish the Whisper Woods adventure and the pass to Echo Ridge opens. Look for its arched door off the road."
+    },
+    {
+     "id": "tamsin",
+     "name": "Tamsin",
+     "job": "farmer",
+     "color": "#8a6a3a",
+     "lines": {
+      "like": "Take an apple for the road. No, take two.",
+      "neutral": "Mind the kilns. They smoke for three days straight.",
+      "hate": "Do not touch the woodpile."
+     },
+     "info": "Sporepuffs spit from far off. Get in close. Beat the Mender first, or it heals the rest."
+    },
+    {
+     "id": "jory",
+     "name": "Jory",
+     "job": "child",
+     "color": "#b97a4a",
+     "lines": {
+      "like": "I carved you out of pine! Look, it even glows a bit.",
+      "neutral": "Can you chop wood? I nearly can.",
+      "hate": "Ma says not to talk to you."
+     }
+    },
+    {
+     "id": "mossgate_inn",
+     "name": "Bracken",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "The good room is yours. Extra blanket on the bed.",
+      "neutral": "A bed is a bed. Coin first.",
+      "hate": "You pay more and you sleep by the door."
+     },
+     "info": "Larkhollow is the other village in Whisper Woods. They like Lumi and hate Morrow."
+    },
+    {
+     "id": "mossgate_shop",
+     "name": "Odalys",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "For you, the good stock from the back.",
+      "neutral": "Prices are on the board.",
+      "hate": "Buy something or move along."
+     }
+    }
+   ]
+  },
+  {
+   "id": "highcairn",
+   "name": "Highcairn",
+   "biome": "ridge",
+   "light": 50,
+   "dark": 5,
+   "about": "Shepherds with a bell tower. They light a beacon for lost travellers.",
+   "inn": 7,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 11
+    },
+    {
+     "kind": "food",
+     "id": "cloudpeach",
+     "price": 15
+    },
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 10
+    }
+   ],
+   "people": [
+    {
+     "id": "ysolde",
+     "name": "Ysolde",
+     "job": "elder",
+     "color": "#8a8ab0",
+     "lines": {
+      "like": "The beacon burns brighter since you came, Lumi.",
+      "neutral": "Sheep, stone and wind. That is Highcairn.",
+      "hate": "The beacon is not lit for you."
+     },
+     "info": "Finish the Echo Ridge adventure and the pass to Crystal Lake opens. Look for its arched door off the road."
+    },
+    {
+     "id": "corin",
+     "name": "Corin",
+     "job": "guard",
+     "color": "#6a7a8a",
+     "lines": {
+      "like": "I would follow that light up any cliff.",
+      "neutral": "Keep off the east ledge. It crumbles.",
+      "hate": "I am watching you all the way down the hill."
+     },
+     "info": "Ledge Hoppers jump at you. Hit them as they land. An Echo Mimic copies your spirit. Switch, then hit it fast."
+    },
+    {
+     "id": "bet",
+     "name": "Bet",
+     "job": "child",
+     "color": "#c98a9a",
+     "lines": {
+      "like": "The lambs like you. They never like anybody!",
+      "neutral": "Do you want to see my best sheep? It is that one.",
+      "hate": "You scared the lambs. Go away."
+     }
+    },
+    {
+     "id": "highcairn_inn",
+     "name": "Aldous",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Sit! The stew is fresh and the fire is high.",
+      "neutral": "Stew and a bed. Nothing fancy.",
+      "hate": "Wipe your feet. Better yet, stay outside."
+     },
+     "info": "Greywatch is the other village in Echo Ridge. They do not mind Lumi and like Morrow."
+    },
+    {
+     "id": "highcairn_shop",
+     "name": "Merrin",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Your coin goes further here, friend.",
+      "neutral": "Fresh today. Mostly.",
+      "hate": "The price just went up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "glasswater",
+   "name": "Glasswater",
+   "biome": "lake",
+   "light": 60,
+   "dark": -45,
+   "about": "Glassblowers whose windows catch the sun.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "tidemelon",
+     "price": 14
+    },
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 40
+    }
+   ],
+   "people": [
+    {
+     "id": "aurel",
+     "name": "Aurel",
+     "job": "elder",
+     "color": "#7ab0c9",
+     "lines": {
+      "like": "Every pane in town is glowing. That is your doing.",
+      "neutral": "Careful where you step. Everything here breaks.",
+      "hate": "Our windows go dark when you pass. Leave."
+     },
+     "info": "Finish the Crystal Lake adventure and the pass to Twilight Marsh opens. Look for its arched door off the road."
+    },
+    {
+     "id": "fenna",
+     "name": "Fenna",
+     "job": "smith",
+     "color": "#c98a5a",
+     "lines": {
+      "like": "I will blow you a glass star, when the furnace is hot.",
+      "neutral": "Hot work. Stand back from the furnace.",
+      "hate": "Out of my light. What little you leave of it."
+     },
+     "info": "A Puffer bursts into spines when you come near. Bolt it from far away. A Mirrorshell sends bolts back at you. Strike it instead."
+    },
+    {
+     "id": "lio",
+     "name": "Lio",
+     "job": "child",
+     "color": "#9ad0d9",
+     "lines": {
+      "like": "Look through this one! Everything goes rainbow!",
+      "neutral": "I am not allowed near the furnace. I am near it anyway.",
+      "hate": "You are the dark one. I am telling."
+     }
+    },
+    {
+     "id": "glasswater_inn",
+     "name": "Corvel",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Friends of Glasswater sleep well here.",
+      "neutral": "Travellers welcome, more or less.",
+      "hate": "I serve anyone. I do not have to smile."
+     },
+     "info": "Reedmere is the other village in Crystal Lake. They do not mind Lumi and like Morrow."
+    },
+    {
+     "id": "glasswater_shop",
+     "name": "Isaura",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Take your time. I saved you the best.",
+      "neutral": "Look with your eyes, not your hands.",
+      "hate": "Coins on the counter, where I can see them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "reedmere",
+   "name": "Reedmere",
+   "biome": "lake",
+   "light": 0,
+   "dark": 50,
+   "about": "Night fishers on stilts. They fish by moonlight.",
+   "inn": 7,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "tidemelon",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 13
+    }
+   ],
+   "people": [
+    {
+     "id": "nonna",
+     "name": "Nonna",
+     "job": "elder",
+     "color": "#4a6a7a",
+     "lines": {
+      "like": "The fish rise for you, shadow. Stay for the night catch.",
+      "neutral": "Mind the gaps in the walkway.",
+      "hate": "You scare the fish. That is all I will say."
+     },
+     "info": "Finish the Crystal Lake adventure and the pass to Twilight Marsh opens. Look for its arched door off the road."
+    },
+    {
+     "id": "dace",
+     "name": "Dace",
+     "job": "farmer",
+     "color": "#5a7a6a",
+     "lines": {
+      "like": "Best nets go out when you are near. Dark water, full baskets.",
+      "neutral": "Fishing is waiting. I am waiting.",
+      "hate": "You are standing on my net."
+     },
+     "info": "A Ripple Ray darts in a straight line. Sidestep it. That coin on the ground may be a Lanternjaw. The light spirit sees through it."
+    },
+    {
+     "id": "pike",
+     "name": "Pike",
+     "job": "guard",
+     "color": "#3a4a5a",
+     "lines": {
+      "like": "Nothing gets across the stilts while we both stand here.",
+      "neutral": "State your business. Slowly.",
+      "hate": "One more step and you swim."
+     }
+    },
+    {
+     "id": "reedmere_inn",
+     "name": "Marlo",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "The good room is yours. Extra blanket on the bed.",
+      "neutral": "A bed is a bed. Coin first.",
+      "hate": "You pay more and you sleep by the door."
+     },
+     "info": "Glasswater is the other village in Crystal Lake. They like Lumi and hate Morrow."
+    },
+    {
+     "id": "reedmere_shop",
+     "name": "Tench",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "For you, the good stock from the back.",
+      "neutral": "Prices are on the board.",
+      "hate": "Buy something or move along."
+     }
+    }
+   ]
+  },
+  {
+   "id": "duskfen",
+   "name": "Duskfen",
+   "biome": "marsh",
+   "light": 35,
+   "dark": 35,
+   "about": "A market at the crossroads where it is always twilight. Both spirits are welcome.",
+   "inn": 7,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "luckleaf",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 38
+    },
+    {
+     "kind": "food",
+     "id": "brainroot",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 12
+    }
+   ],
+   "people": [
+    {
+     "id": "sable",
+     "name": "Sable",
+     "job": "elder",
+     "color": "#8a6aa0",
+     "lines": {
+      "like": "Light or dark, you have been a friend to the fen.",
+      "neutral": "Here the day never quite ends and the night never quite starts.",
+      "hate": "Even Duskfen has its limits. You found them."
+     },
+     "info": "Finish the Twilight Marsh adventure and the pass to Sunken Ruins opens. Look for its arched door off the road."
+    },
+    {
+     "id": "quill",
+     "name": "Quill",
+     "job": "farmer",
+     "color": "#a08a6a",
+     "lines": {
+      "like": "I kept a ledger of your good turns. It is a long page.",
+      "neutral": "Everything has a price. Most of them are fair.",
+      "hate": "Your name is in my other ledger."
+     },
+     "info": "Only the light spirit can see a Fog Lurker, and only up close. A Spitter Vine lobs seeds. Keep moving."
+    },
+    {
+     "id": "moth",
+     "name": "Moth",
+     "job": "child",
+     "color": "#c9a0d0",
+     "lines": {
+      "like": "Are you a morning or an evening? I like both!",
+      "neutral": "I caught a marsh light in a jar. It got out.",
+      "hate": "You are not as nice as they said."
+     }
+    },
+    {
+     "id": "duskfen_inn",
+     "name": "Ferrin",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Sit! The stew is fresh and the fire is high.",
+      "neutral": "Stew and a bed. Nothing fancy.",
+      "hate": "Wipe your feet. Better yet, stay outside."
+     },
+     "info": "Mirebridge is the other village in Twilight Marsh. They hate Lumi and like Morrow."
+    },
+    {
+     "id": "duskfen_shop",
+     "name": "Lysa",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Your coin goes further here, friend.",
+      "neutral": "Fresh today. Mostly.",
+      "hate": "The price just went up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "mirebridge",
+   "name": "Mirebridge",
+   "biome": "marsh",
+   "light": -45,
+   "dark": 50,
+   "about": "Bog folk who keep dark, because light draws the marsh things.",
+   "inn": 7,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "brainroot",
+     "price": 9
+    },
+    {
+     "kind": "food",
+     "id": "luckleaf",
+     "price": 11
+    }
+   ],
+   "people": [
+    {
+     "id": "grue",
+     "name": "Grue",
+     "job": "elder",
+     "color": "#4a4a5a",
+     "lines": {
+      "like": "Good dark tonight. You bring it with you.",
+      "neutral": "We keep our lamps covered here. You will see why.",
+      "hate": "Put. That. Light. Out."
+     },
+     "info": "Finish the Twilight Marsh adventure and the pass to Sunken Ruins opens. Look for its arched door off the road."
+    },
+    {
+     "id": "fenwick",
+     "name": "Fenwick",
+     "job": "guard",
+     "color": "#3a5a4a",
+     "lines": {
+      "like": "The bridge is yours to cross, any hour.",
+      "neutral": "Cross quick and quiet.",
+      "hate": "Bright thing on the bridge! Get off it!"
+     },
+     "info": "Strikes pass through a Shadeling. Use a bolt. A Bog Leaper jumps to where you stand. Move, then hit it where it lands."
+    },
+    {
+     "id": "sedge",
+     "name": "Sedge",
+     "job": "farmer",
+     "color": "#6a6a3a",
+     "lines": {
+      "like": "Bog roots, best in the fen. A handful for you.",
+      "neutral": "Roots want dark and wet. So do I.",
+      "hate": "You wilted my roots just walking by."
+     }
+    },
+    {
+     "id": "mirebridge_inn",
+     "name": "Mudd",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Friends of Mirebridge sleep well here.",
+      "neutral": "Travellers welcome, more or less.",
+      "hate": "I serve anyone. I do not have to smile."
+     },
+     "info": "Duskfen is the other village in Twilight Marsh. They like Lumi and like Morrow."
+    },
+    {
+     "id": "mirebridge_shop",
+     "name": "Calla",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Take your time. I saved you the best.",
+      "neutral": "Look with your eyes, not your hands.",
+      "hate": "Coins on the counter, where I can see them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "oldstone",
+   "name": "Oldstone",
+   "biome": "ruins",
+   "light": -40,
+   "dark": 5,
+   "about": "Scavengers who blame the light for failing when the waters rose.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "tidemelon",
+     "price": 13
+    }
+   ],
+   "people": [
+    {
+     "id": "tessaly",
+     "name": "Tessaly",
+     "job": "elder",
+     "color": "#5a6a6a",
+     "lines": {
+      "like": "You pulled something good out of the water for once.",
+      "neutral": "We live on what the flood left behind.",
+      "hate": "Where was your light when the water came? Go."
+     },
+     "info": "Finish the Sunken Ruins adventure and the pass to Deep Caves opens. Look for its arched door off the road."
+    },
+    {
+     "id": "brock",
+     "name": "Brock",
+     "job": "smith",
+     "color": "#7a5a4a",
+     "lines": {
+      "like": "I will fix whatever you bring me. Half price.",
+      "neutral": "Old iron, new edge. That is the trade.",
+      "hate": "I do not mend things for your kind."
+     },
+     "info": "Stop the Bellringer first. Its bell calls every bad guy near. Bolts do nothing to a Rubble Crab. Strike it."
+    },
+    {
+     "id": "nib",
+     "name": "Nib",
+     "job": "child",
+     "color": "#8a9a8a",
+     "lines": {
+      "like": "I found a spoon from before the flood! You can hold it.",
+      "neutral": "I am digging for treasure. Do not tell.",
+      "hate": "Gran says you are why it is all wet."
+     }
+    },
+    {
+     "id": "oldstone_inn",
+     "name": "Dorrit",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "The good room is yours. Extra blanket on the bed.",
+      "neutral": "A bed is a bed. Coin first.",
+      "hate": "You pay more and you sleep by the door."
+     },
+     "info": "Drownbell is the other village in Sunken Ruins. They do not mind Lumi and like Morrow."
+    },
+    {
+     "id": "oldstone_shop",
+     "name": "Hask",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "For you, the good stock from the back.",
+      "neutral": "Prices are on the board.",
+      "hate": "Buy something or move along."
+     }
+    }
+   ]
+  },
+  {
+   "id": "drownbell",
+   "name": "Drownbell",
+   "biome": "ruins",
+   "light": 0,
+   "dark": 50,
+   "about": "Bell-ringers who honor the drowned. They say the shadow walks with their dead.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 38
+    },
+    {
+     "kind": "food",
+     "id": "luckleaf",
+     "price": 10
+    }
+   ],
+   "people": [
+    {
+     "id": "cael",
+     "name": "Cael",
+     "job": "elder",
+     "color": "#4a4a6a",
+     "lines": {
+      "like": "The bells ring softer for you, shadow. The dead are glad.",
+      "neutral": "We ring at dusk for those the water took.",
+      "hate": "The bells go quiet when you are near. Leave them be."
+     },
+     "info": "Finish the Sunken Ruins adventure and the pass to Deep Caves opens. Look for its arched door off the road."
+    },
+    {
+     "id": "holt",
+     "name": "Holt",
+     "job": "guard",
+     "color": "#5a5a5a",
+     "lines": {
+      "like": "Stand watch with me a while. It is good company.",
+      "neutral": "Quiet here. We like it quiet.",
+      "hate": "You are too loud just standing there."
+     },
+     "info": "A Stone Watcher only moves when you look away. Only the shadow strike hurts it. Get behind a Shieldbearer. Its shield stops everything in front."
+    },
+    {
+     "id": "wyn",
+     "name": "Wyn",
+     "job": "farmer",
+     "color": "#6a8a7a",
+     "lines": {
+      "like": "I grow lilies on the old roofs. Pick one.",
+      "neutral": "Things grow on drowned stone, if you are patient.",
+      "hate": "Off my lilies."
+     }
+    },
+    {
+     "id": "drownbell_inn",
+     "name": "Sexton",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Sit! The stew is fresh and the fire is high.",
+      "neutral": "Stew and a bed. Nothing fancy.",
+      "hate": "Wipe your feet. Better yet, stay outside."
+     },
+     "info": "Oldstone is the other village in Sunken Ruins. They hate Lumi and do not mind Morrow."
+    },
+    {
+     "id": "drownbell_shop",
+     "name": "Brine",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Your coin goes further here, friend.",
+      "neutral": "Fresh today. Mostly.",
+      "hate": "The price just went up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lanternreach",
+   "name": "Lanternreach",
+   "biome": "caves",
+   "light": 55,
+   "dark": 0,
+   "about": "Miners who would be lost without light.",
+   "inn": 9,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 11
+    },
+    {
+     "kind": "food",
+     "id": "brainroot",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 40
+    }
+   ],
+   "people": [
+    {
+     "id": "dunmore",
+     "name": "Dunmore",
+     "job": "elder",
+     "color": "#b99a4a",
+     "lines": {
+      "like": "Every lamp in the Reach is lit in your name, Lumi.",
+      "neutral": "Count your lamps going in. Count them coming out.",
+      "hate": "Something about you makes the lamps sputter."
+     },
+     "info": "Finish the Batwing Hollow adventure and the pass to Emberwall Canyon opens. Look for its arched door off the road."
+    },
+    {
+     "id": "pikka",
+     "name": "Pikka",
+     "job": "smith",
+     "color": "#9a6a4a",
+     "lines": {
+      "like": "For you I will sharpen it twice.",
+      "neutral": "Picks, lamps, rope. In that order.",
+      "hate": "You are blocking the light I do have."
+     },
+     "info": "A Blast Cap blows up. Back away when it starts to flash. A Geode can only be hurt while it is open."
+    },
+    {
+     "id": "glim",
+     "name": "Glim",
+     "job": "child",
+     "color": "#e0c070",
+     "lines": {
+      "like": "I am not scared of the dark when you are here!",
+      "neutral": "I can find my way home with my eyes shut. Nearly.",
+      "hate": "It got darker. Was that you?"
+     }
+    },
+    {
+     "id": "lanternreach_inn",
+     "name": "Wickham",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Friends of Lanternreach sleep well here.",
+      "neutral": "Travellers welcome, more or less.",
+      "hate": "I serve anyone. I do not have to smile."
+     },
+     "info": "Underhollow is the other village in Deep Caves. They hate Lumi and like Morrow."
+    },
+    {
+     "id": "lanternreach_shop",
+     "name": "Tallow",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Take your time. I saved you the best.",
+      "neutral": "Look with your eyes, not your hands.",
+      "hate": "Coins on the counter, where I can see them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "underhollow",
+   "name": "Underhollow",
+   "biome": "caves",
+   "light": -45,
+   "dark": 55,
+   "about": "Bat-keepers. Light wakes their bats.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "cloudpeach",
+     "price": 15
+    }
+   ],
+   "people": [
+    {
+     "id": "noct",
+     "name": "Noct",
+     "job": "elder",
+     "color": "#4a3a6a",
+     "lines": {
+      "like": "The bats sleep sound when you walk by. They know you.",
+      "neutral": "Voices down. They are sleeping.",
+      "hate": "You will wake every bat in the hollow! Out!"
+     },
+     "info": "Finish the Batwing Hollow adventure and the pass to Emberwall Canyon opens. Look for its arched door off the road."
+    },
+    {
+     "id": "ruth",
+     "name": "Ruth",
+     "job": "farmer",
+     "color": "#6a5a7a",
+     "lines": {
+      "like": "This one is called Button. She likes you.",
+      "neutral": "Do not point at the bats. They hate that.",
+      "hate": "Cover that glow or go."
+     },
+     "info": "Ceiling Droppers wait above. Keep walking and they miss. A Blast Cap blows up. Back away when it starts to flash."
+    },
+    {
+     "id": "slate",
+     "name": "Slate",
+     "job": "guard",
+     "color": "#3a3a4a",
+     "lines": {
+      "like": "Darkest watch is the best watch. Glad you are on it.",
+      "neutral": "Nothing to see here. That is how we like it.",
+      "hate": "I can see you from here. That is the problem."
+     }
+    },
+    {
+     "id": "underhollow_inn",
+     "name": "Hush",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "The good room is yours. Extra blanket on the bed.",
+      "neutral": "A bed is a bed. Coin first.",
+      "hate": "You pay more and you sleep by the door."
+     },
+     "info": "Lanternreach is the other village in Deep Caves. They like Lumi and do not mind Morrow."
+    },
+    {
+     "id": "underhollow_shop",
+     "name": "Vesper",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "For you, the good stock from the back.",
+      "neutral": "Prices are on the board.",
+      "hate": "Buy something or move along."
+     }
+    }
+   ]
+  },
+  {
+   "id": "emberford",
+   "name": "Emberford",
+   "biome": "canyon",
+   "light": 0,
+   "dark": 0,
+   "about": "A forge town of smiths. Fair to anyone who pays.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 10
+    }
+   ],
+   "people": [
+    {
+     "id": "hale",
+     "name": "Hale",
+     "job": "elder",
+     "color": "#9a5a3a",
+     "lines": {
+      "like": "You have earned a place at the forge fire.",
+      "neutral": "Work is work. Coin is coin. Welcome enough.",
+      "hate": "Emberford does not owe you a kind word."
+     },
+     "info": "Finish the Emberwall Canyon adventure and the pass to Frostcap Rim opens. Look for its arched door off the road."
+    },
+    {
+     "id": "cinda",
+     "name": "Cinda",
+     "job": "smith",
+     "color": "#c9703a",
+     "lines": {
+      "like": "Hold this. No, it is cool. You have steady hands for a spirit.",
+      "neutral": "Mind the sparks.",
+      "hate": "I am busy. I will be busy until you leave."
+     },
+     "info": "A Coin Snatcher grabs coins and runs. Catch it to get them back. A Geyser Crab's water lifts you. Use it to reach high places."
+    },
+    {
+     "id": "tobin",
+     "name": "Tobin",
+     "job": "child",
+     "color": "#d9905a",
+     "lines": {
+      "like": "I made a nail today! It is nearly straight. You can have it.",
+      "neutral": "I pump the bellows. It is the most important job.",
+      "hate": "Da says do not stand near you."
+     }
+    },
+    {
+     "id": "emberford_inn",
+     "name": "Brazier",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Sit! The stew is fresh and the fire is high.",
+      "neutral": "Stew and a bed. Nothing fancy.",
+      "hate": "Wipe your feet. Better yet, stay outside."
+     },
+     "info": "Redmantle is the other village in Emberwall Canyon. They like Lumi and hate Morrow."
+    },
+    {
+     "id": "emberford_shop",
+     "name": "Nell",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Your coin goes further here, friend.",
+      "neutral": "Fresh today. Mostly.",
+      "hate": "The price just went up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "redmantle",
+   "name": "Redmantle",
+   "biome": "canyon",
+   "light": 55,
+   "dark": -45,
+   "about": "Sun-watchers in red cloaks on the canyon rim.",
+   "inn": 9,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 9
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 36
+    },
+    {
+     "kind": "food",
+     "id": "cloudpeach",
+     "price": 15
+    }
+   ],
+   "people": [
+    {
+     "id": "solenne",
+     "name": "Solenne",
+     "job": "elder",
+     "color": "#b03a3a",
+     "lines": {
+      "like": "The sun rose a breath early today. We think it was for you.",
+      "neutral": "We watch the sun cross the canyon. Every day. All day.",
+      "hate": "You are the long shadow at evening. We do not greet it."
+     },
+     "info": "Finish the Emberwall Canyon adventure and the pass to Frostcap Rim opens. Look for its arched door off the road."
+    },
+    {
+     "id": "bryn",
+     "name": "Bryn",
+     "job": "guard",
+     "color": "#a04a3a",
+     "lines": {
+      "like": "Walk the rim with me. The view is yours.",
+      "neutral": "Stay back from the edge.",
+      "hate": "Stand where the sun can see you. And then go."
+     },
+     "info": "Do not step in a Cinder Slug's embers. A Coin Snatcher grabs coins and runs. Catch it to get them back."
+    },
+    {
+     "id": "ochre",
+     "name": "Ochre",
+     "job": "farmer",
+     "color": "#c0703a",
+     "lines": {
+      "like": "Sun-dried peaches. The sweet ones are for you.",
+      "neutral": "Everything dries fast up here. Fruit. Washing. Me.",
+      "hate": "My fruit went sour when you walked up."
+     }
+    },
+    {
+     "id": "redmantle_inn",
+     "name": "Dawnel",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Friends of Redmantle sleep well here.",
+      "neutral": "Travellers welcome, more or less.",
+      "hate": "I serve anyone. I do not have to smile."
+     },
+     "info": "Emberford is the other village in Emberwall Canyon. They do not mind Lumi and do not mind Morrow."
+    },
+    {
+     "id": "redmantle_shop",
+     "name": "Russet",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Take your time. I saved you the best.",
+      "neutral": "Look with your eyes, not your hands.",
+      "hate": "Coins on the counter, where I can see them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "hearthhold",
+   "name": "Hearthhold",
+   "biome": "frost",
+   "light": 50,
+   "dark": 5,
+   "about": "One great fire that everyone shares. Warmth is everything.",
+   "inn": 9,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 11
+    },
+    {
+     "kind": "food",
+     "id": "cloudpeach",
+     "price": 14
+    },
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 10
+    }
+   ],
+   "people": [
+    {
+     "id": "gerda",
+     "name": "Gerda",
+     "job": "elder",
+     "color": "#c97a4a",
+     "lines": {
+      "like": "Come in to the fire. Closest seat is yours.",
+      "neutral": "There is room at the fire. There is always room.",
+      "hate": "You may warm your hands. Then you go."
+     },
+     "info": "Finish the Frostcap Rim adventure and the pass to Thunder Mesa opens. Look for its arched door off the road."
+    },
+    {
+     "id": "olan",
+     "name": "Olan",
+     "job": "smith",
+     "color": "#8a6a5a",
+     "lines": {
+      "like": "I will shoe your boots for ice. No charge.",
+      "neutral": "Keep the door shut. The heat gets out.",
+      "hate": "You let the cold in."
+     },
+     "info": "A Rime Roller never stops. Its ice slows you. Hailspitters shoot. Come at them from the side."
+    },
+    {
+     "id": "suvi",
+     "name": "Suvi",
+     "job": "child",
+     "color": "#e0a070",
+     "lines": {
+      "like": "I made a snow you! It has your pointy bit!",
+      "neutral": "I can slide all the way to the well.",
+      "hate": "My snowman is nicer than you."
+     }
+    },
+    {
+     "id": "hearthhold_inn",
+     "name": "Embla",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "The good room is yours. Extra blanket on the bed.",
+      "neutral": "A bed is a bed. Coin first.",
+      "hate": "You pay more and you sleep by the door."
+     },
+     "info": "Whitewake is the other village in Frostcap Rim. They hate Lumi and like Morrow."
+    },
+    {
+     "id": "hearthhold_shop",
+     "name": "Torv",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "For you, the good stock from the back.",
+      "neutral": "Prices are on the board.",
+      "hate": "Buy something or move along."
+     }
+    }
+   ]
+  },
+  {
+   "id": "whitewake",
+   "name": "Whitewake",
+   "biome": "frost",
+   "light": -45,
+   "dark": 50,
+   "about": "Snow hunters half-blinded by glare. They travel at night.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "tidemelon",
+     "price": 13
+    },
+    {
+     "kind": "food",
+     "id": "brainroot",
+     "price": 10
+    }
+   ],
+   "people": [
+    {
+     "id": "ivar",
+     "name": "Ivar",
+     "job": "elder",
+     "color": "#5a6a8a",
+     "lines": {
+      "like": "Good hunting dark. You bring it like a cloak.",
+      "neutral": "We sleep by day and walk by night.",
+      "hate": "My eyes. Take that glare away from here."
+     },
+     "info": "Finish the Frostcap Rim adventure and the pass to Thunder Mesa opens. Look for its arched door off the road."
+    },
+    {
+     "id": "frey",
+     "name": "Frey",
+     "job": "guard",
+     "color": "#4a5a7a",
+     "lines": {
+      "like": "Night watch with you is no watch at all. Easy.",
+      "neutral": "Tracks say you came alone. Good.",
+      "hate": "I heard you coming a mile off. I wish I had not."
+     },
+     "info": "The cold around a Chillcap slows you. Bolt it from far away. A Rime Roller never stops. Its ice slows you."
+    },
+    {
+     "id": "tuuli",
+     "name": "Tuuli",
+     "job": "farmer",
+     "color": "#7a8aa0",
+     "lines": {
+      "like": "Smoked fish. The thick cut, for a friend.",
+      "neutral": "Fish keeps in the snow. So do grudges.",
+      "hate": "Nothing for you. The fish said so."
+     }
+    },
+    {
+     "id": "whitewake_inn",
+     "name": "Hallan",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Sit! The stew is fresh and the fire is high.",
+      "neutral": "Stew and a bed. Nothing fancy.",
+      "hate": "Wipe your feet. Better yet, stay outside."
+     },
+     "info": "Hearthhold is the other village in Frostcap Rim. They like Lumi and do not mind Morrow."
+    },
+    {
+     "id": "whitewake_shop",
+     "name": "Rime",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Your coin goes further here, friend.",
+      "neutral": "Fresh today. Mostly.",
+      "hate": "The price just went up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "stormrest",
+   "name": "Stormrest",
+   "biome": "mesa",
+   "light": 5,
+   "dark": -45,
+   "about": "Storm-watchers who fear the dark between lightning flashes.",
+   "inn": 9,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 11
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 38
+    }
+   ],
+   "people": [
+    {
+     "id": "tamar",
+     "name": "Tamar",
+     "job": "elder",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "You walked the storm and came back. Sit. Tell it.",
+      "neutral": "Count after the flash. That is how far it is.",
+      "hate": "You are the dark between the flashes. We do not like it."
+     },
+     "info": "Finish the Thunder Mesa adventure and the pass to Dust Hollow opens. Look for its arched door off the road."
+    },
+    {
+     "id": "reeve",
+     "name": "Reeve",
+     "job": "guard",
+     "color": "#6a6a7a",
+     "lines": {
+      "like": "Good to have steady eyes on the sky with me.",
+      "neutral": "Storm from the west tonight. Again.",
+      "hate": "I watch the sky. Now I have to watch you too."
+     },
+     "info": "A Flicker pops up beside you. Keep your attack ready. A Stormcaller's lightning lands where the ring appears. Step out of it."
+    },
+    {
+     "id": "dot",
+     "name": "Dot",
+     "job": "child",
+     "color": "#b0a0d0",
+     "lines": {
+      "like": "I counted to nine after a flash once! With you I am not scared.",
+      "neutral": "Thunder is just the sky being grumpy.",
+      "hate": "You make it go dark. Stop it."
+     }
+    },
+    {
+     "id": "stormrest_inn",
+     "name": "Gale",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Friends of Stormrest sleep well here.",
+      "neutral": "Travellers welcome, more or less.",
+      "hate": "I serve anyone. I do not have to smile."
+     },
+     "info": "Thunderhame is the other village in Thunder Mesa. They hate Lumi and do not mind Morrow."
+    },
+    {
+     "id": "stormrest_shop",
+     "name": "Petra",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Take your time. I saved you the best.",
+      "neutral": "Look with your eyes, not your hands.",
+      "hate": "Coins on the counter, where I can see them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "thunderhame",
+   "name": "Thunderhame",
+   "biome": "mesa",
+   "light": -45,
+   "dark": 5,
+   "about": "Drum-makers who say bright things draw the lightning.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 12
+    }
+   ],
+   "people": [
+    {
+     "id": "bodhan",
+     "name": "Bodhan",
+     "job": "elder",
+     "color": "#6a4a3a",
+     "lines": {
+      "like": "You kept low and quiet. The mesa thanks you.",
+      "neutral": "We drum so the thunder knows we are not afraid.",
+      "hate": "Bright thing! You will call the lightning down on us!"
+     },
+     "info": "Finish the Thunder Mesa adventure and the pass to Dust Hollow opens. Look for its arched door off the road."
+    },
+    {
+     "id": "karsa",
+     "name": "Karsa",
+     "job": "smith",
+     "color": "#8a5a3a",
+     "lines": {
+      "like": "I will stretch you a drum. A small one. A good one.",
+      "neutral": "Hide, hoop, cord. A drum is simple. A good one is not.",
+      "hate": "Dim yourself or get off the mesa."
+     },
+     "info": "Hit a Spark Beetle right after it zaps, while it is dim. A Flicker pops up beside you. Keep your attack ready."
+    },
+    {
+     "id": "mull",
+     "name": "Mull",
+     "job": "farmer",
+     "color": "#7a6a4a",
+     "lines": {
+      "like": "Share my shelter when the storm comes.",
+      "neutral": "Everything up here is nailed down. Twice.",
+      "hate": "There is no shelter for you here."
+     }
+    },
+    {
+     "id": "thunderhame_inn",
+     "name": "Tabor",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "The good room is yours. Extra blanket on the bed.",
+      "neutral": "A bed is a bed. Coin first.",
+      "hate": "You pay more and you sleep by the door."
+     },
+     "info": "Stormrest is the other village in Thunder Mesa. They do not mind Lumi and hate Morrow."
+    },
+    {
+     "id": "thunderhame_shop",
+     "name": "Flint",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "For you, the good stock from the back.",
+      "neutral": "Prices are on the board.",
+      "hate": "Buy something or move along."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lastwell",
+   "name": "Lastwell",
+   "biome": "dust",
+   "light": 0,
+   "dark": 0,
+   "about": "The only well for miles. It serves everyone, at a price.",
+   "inn": 12,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "tidemelon",
+     "price": 16
+    },
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 13
+    },
+    {
+     "kind": "food",
+     "id": "cloudpeach",
+     "price": 18
+    }
+   ],
+   "people": [
+    {
+     "id": "sennet",
+     "name": "Sennet",
+     "job": "elder",
+     "color": "#b08a4a",
+     "lines": {
+      "like": "Drink deep. Today the well is glad of you.",
+      "neutral": "Water is water. The price is the price.",
+      "hate": "The bucket is very heavy today. For you."
+     },
+     "info": "This is the end of the road. Finish Dust Hollow and you have seen every biome there is."
+    },
+    {
+     "id": "brisa",
+     "name": "Brisa",
+     "job": "farmer",
+     "color": "#c9a06a",
+     "lines": {
+      "like": "I saved you the cool water from the bottom.",
+      "neutral": "A cup is a coin. A bucket is ten.",
+      "hate": "The well is dry. For you it is dry."
+     },
+     "info": "A Dust Devil circles closer and closer. Hit it before it reaches you. A Burrower comes up under your feet. Step off, then hit it."
+    },
+    {
+     "id": "cob",
+     "name": "Cob",
+     "job": "guard",
+     "color": "#8a6a3a",
+     "lines": {
+      "like": "Nobody touches the well without my nod. You have it.",
+      "neutral": "Hands where I can see them near the well.",
+      "hate": "Three steps back from the well."
+     }
+    },
+    {
+     "id": "lastwell_inn",
+     "name": "Dusty",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Sit! The stew is fresh and the fire is high.",
+      "neutral": "Stew and a bed. Nothing fancy.",
+      "hate": "Wipe your feet. Better yet, stay outside."
+     },
+     "info": "Sablecross is the other village in Dust Hollow. They hate Lumi and hate Morrow."
+    },
+    {
+     "id": "lastwell_shop",
+     "name": "Amara",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Your coin goes further here, friend.",
+      "neutral": "Fresh today. Mostly.",
+      "hate": "The price just went up."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sablecross",
+   "name": "Sablecross",
+   "biome": "dust",
+   "light": -40,
+   "dark": -40,
+   "about": "Caravan guards who trust no spirit. You earn them the hard way.",
+   "inn": 10,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 14
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 44
+    }
+   ],
+   "people": [
+    {
+     "id": "varro",
+     "name": "Varro",
+     "job": "elder",
+     "color": "#5a4a3a",
+     "lines": {
+      "like": "I did not think a spirit could earn a seat here. You did.",
+      "neutral": "Speak plain and be quick.",
+      "hate": "Spirits. Nothing but trouble. Move on."
+     },
+     "info": "This is the end of the road. Finish Dust Hollow and you have seen every biome there is."
+    },
+    {
+     "id": "rafe",
+     "name": "Rafe",
+     "job": "guard",
+     "color": "#4a4a4a",
+     "lines": {
+      "like": "You can walk the line with us any night.",
+      "neutral": "You are still here. Fine.",
+      "hate": "Hands off the wagons. Eyes off the wagons."
+     },
+     "info": "A Sand Skitter darts side to side. Wait until it is close. A Dust Devil circles closer and closer. Hit it before it reaches you."
+    },
+    {
+     "id": "kes",
+     "name": "Kes",
+     "job": "child",
+     "color": "#9a8a6a",
+     "lines": {
+      "like": "I told them you were all right! I told them first!",
+      "neutral": "I am going to guard a caravan when I am big.",
+      "hate": "I am not supposed to like you. So I do not."
+     }
+    },
+    {
+     "id": "sablecross_inn",
+     "name": "Scar",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "Friends of Sablecross sleep well here.",
+      "neutral": "Travellers welcome, more or less.",
+      "hate": "I serve anyone. I do not have to smile."
+     },
+     "info": "Lastwell is the other village in Dust Hollow. They do not mind Lumi and do not mind Morrow."
+    },
+    {
+     "id": "sablecross_shop",
+     "name": "Juno",
+     "job": "merchant",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Take your time. I saved you the best.",
+      "neutral": "Look with your eyes, not your hands.",
+      "hate": "Coins on the counter, where I can see them."
+     }
     }
    ]
   }
@@ -442,6 +1951,526 @@
    },
    "reward": {
     "coins": 40
+   }
+  },
+  {
+   "id": "mg_webs",
+   "village": "mossgate",
+   "giver": "hesk",
+   "name": "Webs on the woodpile",
+   "text": "Beat 3 Webspinners in Whisper Woods.",
+   "kind": "defeat",
+   "target": "webspinner",
+   "n": 3,
+   "reward": {
+    "coins": 25
+   }
+  },
+  {
+   "id": "mg_coal",
+   "village": "mossgate",
+   "giver": "tamsin",
+   "name": "Charcoal for Larkhollow",
+   "text": "Carry a sack of charcoal to Bram, the farmer in Larkhollow.",
+   "kind": "deliver",
+   "to": "bram",
+   "toVillage": "larkhollow",
+   "please": {
+    "village": "larkhollow",
+    "amount": 5
+   },
+   "reward": {
+    "coins": 25
+   }
+  },
+  {
+   "id": "hc_rams",
+   "village": "highcairn",
+   "giver": "corin",
+   "name": "Rams in the fold",
+   "text": "Beat 3 Cragrams on Echo Ridge.",
+   "kind": "defeat",
+   "target": "cragram",
+   "n": 3,
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": "hc_beacon",
+   "village": "highcairn",
+   "giver": "ysolde",
+   "name": "Light the far beacon",
+   "text": "Finish the Echo Ridge adventure, north of the road. Offered only to a spirit Highcairn likes.",
+   "kind": "finish",
+   "target": "ridge",
+   "needsLike": true,
+   "reward": {
+    "coins": 40,
+    "item": "goat",
+    "count": 1
+   }
+  },
+  {
+   "id": "gw_rays",
+   "village": "glasswater",
+   "giver": "fenna",
+   "name": "Rays in the shallows",
+   "text": "Beat 4 Ripple Rays at Crystal Lake.",
+   "kind": "defeat",
+   "target": "rippleray",
+   "n": 4,
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": "gw_seal",
+   "village": "glasswater",
+   "giver": "aurel",
+   "name": "A seal for the pier",
+   "text": "Bring Aurel a Tide Seal. Ripple Rays and Rubble Crabs sometimes leave one.",
+   "kind": "bring",
+   "target": "seal",
+   "n": 1,
+   "reward": {
+    "coins": 40,
+    "keepsake": "chime"
+   }
+  },
+  {
+   "id": "rm_night",
+   "village": "reedmere",
+   "giver": "dace",
+   "name": "The night catch",
+   "text": "Beat 2 Lanternjaws. Only the shadow spirit may take this job. Glasswater will not like it.",
+   "kind": "defeat",
+   "target": "lanternjaw",
+   "n": 2,
+   "spirit": "dark",
+   "anger": {
+    "village": "glasswater",
+    "amount": 10
+   },
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "rm_eels",
+   "village": "reedmere",
+   "giver": "nonna",
+   "name": "Eels for Glasswater",
+   "text": "Carry a basket of eels to Fenna, the glassblower in Glasswater.",
+   "kind": "deliver",
+   "to": "fenna",
+   "toVillage": "glasswater",
+   "please": {
+    "village": "glasswater",
+    "amount": 5
+   },
+   "reward": {
+    "coins": 25
+   }
+  },
+  {
+   "id": "df_leap",
+   "village": "duskfen",
+   "giver": "quill",
+   "name": "Leapers on the causeway",
+   "text": "Beat 3 Bog Leapers in Twilight Marsh.",
+   "kind": "defeat",
+   "target": "bogleaper",
+   "n": 3,
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "df_swim",
+   "village": "duskfen",
+   "giver": "sable",
+   "name": "Something that swims",
+   "text": "Raise a creature into a full-grown swimmer in your garden, then tell Sable.",
+   "kind": "raise",
+   "target": "swim",
+   "reward": {
+    "coins": 30,
+    "item": "otter",
+    "count": 1
+   }
+  },
+  {
+   "id": "mb_lights",
+   "village": "mirebridge",
+   "giver": "fenwick",
+   "name": "Put out the lights",
+   "text": "Beat 4 Glimmer Wisps. Only the shadow spirit may take this job. Duskfen will not like it.",
+   "kind": "defeat",
+   "target": "wisp",
+   "n": 4,
+   "spirit": "dark",
+   "anger": {
+    "village": "duskfen",
+    "amount": 8
+   },
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "mb_fog",
+   "village": "mirebridge",
+   "giver": "grue",
+   "name": "Fog on the bridge",
+   "text": "Beat 2 Fog Lurkers. Offered only to a spirit Mirebridge likes.",
+   "kind": "defeat",
+   "target": "foglurker",
+   "n": 2,
+   "needsLike": true,
+   "reward": {
+    "coins": 35,
+    "item": "owl",
+    "count": 1
+   }
+  },
+  {
+   "id": "os_crabs",
+   "village": "oldstone",
+   "giver": "brock",
+   "name": "Crabs in the cellar",
+   "text": "Beat 3 Rubble Crabs in the Sunken Ruins.",
+   "kind": "defeat",
+   "target": "rubblecrab",
+   "n": 3,
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": "os_water",
+   "village": "oldstone",
+   "giver": "tessaly",
+   "name": "What the water left",
+   "text": "Finish the Sunken Ruins adventure and come back.",
+   "kind": "finish",
+   "target": "ruins",
+   "reward": {
+    "coins": 50,
+    "item": "seal",
+    "count": 1
+   }
+  },
+  {
+   "id": "db_bell",
+   "village": "drownbell",
+   "giver": "holt",
+   "name": "Silence the false bell",
+   "text": "Beat 2 Bellringers in the Sunken Ruins.",
+   "kind": "defeat",
+   "target": "bellringer",
+   "n": 2,
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "db_watch",
+   "village": "drownbell",
+   "giver": "cael",
+   "name": "A watcher at the door",
+   "text": "Beat 2 Stone Watchers. Only the shadow spirit may take this job.",
+   "kind": "defeat",
+   "target": "stonewatcher",
+   "n": 2,
+   "spirit": "dark",
+   "reward": {
+    "coins": 45
+   }
+  },
+  {
+   "id": "lr_geckos",
+   "village": "lanternreach",
+   "giver": "dunmore",
+   "name": "Geckos for the shafts",
+   "text": "Bring Dunmore 2 Moss Geckos. They eat the grubs that foul the lamps.",
+   "kind": "bring",
+   "target": "gecko",
+   "n": 2,
+   "reward": {
+    "coins": 30,
+    "keepsake": "lantern"
+   }
+  },
+  {
+   "id": "lr_caps",
+   "village": "lanternreach",
+   "giver": "pikka",
+   "name": "Blast Caps in the shaft",
+   "text": "Beat 3 Blast Caps in the Deep Caves. Back away when they flash.",
+   "kind": "defeat",
+   "target": "blastcap",
+   "n": 3,
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "uh_geodes",
+   "village": "underhollow",
+   "giver": "slate",
+   "name": "Geodes by the roost",
+   "text": "Beat 3 Geodes in the Deep Caves. Hit them while they are open.",
+   "kind": "defeat",
+   "target": "geode",
+   "n": 3,
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "uh_dim",
+   "village": "underhollow",
+   "giver": "noct",
+   "name": "Dim their lamps",
+   "text": "Carry a lamp snuffer to Dunmore in Lanternreach. Only the shadow spirit may carry it. Lanternreach will not like it.",
+   "kind": "deliver",
+   "to": "dunmore",
+   "toVillage": "lanternreach",
+   "spirit": "dark",
+   "anger": {
+    "village": "lanternreach",
+    "amount": 10
+   },
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "ef_slugs",
+   "village": "emberford",
+   "giver": "cinda",
+   "name": "Slugs at the forge",
+   "text": "Beat 3 Cinder Slugs in Emberwall Canyon.",
+   "kind": "defeat",
+   "target": "cinderslug",
+   "n": 3,
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "ef_thief",
+   "village": "emberford",
+   "giver": "hale",
+   "name": "Stolen takings",
+   "text": "Beat 2 Coin Snatchers in Emberwall Canyon.",
+   "kind": "defeat",
+   "target": "snatcher",
+   "n": 2,
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "rd_wall",
+   "village": "redmantle",
+   "giver": "solenne",
+   "name": "Up the Emberwall",
+   "text": "Finish the Emberwall Canyon adventure. Offered only to a spirit Redmantle likes.",
+   "kind": "finish",
+   "target": "canyon",
+   "needsLike": true,
+   "reward": {
+    "coins": 60,
+    "keepsake": "sunstone"
+   }
+  },
+  {
+   "id": "rd_fox",
+   "village": "redmantle",
+   "giver": "ochre",
+   "name": "A fox for the rim",
+   "text": "Bring Ochre an Ember Fox. Only the light spirit may take this job.",
+   "kind": "bring",
+   "target": "fox",
+   "n": 1,
+   "spirit": "light",
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "hh_roll",
+   "village": "hearthhold",
+   "giver": "olan",
+   "name": "Rollers on the path",
+   "text": "Beat 3 Rime Rollers on Frostcap Rim.",
+   "kind": "defeat",
+   "target": "rimeroller",
+   "n": 3,
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "hh_goat",
+   "village": "hearthhold",
+   "giver": "gerda",
+   "name": "A goat for the hearth",
+   "text": "Bring Gerda a Crag Goat.",
+   "kind": "bring",
+   "target": "goat",
+   "n": 1,
+   "reward": {
+    "coins": 35,
+    "item": "gripnut",
+    "count": 2
+   }
+  },
+  {
+   "id": "ww_hunt",
+   "village": "whitewake",
+   "giver": "frey",
+   "name": "Hunt by night",
+   "text": "Beat 3 Hailspitters. Only the shadow spirit may take this job.",
+   "kind": "defeat",
+   "target": "hailspitter",
+   "n": 3,
+   "spirit": "dark",
+   "reward": {
+    "coins": 45
+   }
+  },
+  {
+   "id": "ww_caps",
+   "village": "whitewake",
+   "giver": "tuuli",
+   "name": "Chillcaps for the larder",
+   "text": "Beat 3 Chillcaps on Frostcap Rim.",
+   "kind": "defeat",
+   "target": "chillcap",
+   "n": 3,
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "sr_call",
+   "village": "stormrest",
+   "giver": "reeve",
+   "name": "Callers on the mesa",
+   "text": "Beat 2 Stormcallers on Thunder Mesa.",
+   "kind": "defeat",
+   "target": "stormcaller",
+   "n": 2,
+   "reward": {
+    "coins": 45
+   }
+  },
+  {
+   "id": "sr_storm",
+   "village": "stormrest",
+   "giver": "tamar",
+   "name": "Through the storm",
+   "text": "Finish the Thunder Mesa adventure and come back.",
+   "kind": "finish",
+   "target": "mesa",
+   "reward": {
+    "coins": 60,
+    "item": "owl",
+    "count": 1
+   }
+  },
+  {
+   "id": "th_beet",
+   "village": "thunderhame",
+   "giver": "karsa",
+   "name": "Quiet the beetles",
+   "text": "Beat 3 Spark Beetles. Only the shadow spirit may take this job.",
+   "kind": "defeat",
+   "target": "sparkbeetle",
+   "n": 3,
+   "spirit": "dark",
+   "reward": {
+    "coins": 50
+   }
+  },
+  {
+   "id": "th_skins",
+   "village": "thunderhame",
+   "giver": "mull",
+   "name": "Drumskins",
+   "text": "Bring Mull 2 Meadow Hares.",
+   "kind": "bring",
+   "target": "hare",
+   "n": 2,
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "lw_devils",
+   "village": "lastwell",
+   "giver": "cob",
+   "name": "Devils at the well",
+   "text": "Beat 3 Dust Devils in Dust Hollow. Sablecross will think better of you too.",
+   "kind": "defeat",
+   "target": "dustdevil",
+   "n": 3,
+   "please": {
+    "village": "sablecross",
+    "amount": 15
+   },
+   "reward": {
+    "coins": 45
+   }
+  },
+  {
+   "id": "lw_water",
+   "village": "lastwell",
+   "giver": "brisa",
+   "name": "Water for the caravan",
+   "text": "Carry a water skin to Rafe, the guard in Sablecross. Sablecross will think better of you.",
+   "kind": "deliver",
+   "to": "rafe",
+   "toVillage": "sablecross",
+   "please": {
+    "village": "sablecross",
+    "amount": 15
+   },
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "sc_skit",
+   "village": "sablecross",
+   "giver": "rafe",
+   "name": "Skitters in the sacks",
+   "text": "Beat 4 Sand Skitters in Dust Hollow.",
+   "kind": "defeat",
+   "target": "sandskitter",
+   "n": 4,
+   "reward": {
+    "coins": 50,
+    "item": "fox",
+    "count": 1
+   }
+  },
+  {
+   "id": "sc_road",
+   "village": "sablecross",
+   "giver": "varro",
+   "name": "The long road",
+   "text": "Finish the Dust Hollow adventure. Offered only to a spirit Sablecross likes.",
+   "kind": "finish",
+   "target": "dust",
+   "needsLike": true,
+   "reward": {
+    "coins": 80,
+    "item": "owl",
+    "count": 1
    }
   }
  ]

@@ -1,182 +1,197 @@
 {
-  "lake": {
-    "name": "Crystal Lake",
-    "colors": {
-      "grass": "#8fe0c8",
-      "grassAlt": "#7fd4bb",
-      "path": "#f2f0d8",
-      "water": "#6fd0ff",
-      "waterAlt": "#a5e6ff",
-      "wall": "#b9c8e8",
-      "wallTop": "#e4ecff",
-      "tree": "#7de0d0",
-      "trunk": "#8a7fb0",
-      "flower": "#ffffff"
-    }
-  },
-  "ruins": {
-    "name": "Sunken Ruins",
-    "colors": {
-      "grass": "#3c4a52",
-      "grassAlt": "#35424a",
-      "path": "#5a5a52",
-      "water": "#1f3f4a",
-      "waterAlt": "#2b5563",
-      "wall": "#2a2a36",
-      "wallTop": "#44445a",
-      "tree": "#2f4a3a",
-      "trunk": "#2a2018",
-      "flower": "#7de0a0"
-    }
-  },
-  "twilight": {
-    "name": "Twilight Marsh",
-    "colors": {
-      "grass": "#6a5a8a",
-      "grassAlt": "#5f507e",
-      "path": "#9a86a8",
-      "water": "#4a4a9a",
-      "waterAlt": "#6a6ac0",
-      "wall": "#4a3d66",
-      "wallTop": "#6e5c94",
-      "tree": "#c77fb0",
-      "trunk": "#4a3050",
-      "flower": "#ffd9a0"
-    }
-  },
-  "redrock": {
-    "name": "Red rock canyon",
-    "colors": {
-      "grass": "#d98a52",
-      "grassAlt": "#d0814a",
-      "path": "#f0c28a",
-      "water": "#2fa8a0",
-      "waterAlt": "#9fe6dc",
-      "wall": "#9c3d24",
-      "wallTop": "#c75a34",
-      "tree": "#5f8a4a",
-      "trunk": "#6b3a22",
-      "flower": "#ffd36a"
-    }
-  },
-  "snow": {
-    "name": "Snowy rim",
-    "colors": {
-      "grass": "#e8f1f8",
-      "grassAlt": "#dde9f3",
-      "path": "#c9d8e6",
-      "water": "#7fb7e6",
-      "waterAlt": "#d6ecff",
-      "wall": "#7f95b3",
-      "wallTop": "#b7c8de",
-      "tree": "#4f7f86",
-      "trunk": "#5a4a42",
-      "flower": "#9fd0ff"
-    }
-  },
-  "storm": {
-    "name": "Storm mesa",
-    "colors": {
-      "grass": "#8a6a52",
-      "grassAlt": "#816249",
-      "path": "#a88a6a",
-      "water": "#2f5f8f",
-      "waterAlt": "#7fa8d0",
-      "wall": "#4a3340",
-      "wallTop": "#6b4a5a",
-      "tree": "#3f5a48",
-      "trunk": "#3a2a22",
-      "flower": "#ffe14a"
-    }
-  },
-  "dustbowl": {
-    "name": "Dust hollow",
-    "colors": {
-      "grass": "#c9a070",
-      "grassAlt": "#c09766",
-      "path": "#ddb98a",
-      "water": "#6a8f7a",
-      "waterAlt": "#a8c7b0",
-      "wall": "#7a4a2e",
-      "wallTop": "#9c6540",
-      "tree": "#7a7a4a",
-      "trunk": "#5a3a22",
-      "flower": "#e86a3a"
-    }
-  },
-  "skygarden": {
-    "name": "Sky garden",
-    "colors": {
-      "grass": "#eaf4ff",
-      "grassAlt": "#dfeeff",
-      "path": "#ffe9a8",
-      "water": "#8fc4ff",
-      "waterAlt": "#ffffff",
-      "wall": "#f0cf7a",
-      "wallTop": "#fff0c0",
-      "tree": "#ffc6e4",
-      "trunk": "#c9a070",
-      "flower": "#ffb3d9"
-    }
-  },
-  "cavegarden": {
-    "name": "Hollow garden",
-    "colors": {
-      "grass": "#4a4458",
-      "grassAlt": "#443e52",
-      "path": "#6a6278",
-      "water": "#2a5a7a",
-      "waterAlt": "#5fb8d8",
-      "wall": "#2a2533",
-      "wallTop": "#3f384c",
-      "tree": "#8a5ad0",
-      "trunk": "#2a2030",
-      "flower": "#b07cff"
-    }
-  },
-  "beach": {
-    "name": "Beach",
-    "colors": {
-      "grass": "#f0dca0",
-      "grassAlt": "#ead496",
-      "path": "#d9b36c",
-      "water": "#3fb0d8",
-      "waterAlt": "#c8f0ff",
-      "wall": "#c9a070",
-      "wallTop": "#e0bd8a",
-      "tree": "#3f9a5a",
-      "trunk": "#8a6a3a",
-      "flower": "#ff8a6a"
-    }
-  },
-  "hollow": {
-    "name": "Batwing hollow",
-    "colors": {
-      "grass": "#4a4458",
-      "grassAlt": "#443e52",
-      "path": "#6a6278",
-      "water": "#2a5a7a",
-      "waterAlt": "#5fb8d8",
-      "wall": "#2a2533",
-      "wallTop": "#3f384c",
-      "tree": "#8a5ad0",
-      "trunk": "#2a2030",
-      "flower": "#b07cff"
-    }
-  },
-  "highland": {
-    "name": "Highland ridge",
-    "colors": {
-      "grass": "#b7c29a",
-      "grassAlt": "#aab78d",
-      "path": "#c9b48a",
-      "water": "#6fa8c9",
-      "waterAlt": "#cfe6f2",
-      "wall": "#77705f",
-      "wallTop": "#a39a84",
-      "tree": "#5f7f4a",
-      "trunk": "#5a4a3a",
-      "flower": "#e6d27a"
-    }
+ "lake": {
+  "name": "Crystal Lake",
+  "colors": {
+   "grass": "#8fe0c8",
+   "grassAlt": "#7fd4bb",
+   "path": "#f2f0d8",
+   "water": "#6fd0ff",
+   "waterAlt": "#a5e6ff",
+   "wall": "#b9c8e8",
+   "wallTop": "#e4ecff",
+   "tree": "#7de0d0",
+   "trunk": "#8a7fb0",
+   "flower": "#ffffff"
   }
+ },
+ "ruins": {
+  "name": "Sunken Ruins",
+  "colors": {
+   "grass": "#3c4a52",
+   "grassAlt": "#35424a",
+   "path": "#5a5a52",
+   "water": "#1f3f4a",
+   "waterAlt": "#2b5563",
+   "wall": "#2a2a36",
+   "wallTop": "#44445a",
+   "tree": "#2f4a3a",
+   "trunk": "#2a2018",
+   "flower": "#7de0a0"
+  }
+ },
+ "twilight": {
+  "name": "Twilight Marsh",
+  "colors": {
+   "grass": "#6a5a8a",
+   "grassAlt": "#5f507e",
+   "path": "#9a86a8",
+   "water": "#4a4a9a",
+   "waterAlt": "#6a6ac0",
+   "wall": "#4a3d66",
+   "wallTop": "#6e5c94",
+   "tree": "#c77fb0",
+   "trunk": "#4a3050",
+   "flower": "#ffd9a0"
+  }
+ },
+ "redrock": {
+  "name": "Red rock canyon",
+  "colors": {
+   "grass": "#d98a52",
+   "grassAlt": "#d0814a",
+   "path": "#f0c28a",
+   "water": "#2fa8a0",
+   "waterAlt": "#9fe6dc",
+   "wall": "#9c3d24",
+   "wallTop": "#c75a34",
+   "tree": "#5f8a4a",
+   "trunk": "#6b3a22",
+   "flower": "#ffd36a"
+  }
+ },
+ "snow": {
+  "name": "Snowy rim",
+  "colors": {
+   "grass": "#e8f1f8",
+   "grassAlt": "#dde9f3",
+   "path": "#c9d8e6",
+   "water": "#7fb7e6",
+   "waterAlt": "#d6ecff",
+   "wall": "#7f95b3",
+   "wallTop": "#b7c8de",
+   "tree": "#4f7f86",
+   "trunk": "#5a4a42",
+   "flower": "#9fd0ff"
+  }
+ },
+ "storm": {
+  "name": "Storm mesa",
+  "colors": {
+   "grass": "#8a6a52",
+   "grassAlt": "#816249",
+   "path": "#a88a6a",
+   "water": "#2f5f8f",
+   "waterAlt": "#7fa8d0",
+   "wall": "#4a3340",
+   "wallTop": "#6b4a5a",
+   "tree": "#3f5a48",
+   "trunk": "#3a2a22",
+   "flower": "#ffe14a"
+  }
+ },
+ "dustbowl": {
+  "name": "Dust hollow",
+  "colors": {
+   "grass": "#c9a070",
+   "grassAlt": "#c09766",
+   "path": "#ddb98a",
+   "water": "#6a8f7a",
+   "waterAlt": "#a8c7b0",
+   "wall": "#7a4a2e",
+   "wallTop": "#9c6540",
+   "tree": "#7a7a4a",
+   "trunk": "#5a3a22",
+   "flower": "#e86a3a"
+  }
+ },
+ "skygarden": {
+  "name": "Sky garden",
+  "colors": {
+   "grass": "#eaf4ff",
+   "grassAlt": "#dfeeff",
+   "path": "#ffe9a8",
+   "water": "#8fc4ff",
+   "waterAlt": "#ffffff",
+   "wall": "#f0cf7a",
+   "wallTop": "#fff0c0",
+   "tree": "#ffc6e4",
+   "trunk": "#c9a070",
+   "flower": "#ffb3d9"
+  }
+ },
+ "cavegarden": {
+  "name": "Hollow garden",
+  "colors": {
+   "grass": "#4a4458",
+   "grassAlt": "#443e52",
+   "path": "#6a6278",
+   "water": "#2a5a7a",
+   "waterAlt": "#5fb8d8",
+   "wall": "#2a2533",
+   "wallTop": "#3f384c",
+   "tree": "#8a5ad0",
+   "trunk": "#2a2030",
+   "flower": "#b07cff"
+  }
+ },
+ "beach": {
+  "name": "Beach",
+  "colors": {
+   "grass": "#f0dca0",
+   "grassAlt": "#ead496",
+   "path": "#d9b36c",
+   "water": "#3fb0d8",
+   "waterAlt": "#c8f0ff",
+   "wall": "#c9a070",
+   "wallTop": "#e0bd8a",
+   "tree": "#3f9a5a",
+   "trunk": "#8a6a3a",
+   "flower": "#ff8a6a"
+  }
+ },
+ "hollow": {
+  "name": "Batwing hollow",
+  "colors": {
+   "grass": "#4a4458",
+   "grassAlt": "#443e52",
+   "path": "#6a6278",
+   "water": "#2a5a7a",
+   "waterAlt": "#5fb8d8",
+   "wall": "#2a2533",
+   "wallTop": "#3f384c",
+   "tree": "#8a5ad0",
+   "trunk": "#2a2030",
+   "flower": "#b07cff"
+  }
+ },
+ "highland": {
+  "name": "Highland ridge",
+  "colors": {
+   "grass": "#b7c29a",
+   "grassAlt": "#aab78d",
+   "path": "#c9b48a",
+   "water": "#6fa8c9",
+   "waterAlt": "#cfe6f2",
+   "wall": "#77705f",
+   "wallTop": "#a39a84",
+   "tree": "#5f7f4a",
+   "trunk": "#5a4a3a",
+   "flower": "#e6d27a"
+  }
+ },
+ "indoors": {
+  "name": "Indoors",
+  "colors": {
+   "grass": "#b98a5a",
+   "grassAlt": "#b08252",
+   "path": "#c79a66",
+   "water": "#6fa8c9",
+   "waterAlt": "#cfe6f2",
+   "wall": "#6b4a2e",
+   "wallTop": "#8a6540",
+   "tree": "#5f7f4a",
+   "trunk": "#5a4a3a",
+   "flower": "#e6d27a"
+  }
+ }
 }
