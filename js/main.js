@@ -73,6 +73,13 @@ function treeLook(t) {
 const powerDef = id => (D.items.powers || []).find(q => q.id === id);
 const CS = () => (D.balance.look || {}).creatureSize || 1; // how big creatures are drawn
 function addCoins(n) { save.coins = (save.coins || 0) + n; if (scene && scene.run) scene.run.coins = (scene.run.coins || 0) + n; }
+// The weather where you stand. In the open world each biome has its own; a village shelters you from the kinds that push or hurt.
+function weatherNow(effects) {
+  if (!scene || scene.kind !== 'level') return null;
+  if (!scene.map.world) return scene.map.weather || null;
+  const b = WD().biomes.find(q => q.id === scene.bio), w = (b && b.weather) || null;
+  return effects && scene.vil && WD().rules.villageShelter !== false ? null : w;
+}
 const WEATHER_TIP = { snow: 'Snow underfoot: once you are up to speed you slide. Short steps keep you steady.', storm: 'A storm: lightning lands where a ring appears. Step out of the ring.', sand: 'A sandstorm: you cannot see far, and gusts push you sideways.' };
 
 // ---------- sound (placeholder blips only; no music has been chosen) ----------
@@ -1174,7 +1181,7 @@ function updateWorld(dt) {
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
   if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; }
-  const wz = lvl && !scene.side ? scene.map.weather : null, WB = D.balance.weather;
+  const wz = lvl && !scene.side ? weatherNow(true) : null, WB = D.balance.weather;
   if (scene.side) { if (updateSide(dt, sp)) return; } else {
   let mx = input.x * sp, my = input.y * sp;
   if (wz === 'snow') {
@@ -1359,7 +1366,7 @@ function updateWorld(dt) {
   }
   if (wz === 'storm' || scene.strikes.length) {
     if (wz === 'storm') scene.stT -= dt;
-    if (scene.stT <= 0) { scene.stT = WB.lightningEvery * (0.7 + Math.random() * 0.6); scene.strikes.push({ x: p.x + (Math.random() - 0.5) * 90, y: p.y - 7 + (Math.random() - 0.5) * 70, t: WB.lightningWarn }); }
+    if (scene.stT <= 0) { scene.stT = WB.lightningEvery * (0.7 + Math.random() * 0.6) * (scene.map.world ? WD().rules.worldStormSlow || 1.8 : 1); scene.strikes.push({ x: p.x + (Math.random() - 0.5) * 90, y: p.y - 7 + (Math.random() - 0.5) * 70, t: WB.lightningWarn }); }
     for (const st of scene.strikes) {
       st.t -= dt;
       if (st.t <= 0 && !st.done) {
@@ -1705,7 +1712,7 @@ function worldTick() {
   const vz = (scene.map.villages || []).find(v => tx >= v.x0 && tx <= v.x1 && ty >= v.y0 && ty <= v.y1), id = vz ? vz.id : null;
   if (id !== scene.vil) { scene.vil = id; updateHud(); const v = id && villageDef(id); if (v) toast(`${v.name}: ${feelLine(v)}.`, 3600); }
   const z = (scene.map.zones || []).find(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1), b = z && WD().biomes.find(q => q.id === z.biome);
-  if (b && b.id !== scene.bio) { toast(b.name, 2200); scene.bio = b.id; }
+  if (b && b.id !== scene.bio) { toast(b.name, 2200); scene.bio = b.id; scene.vx = scene.vy = 0; if (WEATHER_TIP[b.weather]) tipOnce('wx_' + b.weather, WEATHER_TIP[b.weather]); }
 }
 const besideObj = o => { for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { const x = o.x + dx, y = o.y + dy, ch = (D.maps.world.tiles[y] || '')[x]; if ('.,='.includes(ch) && !D.maps.world.objects.some(q => q.x === x && q.y === y && SOLID_OBJ.includes(q.type))) return { x, y }; } return { x: o.x, y: o.y + 1 }; };
 function gatePanel() {
@@ -2431,18 +2438,26 @@ function renderWorld(dt) {
   V3cur = null;
   ctx.restore();
   // weather, drawn over the whole screen
-  const wz = scene.kind === 'level' ? scene.map.weather : null;
+  const wz = weatherNow(false), calm = scene.map.world && scene.vil; // in a village the storm and the sand ease off
+  const flecks = (n, col, fn) => { ctx.fillStyle = col; for (let i = 0; i < n; i++) fn(i); };
+  if (wz === 'leaves') flecks(16, 'rgba(214,150,60,0.8)', i => { const fx = ((i * 97.1 + time * (14 + i % 4 * 5)) % (W + 20)) - 10, fy = (i * 61.7 + time * (9 + i % 3 * 5) + Math.sin(time * 1.6 + i) * 9) % H; ctx.save(); ctx.translate(fx, fy); ctx.rotate(time * 2 + i); ctx.beginPath(); ctx.ellipse(0, 0, 2.4, 1.1, 0, 0, 6.283); ctx.fill(); ctx.restore(); });
+  else if (wz === 'wind') { ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 12; i++) { const fx = ((i * 131.3 + time * (150 + i % 3 * 50)) % (W + 80)) - 40, fy = (i * 47.9 + Math.sin(time * 0.7 + i) * 6 + H) % H, l = 14 + i % 4 * 6; ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + l / 2, fy - 2, fx + l, fy); } ctx.stroke(); }
+  else if (wz === 'rain') { ctx.fillStyle = 'rgba(40,60,90,0.10)'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(200,225,255,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = 0; i < 46; i++) { const fx = ((i * 71.3 - time * 40) % W + W) % W, fy = (i * 37.9 + time * 330) % H; ctx.moveTo(fx, fy); ctx.lineTo(fx - 1.5, fy + 7); } ctx.stroke(); }
+  else if (wz === 'mist') { for (let i = 0; i < 5; i++) { const fx = ((i * 173 + time * (5 + i * 2)) % (W + 240)) - 120, fy = 70 + i * 42 + Math.sin(time * 0.3 + i) * 8, gr = ctx.createRadialGradient(fx, fy, 4, fx, fy, 120); gr.addColorStop(0, 'rgba(215,205,235,0.22)'); gr.addColorStop(1, 'rgba(215,205,235,0)'); ctx.fillStyle = gr; ctx.fillRect(fx - 120, fy - 60, 240, 120); }
+    flecks(9, '#f2ffb0', i => { const fx = (i * 113.7 + Math.sin(time * 0.6 + i * 2) * 26 + W) % W, fy = (i * 67.3 + Math.cos(time * 0.5 + i) * 18 + H) % H; ctx.globalAlpha = 0.35 + 0.45 * Math.sin(time * 2.4 + i * 1.7) ** 2; ctx.beginPath(); ctx.arc(fx, fy, 1.3, 0, 6.283); ctx.fill(); }); ctx.globalAlpha = 1; }
+  else if (wz === 'motes') { flecks(18, '#a8e8ff', i => { const fx = (i * 89.3 + Math.sin(time * 0.4 + i) * 14 + W) % W, fy = ((i * 53.1 - time * (4 + i % 3 * 3)) % H + H) % H; ctx.globalAlpha = 0.25 + 0.4 * Math.sin(time * 1.5 + i) ** 2; ctx.beginPath(); ctx.arc(fx, fy, 1 + (i % 3) * 0.4, 0, 6.283); ctx.fill(); }); ctx.globalAlpha = 1; }
+  else if (wz === 'embers') { ctx.fillStyle = 'rgba(255,120,40,0.06)'; ctx.fillRect(0, 0, W, H); flecks(22, '#ffb04a', i => { const fx = (i * 101.9 + Math.sin(time * 1.1 + i) * 10 + time * 8 + W) % W, fy = ((i * 59.3 - time * (16 + i % 4 * 7)) % H + H) % H; ctx.globalAlpha = 0.4 + 0.5 * Math.sin(time * 3 + i) ** 2; ctx.fillRect(fx, fy, 1.6, 1.6); }); ctx.globalAlpha = 1; }
   if (wz === 'snow') {
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     for (let i = 0; i < 70; i++) { const fx = ((i * 97.13 + time * (6 + i % 4 * 3) + Math.sin(time * 0.8 + i) * 8) % W + W) % W, fy = (i * 53.7 + time * (22 + i % 5 * 7)) % H; ctx.beginPath(); ctx.arc(fx, fy, 0.8 + (i % 3) * 0.45, 0, 6.283); ctx.fill(); }
   } else if (wz === 'storm') {
-    ctx.fillStyle = 'rgba(18,22,60,0.24)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(18,22,60,${calm ? 0.12 : 0.24})`; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(190,210,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath();
     for (let i = 0; i < 60; i++) { const fx = ((i * 71.3 - time * 80) % W + W) % W, fy = (i * 37.9 + time * 430) % H; ctx.moveTo(fx, fy); ctx.lineTo(fx - 3, fy + 9); }
     ctx.stroke();
     if (scene.flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${clamp(scene.flashT / 0.12, 0, 1) * 0.5})`; ctx.fillRect(0, 0, W, H); }
   } else if (wz === 'sand') {
-    const G = scene.gust, sx = p.x - cx, sy = p.y - 12 - cy, sight = D.balance.weather.sandSight, soon = !G.on && G.t < 0.9;
+    const ps = V3 ? V3.f / (V3.camY - p.y) : 1, G = calm ? { on: false, t: 9, dir: 1 } : scene.gust, sx = V3 ? W / 2 + (p.x - V3.camX) * ps : p.x - cx, sy = V3 ? V3.hor + V3.h * ps - 12 * ps : p.y - 12 - cy, sight = D.balance.weather.sandSight * (scene.map.world ? (WD().rules.worldSandSight || 1.7) * (calm ? 1.6 : 1) : 1), soon = !G.on && G.t < 0.9;
     const gr = ctx.createRadialGradient(sx, sy, sight * 0.55, sx, sy, sight * 1.5); gr.addColorStop(0, 'rgba(170,120,70,0.10)'); gr.addColorStop(1, 'rgba(150,100,55,0.93)');
     ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = `rgba(255,225,170,${G.on ? 0.7 : soon ? 0.45 : 0.2})`; ctx.lineWidth = 1; ctx.beginPath();
