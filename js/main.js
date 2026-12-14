@@ -6,7 +6,7 @@ import { input, initInput, readMove, endFrame } from './input.js';
 
 const W = 480, H = 270, $ = id => document.getElementById(id);
 const cv = $('screen'), ctx = cv.getContext('2d');
-const FILES = ['styles', 'creatures', 'items', 'characters', 'maps', 'races', 'balance', 'enemies', 'adventures', 'themes', 'bosses'];
+const FILES = ['styles', 'creatures', 'items', 'characters', 'maps', 'races', 'balance', 'enemies', 'adventures', 'themes', 'bosses', 'world'];
 const D = {};
 const SAVE_KEY = 'creature-garden-save-v1';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -206,6 +206,7 @@ function enterMap(id, quiet, buddy, run) {
   setTheme((D.themes[m.theme] || {}).colors);
   for (const o of m.objects) {
     if (o.type === 'egg') { if (eggs <= 0) continue; eggs--; }
+    if (o.type === 'barrier' && save.best[o.needs]) continue; // the way is open once that adventure is finished
     if (o.type === 'keepsake' && (o.id in save.keeps || !keepDef(o.id))) continue;
     if (o.type === 'crystal' && (save.crystals[id + ':' + o.x + ',' + o.y] || save.hearts >= D.balance.hearts.maxExtra)) continue; // each heart crystal is found once // each keepsake is found once
     if (o.type === 'material' && Math.random() > ((D.balance.build || {}).materialChance ?? 1)) continue; // building materials are not always there
@@ -219,6 +220,7 @@ function enterMap(id, quiet, buddy, run) {
       if (CR.readyToEvolve(D, c)) c.cocoon = 3.5;
     }
   }
+  if (m.world) worldSetup();
   mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false;
   updateHud();
   if (!quiet) toast(adv ? `${adv.name}: ${m.name} (${adv.sections.indexOf(id) + 1} of ${adv.sections.length})` : m.name);
@@ -228,6 +230,8 @@ function enterMap(id, quiet, buddy, run) {
 function makeObj(o) {
   const c = { ...o, tx: o.x, ty: o.y, px: (o.x + 0.5) * TILE, py: (o.y + 0.5) * TILE };
   if (o.type === 'boss') { c.def = D.bosses[o.kind] || Object.values(D.bosses)[0]; c.hp = c.def.hp; c.armored = c.def.style !== 'eclipse'; c.cool = 1.5; c.n = 0; c.face = 'sun'; c.flipT = c.def.flipEvery || 6; c.state = 'fly'; c.hy0 = c.py; }
+  if (o.type === 'npc') c.pr = personDef(villageDef(o.village), o.person);
+  if (o.type === 'stone') c.lit = !!(save.stones || {})[o.id];
   if (o.type === 'enemy') {
     c.kind = o.kind || 'thornling'; c.def = D.enemies[c.kind] || Object.values(D.enemies)[0];
     c.hp = c.def.hp; c.hx = c.px; c.hy = c.py; c.shotT = c.def.shotEvery || 0;
@@ -246,7 +250,9 @@ function spawnEgg() {
 // Leaving an adventure. A trip that found something lets the creatures eat again.
 function leaveToGarden() {
   if (scene.found > 0 || (scene.run && scene.run.found > 0)) save.visit = (save.visit || 1) + 1;
-  enterMap('garden', true); persist();
+  const r = save.ret; // leaving an adventure you walked into puts you back outside its door
+  if (r && !scene.map.world && D.maps.world) { enterWorld(r.x, r.y, true); return; }
+  save.ret = null; enterMap('garden', true); persist();
 }
 function placeCreature(c) {
   for (let i = 0; i < 80; i++) {
@@ -268,7 +274,7 @@ function tileSolid(ch, forPlayer, overGap) {
   return false;
 }
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
-const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', ...OBSTACLES];
+const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
 const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[balancedBuddy() ? scene.bEl : buddyType()] || null : null;
 function solidObjAt(tx, ty) {
@@ -303,6 +309,7 @@ function updateHud() {
       (r ? `<div class="run">Score ${r.score} · ${fmtTime(r.time)} · Level ${scene.level} · Switches ${r.secSwitches}/${scene.free} · ${coins}</div>` : `<div class="run">${coins}</div>`) +
       (pw ? `<div class="run" style="color:${pw.color}">${pw.name}: ${scene.power.uses} use${scene.power.uses === 1 ? '' : 's'} left</div>` : '') +
       (r && a && a.next ? `<div class="meter" title="Time as the light spirit against time as the shadow spirit"><i style="width:${Math.round(100 * (r.lightT + 0.5) / (r.lightT + r.darkT + 1))}%"></i><b></b></div>` : '') : `<div class="run">${coins} coins</div>`;
+  if (scene && scene.vil && villageDef(scene.vil)) $('status').innerHTML += `<div class="run">${villageDef(scene.vil).name} ${MOOD_WORD[moodOf(villageDef(scene.vil))]} ${ch.name}</div>`;
   $('btnC').hidden = !lvl;
   const elm = lvl && buddyElement(); $('btnD').hidden = !elm; if (elm) $('btnD').textContent = elm.name;
   $('btnE').hidden = !pw; if (pw) $('btnE').textContent = pw.effect.name;
@@ -328,7 +335,7 @@ function switchChar() {
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo'].includes(o.type)) continue;
+    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier'].includes(o.type)) continue;
     const d = Math.hypot(o.px - px, o.py - py); if (d < bd) { bd = d; best = { kind: o.type, o, x: o.px, y: o.py - 16 }; }
   }
   if (scene.kind === 'garden') for (const c of here()) {
@@ -337,7 +344,7 @@ function nearest() {
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate' };
+const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -386,7 +393,7 @@ function hurt(src) {
   }
   if (scene.hearts <= 0) {
     leaveToGarden();
-    toast('Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
+    toast(scene.map.world || scene.kind === 'garden' ? 'Your spirit faded and woke up safe.' : 'Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
     return true;
   }
   if (scene.side) p.vy = -110;
@@ -496,12 +503,13 @@ function enemyBlocks(o, by, fx, fy) {
   const E = o.def;
   if (o.buried || o.hidden) return 'miss';
   if (o.cling) return 'cling';
+  if (E.act === 'mimic' && o.side && ((by === 'bolt' && o.side === 'light') || (by === 'strike' && o.side === 'dark'))) return 'mimic';
   if (by === 'strike' && E.only === 'bolt') return 'ghost';
   if (by === 'bolt' && E.only === 'strike') return 'proof';
   if (E.shield && by !== 'power') { let d = Math.abs(Math.atan2(fy - o.py, fx - o.px) - (o.fa || 0)) % 6.283; if (d > Math.PI) d = 6.283 - d; if (d < 1.15) return 'shield'; }
   return null;
 }
-const BLOCK_SAY = { ghost: E => `Strikes pass straight through the ${E.name}. The light spirit's bolt hurts it.`, shield: E => `The ${E.name}'s shield stops that. Get behind it.`, cling: E => `The ${E.name} holds tight to the ceiling. Hit it after it drops.`, proof: E => `Bolts glance off the ${E.name}. The shadow spirit's strike gets through.` };
+const BLOCK_SAY = { mimic: E => `The ${E.name} has copied your spirit, so that attack does nothing. Switch spirits and hit it before it copies you again.`, ghost: E => `Strikes pass straight through the ${E.name}. The light spirit's bolt hurts it.`, shield: E => `The ${E.name}'s shield stops that. Get behind it.`, cling: E => `The ${E.name} holds tight to the ceiling. Hit it after it drops.`, proof: E => `Bolts glance off the ${E.name}. The shadow spirit's strike gets through.` };
 // A beaten bad guy may leave an animal behind. Each kind has its own list; the first roll that lands wins.
 function dropAnimal(o, list) {
   let r = Math.random();
@@ -524,6 +532,7 @@ function damageEnemy(o, dmg, fx, fy, by = 'power') {
   if (o.hp <= 0) {
     o.gone = true; burst(o.px, o.py, o.def.color, 16); chime([330, 262]);
     if (scene.run) { scene.run.kills++; scene.run.score += o.def.points || 0; }
+    questKill(o.kind);
     const cn = (o.def.coins != null ? o.def.coins : D.balance.money.enemy) * (buddyAlign() === 'neutral' ? (D.balance.companion.neutralEnemyCoins ?? 2) : 1); addCoins(cn);
     if (o.loot > 0) { save.coins += o.loot; if (scene.run) scene.run.coins = (scene.run.coins || 0) + o.loot; }
     toast(o.loot > 0 ? `You got your ● ${o.loot} back, and ● ${cn} more.` : `${o.def.name} defeated. +${o.def.points || 0}${cn ? ' and ● ' + cn : ''}`, 1500);
@@ -654,6 +663,33 @@ const ACTS = {
     }
     if (Math.hypot(p.x - o.px, p.y - 8 - o.py) < 11 && canBite() && c.onPlayer) return hurt({ x: o.px, y: o.py });
     return false;
+  },
+  web(o, dt, c) { // leaves sticky webs behind it as it chases you
+    if (!o.chase) return undefined;
+    o.tm = (o.tm ?? 1) - dt;
+    if (o.tm <= 0) { o.tm = c.E.webEvery || 2.2; const w = makeObj({ type: 'web', x: Math.floor(o.px / TILE), y: Math.floor(o.py / TILE) }); w.px = o.px; w.py = o.py + 4; w.life = c.E.webTime || 7; w.slow = c.E.webSlow || 0.45; scene.objs.push(w); }
+    return undefined;
+  },
+  charge(o, dt, c) { // lowers its horns, then runs in a straight line. Step aside and it knocks itself silly on a wall
+    const E = c.E;
+    if (o.st === 'aim') { o.tm -= dt; if (o.tm <= 0) { o.st = 'run'; o.tm = E.chargeTime || 1.1; beep(160, 0.2, 'sawtooth', 0.05); } return false; }
+    if (o.st === 'run') {
+      o.tm -= dt; const v = (E.chargeSpeed || 190) * c.slow * dt; let ok = true;
+      for (let i = 0; i < 3 && ok; i++) ok = moveEnemy(o, o.cx * v / 3, o.cy * v / 3);
+      if (c.onPlayer && c.d < 15 && canBite()) { o.st = 'dazed'; o.tm = 0.7; return hurt({ x: o.px, y: o.py }); }
+      if (!ok) { o.st = 'dazed'; o.tm = E.dazeTime || 1.6; burst(o.px, o.py, '#ffffff', 8); beep(90, 0.2, 'square', 0.06); }
+      else if (o.tm <= 0) { o.st = 'dazed'; o.tm = 0.5; }
+      return false;
+    }
+    if (o.st === 'dazed') { o.tm -= dt; if (o.tm <= 0) o.st = ''; return false; }
+    if (!o.chase) return undefined;
+    if (c.d < 120) { o.st = 'aim'; o.tm = E.aimTime || 0.7; o.cx = scene.side ? (Math.sign(c.tx - o.px) || 1) : (c.tx - o.px) / c.d; o.cy = scene.side ? 0 : (c.ty - o.py) / c.d; if (!scene.ramSaid) { scene.ramSaid = true; toast(`The ${E.name} is about to charge. Step out of its line.`, 2800); } return false; }
+    return undefined;
+  },
+  mimic(o, dt, c) { // copies the spirit you are, a moment after you switch. Only the other spirit's attack hurts it
+    const sd = curChar().side; if (o.side == null) o.side = sd;
+    if (o.side !== sd) { o.ct = (o.ct ?? (c.E.copyTime || 1.4)) - dt; if (o.ct <= 0) { o.side = sd; o.ct = null; burst(o.px, o.py, curChar().glow, 8); } } else o.ct = null;
+    return undefined;
   },
   fog(o, dt, c) { // cannot be seen or hurt until the light spirit is close, or wind blows its fog away
     if (o.revealT > 0) o.revealT -= dt;
@@ -1011,7 +1047,9 @@ function updateWorld(dt) {
   if (input.bPressed) switchChar();
   scene.blockHit = false;
   const CO = D.balance.companion, C = D.balance.combat;
-  const sp = 74 * (curChar().speed || 1) * (buddyIs('run') ? CO.runSpeed : 1);
+  if (scene.webT > 0) scene.webT -= dt;
+  const sp = 74 * (curChar().speed || 1) * (buddyIs('run') ? CO.runSpeed : 1) * (scene.webT > 0 ? scene.webK || 0.45 : 1);
+  if (scene.map.world) worldTick();
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
   if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; }
@@ -1117,6 +1155,7 @@ function updateWorld(dt) {
           toast(`${pd.name}! Your attack becomes ${pd.attack.name} for ${pd.uses} uses. ${input.touch ? 'The new button' : 'The R key'} does ${pd.effect.name} (costs ${pd.effect.cost}).`, 5600); }
       }
     }
+    else if (o.type === 'web') { o.life -= dt; if (o.life <= 0) o.gone = true; else if (Math.hypot(o.px - p.x, o.py - (p.y - 3)) < 12) { scene.webT = 0.25; scene.webK = o.slow; if (!scene.webSaid) { scene.webSaid = true; toast('A sticky web! You move slowly until you are out of it.', 2600); } } }
     else if (o.type === 'key') { if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) { o.gone = true; scene.keys++; toast('You found a key.'); chime([880, 1175]); updateHud(); } }
     else if (o.type === 'enemy') {
       if (scene.shieldT > 0) {
@@ -1474,7 +1513,164 @@ function interact(n) {
   else if (n.kind === 'gtree') treePanel(n.o);
   else if (n.kind === 'dojo') karatePanel();
   else if (n.kind === 'swap') swapPanel();
+  else if (n.kind === 'worldgate') gatePanel();
+  else if (n.kind === 'wgate') { save.ret = null; enterMap('garden'); persist(); }
+  else if (n.kind === 'entrance') { const p = scene.player; save.ret = { x: Math.floor(p.x / TILE), y: Math.floor((p.y - 4) / TILE) }; portalPanel(n.o.adv); }
+  else if (n.kind === 'stone') stonePanel(n.o);
+  else if (n.kind === 'barrier') { const a = D.adventures.find(x => x.id === n.o.needs); toast(`The pass is shut. It opens when you finish ${a ? a.name : 'the adventure before it'}.`, 3200); }
+  else if (n.kind === 'npc') talkPanel(n.o);
+  else if (n.kind === 'inn') innPanel(villageDef(n.o.village));
+  else if (n.kind === 'stall') { const v = villageDef(n.o.village); if (v) shopPanel(v); }
 }
+
+// ---------- the wide world: biomes, villages, people and quests ----------
+const WD = () => D.world;
+const villageDef = id => WD().villages.find(v => v.id === id);
+const personDef = (v, id) => v && v.people.find(q => q.id === id);
+const questState = id => (save.quests = save.quests || {})[id];
+function feeling(v, side) { const r = (save.rep = save.rep || {})[v.id]; return clamp(r && r[side] != null ? r[side] : v[side] || 0, -100, 100); }
+function addFeeling(v, side, n) { const r = (save.rep = save.rep || {})[v.id] = save.rep[v.id] || {}; r[side] = clamp(feeling(v, side) + n, -100, 100); }
+const moodOf = (v, side = curChar().side) => { const f = feeling(v, side), R = WD().rules; return f >= R.like ? 'like' : f <= R.hate ? 'hate' : 'neutral'; };
+const MOOD_WORD = { like: 'likes', neutral: 'does not mind', hate: 'hates' };
+const signed = n => (n > 0 ? '+' : '') + n;
+const feelLine = v => D.characters.map(c => `${MOOD_WORD[moodOf(v, c.side)]} ${c.name} (${signed(feeling(v, c.side))})`).join(', ');
+const priceFor = (v, price) => Math.max(1, Math.round(price * ({ like: WD().rules.likePrice, hate: WD().rules.hatePrice }[moodOf(v)] || 1)));
+const spiritName = side => (D.characters.find(c => c.side === side) || {}).name || side;
+// Sets up the world map: each part takes its biome's look, and its biome's bad guys wander in.
+function worldSetup() {
+  const m = scene.map, bio = id => WD().biomes.find(b => b.id === id);
+  scene.zt = scene.tiles.map((r, y) => r.map((_, x) => { const z = (m.zones || []).find(z => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1); return z ? (bio(z.biome) || {}).theme || '' : ''; }));
+  const taken = new Set(scene.objs.map(o => o.tx + ',' + o.ty)), inV = (x, y) => (m.villages || []).some(v => x >= v.x0 - 2 && x <= v.x1 + 2 && y >= v.y0 - 2 && y <= v.y1 + 2);
+  for (const z of m.zones || []) {
+    const b = bio(z.biome); if (!b) continue;
+    const kinds = [...b.own, ...WD().common].filter(k => D.enemies[k] && !['drop', 'hop', 'geyser'].includes(D.enemies[k].act) && !D.enemies[k].hangs);
+    let n = kinds.length ? b.spawns || 0 : 0, tries = 500;
+    while (n > 0 && tries-- > 0) {
+      const x = z.x0 + Math.floor(Math.random() * (z.x1 - z.x0 + 1)), y = z.y0 + Math.floor(Math.random() * (z.y1 - z.y0 + 1));
+      if (!'.,'.includes(tileAt(x, y)) || taken.has(x + ',' + y) || inV(x, y)) continue;
+      taken.add(x + ',' + y); scene.objs.push(makeObj({ type: 'enemy', kind: pick(kinds), x, y })); n--;
+    }
+  }
+}
+function enterWorld(tx, ty, quiet) {
+  enterMap('world', true); const p = scene.player;
+  if (tx != null) { p.x = (tx + 0.5) * TILE; p.y = (ty + 0.85) * TILE; scene.bx = p.x - 12; scene.by = p.y; }
+  for (const o of scene.objs) if (o.type === 'enemy' && Math.hypot(o.px - p.x, o.py - p.y) < 7 * TILE) o.gone = true; // nothing waits right where you arrive
+  save.ret = null; persist(); if (!quiet) toast(scene.map.name);
+}
+// Each frame in the world: notice which village you are standing in.
+function worldTick() {
+  const p = scene.player, tx = Math.floor(p.x / TILE), ty = Math.floor((p.y - 4) / TILE);
+  const vz = (scene.map.villages || []).find(v => tx >= v.x0 && tx <= v.x1 && ty >= v.y0 && ty <= v.y1), id = vz ? vz.id : null;
+  if (id !== scene.vil) { scene.vil = id; updateHud(); const v = id && villageDef(id); if (v) toast(`${v.name}: ${feelLine(v)}.`, 3600); }
+  const z = (scene.map.zones || []).find(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1), b = z && WD().biomes.find(q => q.id === z.biome);
+  if (b && b.id !== scene.bio) { if (scene.bio) toast(b.name, 2000); scene.bio = b.id; }
+}
+const besideObj = o => { for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { const x = o.x + dx, y = o.y + dy, ch = (D.maps.world.tiles[y] || '')[x]; if ('.,='.includes(ch) && !D.maps.world.objects.some(q => q.x === x && q.y === y && SOLID_OBJ.includes(q.type))) return { x, y }; } return { x: o.x, y: o.y + 1 }; };
+function gatePanel() {
+  const stones = D.maps.world.objects.filter(o => o.type === 'stone' && (save.stones || {})[o.id]);
+  openPanel('The garden gate', `Beyond the gate lies the wide world: woods, a ridge, villages and the old adventures.<div class="dim">${stones.length ? 'You can also step straight to any portal stone you have touched.' : 'Touch a portal stone out there and you can travel straight to it from here.'}</div>`, [
+    { label: 'Walk out the gate', wide: true, fn: () => { closePanel(); enterWorld(); } },
+    ...stones.map(o => ({ label: `Travel to ${o.name}`, wide: true, fn: () => { closePanel(); const q = besideObj(o); enterWorld(q.x, q.y); } })),
+    { label: 'Stay' }]);
+}
+function stonePanel(o) {
+  save.stones = save.stones || {};
+  if (!save.stones[o.id]) { save.stones[o.id] = true; o.lit = true; persist(); chime([523, 784, 1047]); burst(o.px, o.py - 4, '#8fe6ff', 16); }
+  openPanel(`${o.name} portal stone`, 'The stone hums. It will take you home to the garden, and the garden gate can send you back here.', [
+    { label: 'Go to the garden', wide: true, fn: () => { closePanel(); save.ret = null; enterMap('garden'); persist(); } }, { label: 'Stay' }]);
+}
+function innPanel(v) {
+  if (!v) return; const price = priceFor(v, v.inn || 5), full = scene.hps.every(h => h >= scene.maxHearts);
+  openPanel(`The ${v.name} inn`, `A bed and a hot meal fill every heart, for both spirits.<div class="dim">${v.name} ${MOOD_WORD[moodOf(v)]} ${curChar().name}, so a night costs ● ${price}. You have ● ${save.coins}.</div>`, [
+    { label: full ? 'Your hearts are full' : `Rest · ● ${price}`, wide: true, disabled: full || save.coins < price, fn: () => { save.coins -= price; scene.hps = scene.hps.map(() => scene.maxHearts); persist(); closePanel(); chime([392, 523, 659]); updateHud(); toast('You wake rested, with every heart full.', 2400); } },
+    { label: 'Leave' }]);
+}
+// ----- quests -----
+const rewardText = q => { const r = q.reward || {}, it = r.item && itemById(r.item); return [r.coins ? `● ${r.coins}` : '', it ? `${it.name}${r.count > 1 ? ' ×' + r.count : ''}` : ''].filter(Boolean).join(' and ') || 'their thanks'; };
+function questClosed(q, v) {
+  const ch = curChar(), md = moodOf(v);
+  if (q.spirit && q.spirit !== ch.side) return `Only ${spiritName(q.spirit)} may take this. Switch spirits and ask again.`;
+  if (md === 'hate') return `${v.name} hates ${ch.name} and will not offer this.`;
+  if (q.needsLike && md !== 'like') return `Offered only to a spirit ${v.name} likes.`;
+  return '';
+}
+function questReady(q) {
+  const st = questState(q.id); if (!st || st.state !== 'active') return false;
+  if (q.kind === 'defeat') return st.n >= q.n;
+  if (q.kind === 'bring') return (save.bag[q.target] || 0) >= (q.n || 1);
+  if (q.kind === 'finish') return !!st.ok;
+  if (q.kind === 'raise') return save.creatures.some(c => c.stage === 'adult' && (c.form || '').split('_')[1] === q.target);
+  return q.kind === 'deliver';
+}
+function questProgress(q) {
+  const st = questState(q.id) || {}, it = itemById(q.target), tv = q.toVillage && villageDef(q.toVillage), tp = personDef(tv, q.to);
+  if (q.kind === 'defeat') return `${Math.min(st.n || 0, q.n)} of ${q.n} ${(D.enemies[q.target] || {}).name || ''}s beaten`;
+  if (q.kind === 'bring') return `${Math.min(save.bag[q.target] || 0, q.n || 1)} of ${q.n || 1} ${it ? it.name : ''} in your Bag`;
+  if (q.kind === 'finish') return st.ok ? 'Done. Go and tell them.' : 'Not finished yet';
+  if (q.kind === 'raise') return questReady(q) ? 'You have one. Go and tell them.' : `No full-grown ${CR.TYPE_NAMES[q.target] || q.target} creature yet`;
+  if (q.kind === 'deliver') return `Take it to ${tp ? tp.name : 'them'} in ${tv ? tv.name : 'the other village'}`;
+  return '';
+}
+function questKill(kind) {
+  if (!D.world) return;
+  for (const q of WD().quests) { const st = questState(q.id); if (q.kind !== 'defeat' || q.target !== kind || !st || st.state !== 'active' || st.n >= q.n || (q.spirit && q.spirit !== curChar().side)) continue; st.n++; if (st.n >= q.n) { const v = villageDef(q.village), g = personDef(v, q.giver); setTimeout(() => toast(`Quest ready: ${q.name}. Go back to ${g ? g.name : 'the giver'} in ${v ? v.name : 'the village'}.`, 3600), 1700); } persist(); }
+}
+function questFinish(advId) { if (!D.world) return; for (const q of WD().quests) { const st = questState(q.id); if (q.kind === 'finish' && q.target === advId && st && st.state === 'active') st.ok = true; } }
+function finishQuest(q) {
+  const st = questState(q.id), v = villageDef(q.village), R = WD().rules, r = q.reward || {}, ch = curChar();
+  if (q.kind === 'bring') { save.bag[q.target] -= q.n || 1; if (save.bag[q.target] <= 0) delete save.bag[q.target]; }
+  st.state = 'done';
+  if (r.coins) addCoins(r.coins);
+  if (r.item && itemById(r.item)) save.bag[r.item] = (save.bag[r.item] || 0) + (r.count || 1);
+  if (v) addFeeling(v, ch.side, R.questFeeling || 0);
+  const av = q.anger && villageDef(q.anger.village); if (av) for (const c of D.characters) addFeeling(av, c.side, -q.anger.amount);
+  persist(); closePanel(); chime([523, 659, 784, 1047]); updateHud();
+  toast(`Quest done: ${q.name}. You got ${rewardText(q)}.${v ? ` ${v.name} thinks better of ${ch.name}.` : ''}${av ? ` ${av.name} is angry.` : ''}`, 4600);
+}
+function offerQuest(q, v, o) {
+  const av = q.anger && villageDef(q.anger.village);
+  openPanel(q.name, `${q.text}<div style="margin-top:4px"><b>Reward: ${rewardText(q)}</b>, and ${v.name} will think better of ${curChar().name}.</div>${av ? `<div style="margin-top:4px"><b>Careful:</b> finishing this will anger ${av.name} (${signed(-q.anger.amount)} for both spirits).</div>` : ''}`, [
+    { label: 'Accept', fn: () => { save.quests[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Quests button shows what to do.`, 3200); } },
+    { label: 'Not now', fn: () => talkPanel(o) }]);
+}
+function talkPanel(o) {
+  const v = villageDef(o.village), pr = personDef(v, o.person); if (!pr) return;
+  const md = moodOf(v), ch = curChar(), btns = [], shut = md === 'hate' && pr.silent;
+  let line = pr.lines[md] || pr.lines.neutral || '…';
+  if (md !== 'hate' && WD().quests.some(q => q.giver === pr.id && q.village === v.id && (questState(q.id) || {}).state === 'done')) line = `You did right by us, ${ch.name}. ` + line;
+  if (shut) line = `${pr.name} pulls the hood low and turns away without a word.`;
+  else for (const q of WD().quests) {
+    const st = questState(q.id);
+    if (q.kind === 'deliver' && q.to === pr.id && st && st.state === 'active') { const wrong = q.spirit && q.spirit !== ch.side; btns.push({ label: `Hand over: ${q.name}<small>${wrong ? 'Only ' + spiritName(q.spirit) + ' carries it. Switch spirits.' : 'Reward: ' + rewardText(q)}</small>`, wide: true, disabled: !!wrong, fn: () => finishQuest(q) }); }
+    if (q.giver !== pr.id || q.village !== v.id || (st && st.state === 'done')) continue;
+    if (!st) { const why = questClosed(q, v); btns.push({ label: `Quest: ${q.name}<small>${why || q.text}</small>`, wide: true, disabled: !!why, fn: () => offerQuest(q, v, o) }); }
+    else { const ready = questReady(q) && q.kind !== 'deliver', wrong = q.spirit && q.spirit !== ch.side; btns.push({ label: `${ready && !wrong ? 'Finish' : 'In progress'}: ${q.name}<small>${ready && wrong ? 'Come back as ' + spiritName(q.spirit) + '.' : questProgress(q)}</small>`, wide: true, disabled: !ready || !!wrong, fn: () => finishQuest(q) }); }
+  }
+  btns.push({ label: 'Goodbye' });
+  openPanel(`${pr.name} the ${pr.job}`, `${line}<div class="dim">${v.name} ${feelLine(v)}.${shut ? ` Come back as the other spirit, or earn a better name here.` : ''}</div>`, btns);
+}
+// '!' over someone with a quest to give, '?' over someone you can finish one with
+function npcMark(o) {
+  const v = villageDef(o.village), pr = o.pr; if (!v || !pr || (moodOf(v) === 'hate' && pr.silent)) return '';
+  let mark = '';
+  for (const q of WD().quests) {
+    const st = questState(q.id), wrong = q.spirit && q.spirit !== curChar().side;
+    if (st && st.state === 'active' && !wrong && ((q.kind === 'deliver' && q.to === pr.id) || (q.kind !== 'deliver' && q.giver === pr.id && q.village === v.id && questReady(q)))) return '?';
+    if (!st && q.giver === pr.id && q.village === v.id && !questClosed(q, v)) mark = '!';
+  }
+  return mark;
+}
+function questLog() {
+  const Q = WD().quests, act = Q.filter(q => (questState(q.id) || {}).state === 'active'), done = Q.filter(q => (questState(q.id) || {}).state === 'done');
+  const row = q => { const v = villageDef(q.village), g = personDef(v, q.giver); return `<div style="margin-top:6px"><b>${q.name}</b> · from ${g ? g.name : '?'} in ${v ? v.name : '?'}${q.spirit ? ` · ${spiritName(q.spirit)} only` : ''}<div class="dim">${q.text}</div><div>${questReady(q) && q.kind !== 'deliver' ? '<b>Ready.</b> ' : ''}${questProgress(q)}</div></div>`; };
+  const vs = WD().villages.filter(v => (save.stones || {})[v.id] || (save.rep || {})[v.id] || Q.some(q => q.village === v.id && questState(q.id)));
+  openPanel('Quests', (act.length ? act.map(row).join('') : 'No quests yet. People in villages give them: look for a <b>!</b> over a hooded head.') +
+    (done.length ? `<div class="dim" style="margin-top:8px">Done: ${done.map(q => q.name).join(', ')}</div>` : '') +
+    (vs.length ? `<div class="dim" style="margin-top:8px">${vs.map(v => `${v.name} ${feelLine(v)}`).join('<br>')}</div>` : ''), [{ label: 'Close' }]);
+}
+$('questBtn').onclick = () => { if (mode === 'world' && !input.locked && D.world) { beep(520, 0.05); questLog(); } };
+window.addEventListener('keydown', e => { if (e.code === 'KeyL' && mode === 'world' && !input.locked && D.world) questLog(); });
 
 // ---------- growing the garden ----------
 const BUILDER_WORD = { light: 'light (angel)', dark: 'dark (devil)', neutral: 'neutral' };
@@ -1505,9 +1701,10 @@ function movePanel(c) {
 }
 
 // ---------- money: the garden shop and the swap arches ----------
-function shopPanel() {
-  const M = D.balance.money, btns = [];
-  for (const sh of D.items.shop || []) {
+function shopPanel(v) {
+  const M = D.balance.money, btns = [], cost = sh => v ? priceFor(v, sh.price) : sh.price;
+  for (const sh of (v ? v.shop : D.items.shop) || []) {
+    if (v && sh.kind === 'egg') continue;
     let name, desc, icon, owned = false, why = 'owned', buy;
     if (sh.kind === 'keepsake') { const kd = keepDef(sh.id); if (!kd) continue; name = kd.name; desc = keepText(kd); owned = sh.id in save.keeps; icon = iconCanvas(30, 26, g => drawObject(g, { type: 'keep' }, 13, 13, 0, { def: kd })); buy = () => { save.keeps[sh.id] = null; }; }
     else if (sh.kind === 'food') { const it = itemById(sh.id); if (!it) continue; name = it.name; desc = `Food for your creatures. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon(it, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
@@ -1516,10 +1713,11 @@ function shopPanel() {
     else if (sh.kind === 'seed') { const sd = seedDef(sh.id), fr = sd && itemById(sd.fruit); if (!fr) continue; name = sd.name; desc = `A creature plants it and it grows into a ${fr.name} tree. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon({ icon: 'leaf', color: fr.color }, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
     else if (sh.kind === 'heart') { name = 'Heart crystal'; desc = 'One more heart on every adventure, for good.'; owned = !!save.shopHeart || save.hearts >= D.balance.hearts.maxExtra; why = save.shopHeart ? 'owned' : 'you have every heart'; icon = iconCanvas(30, 26, g => drawObject(g, { type: 'crystal' }, 13, 12, 0)); buy = () => { save.shopHeart = true; save.hearts = (save.hearts || 0) + 1; }; }
     else continue;
-    btns.push({ icon, wide: true, disabled: owned || save.coins < sh.price, label: `${name} · ${owned ? why : '● ' + sh.price}<small>${desc}</small>`,
-      fn: () => { save.coins -= sh.price; buy(); persist(); chime([784, 1047]); updateHud(); shopPanel(); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Keepsakes.' : sh.kind === 'seed' ? ' Walk up to a creature and choose Plant a seed.' : ''}`, 2800); } });
+    btns.push({ icon, wide: true, disabled: owned || save.coins < cost(sh), label: `${name} · ${owned ? why : '● ' + cost(sh)}<small>${desc}</small>`,
+      fn: () => { save.coins -= cost(sh); buy(); if (v) addFeeling(v, curChar().side, WD().rules.buyFeeling || 0); persist(); chime([784, 1047]); updateHud(); shopPanel(v); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Keepsakes.' : sh.kind === 'seed' ? ' Walk up to a creature and choose Plant a seed.' : ''}`, 2800); } });
   }
   btns.push({ label: 'Leave', wide: true });
+  if (v) { const md = moodOf(v); openPanel(`${v.name} market`, `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">${v.name} ${MOOD_WORD[md]} ${curChar().name}${md === 'like' ? ', so prices are lower' : md === 'hate' ? ', so prices are higher' : ''}. Buying here warms them to you a little.</div>`, btns); return; }
   openPanel('Garden shop', `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">Coins come from levels, beaten enemies and finished stages. Garden pieces go to your Bag under Keepsakes, and you place them where you like.</div>`, btns);
 }
 function swapPanel() {
@@ -1615,6 +1813,7 @@ function finishRun() {
   const rank = total >= a.ranks.gold ? 'Gold' : total >= a.ranks.silver ? 'Silver' : total >= a.ranks.bronze ? 'Bronze' : 'No medal';
   const old = save.best[a.id], isBest = !old || total > old.score;
   if (isBest) save.best[a.id] = { score: total, time: Math.round(r.time), switches: r.switches, rank };
+  questFinish(a.id);
   const M = D.balance.money, medal = M[rank.toLowerCase()] || 0, pay = Math.round(total * M.scoreRate) + medal; addCoins(pay); updateHud();
   chime(rank === 'No medal' ? [523, 659] : [523, 659, 784, 1047, 1319]);
   const row = (l, v) => `<span>${l}</span><b>${v}</b>`;
@@ -1873,7 +2072,8 @@ function renderWorld(dt) {
   ctx.fillStyle = darken(P.wall, 0.6); ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(-cx, -cy);
   const x0 = Math.max(0, Math.floor(cx / TILE)), x1 = Math.min(scene.w - 1, Math.floor((cx + W) / TILE)), y0 = Math.max(0, Math.floor(cy / TILE)), y1 = Math.min(scene.h - 1, Math.floor((cy + H) / TILE));
-  for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side);
+  if (scene.zt) { let cur = null; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const k = scene.zt[ty][tx]; if (k !== cur) { cur = k; setTheme((D.themes[k] || {}).colors); } drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, false); } setTheme((D.themes[scene.zt[clamp(Math.floor(p.y / TILE), 0, scene.h - 1)][clamp(Math.floor(p.x / TILE), 0, scene.w - 1)]] || {}).colors); }
+  else for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side);
   const list = [];
   for (const o of scene.objs) {
     if (o.gone) continue;
@@ -1907,6 +2107,8 @@ function renderWorld(dt) {
       } });
       continue;
     }
+    if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, mood: moodOf(v), mark: npcMark(o) }) }); continue; }
+    if (o.type === 'web') { drawObject(ctx, o, o.px, o.py, time); continue; }
     list.push({ y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }
   if (scene.kind === 'garden') for (const c of here()) list.push({ y: c.y, f: () => {
@@ -2047,6 +2249,7 @@ function frame(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; time += dt;
   ctx.setTransform(res, 0, 0, res, 0, 0); ctx.imageSmoothingEnabled = false;
   readMove();
+  { const qb = $('questBtn'), h = $('bagBtn').hidden; if (qb.hidden !== h) qb.hidden = h; }
   if (mode === 'world') { if (!input.locked) updateWorld(dt); renderWorld(dt); }
   else if (mode === 'race') { if (!input.locked) updateRace(dt); if (race) renderRace(); }
   else if (mode === 'karate') { if (!input.locked) updateKarate(dt); renderKarate(); }

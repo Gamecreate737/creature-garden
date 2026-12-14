@@ -8,6 +8,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; oversc
   font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px #000, 0 0 2px #000; line-height: 1.35; }
 #status { font-size: 15px; letter-spacing: 1px; }
 #status .heart { color: #ff5470; } #status .key { color: #ffd84a; }
+#questBtn { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(78px + env(safe-area-inset-right)); }
 #bagBtn { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
 button { font: inherit; font-weight: 700; color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 88%, white);
   border: 2px solid color-mix(in srgb, var(--ui-accent) 70%, transparent); border-radius: 12px; padding: 8px 14px; min-height: 44px; cursor: pointer; touch-action: manipulation; }

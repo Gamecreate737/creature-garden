@@ -1,0 +1,349 @@
+{
+ "rules": {
+  "like": 25,
+  "hate": -25,
+  "likePrice": 0.8,
+  "hatePrice": 1.3,
+  "questFeeling": 10,
+  "buyFeeling": 1
+ },
+ "common": [
+  "thornling",
+  "wisp",
+  "duskmoth",
+  "cavebat"
+ ],
+ "biomes": [
+  {
+   "id": "woods",
+   "name": "Whisper Woods",
+   "theme": "",
+   "opens": null,
+   "spawns": 9,
+   "own": [
+    "sporepuff",
+    "splitter",
+    "mender",
+    "webspinner"
+   ]
+  },
+  {
+   "id": "ridge",
+   "name": "Echo Ridge",
+   "theme": "highland",
+   "opens": "woods",
+   "spawns": 9,
+   "own": [
+    "stoneback",
+    "hopper",
+    "cragram",
+    "mimic"
+   ]
+  }
+ ],
+ "villages": [
+  {
+   "id": "larkhollow",
+   "name": "Larkhollow",
+   "biome": "woods",
+   "light": 50,
+   "dark": -40,
+   "about": "A lantern-makers' village under the old oaks. They keep their lamps lit all night.",
+   "inn": 6,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "sunberry",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "luckleaf",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "cloudpeach",
+     "price": 16
+    }
+   ],
+   "people": [
+    {
+     "id": "maeve",
+     "name": "Maeve",
+     "job": "elder",
+     "color": "#7a6a9a",
+     "lines": {
+      "like": "Lumi! Our lanterns burn a little brighter when you walk by.",
+      "neutral": "The oaks have stood longer than this village. Mind the thorns on the south path.",
+      "hate": "Shadow. The lamps gutter when you pass. Say what you came to say."
+     }
+    },
+    {
+     "id": "bram",
+     "name": "Bram",
+     "job": "farmer",
+     "color": "#8a6a3a",
+     "lines": {
+      "like": "Good light for growing, thanks to you. The orchard has never looked better.",
+      "neutral": "Thornlings keep creeping into the orchard. A farmer gets no rest.",
+      "hate": "Keep off my rows. Nothing grows where your kind walks."
+     },
+     "silent": false
+    },
+    {
+     "id": "pim",
+     "name": "Pim",
+     "job": "child",
+     "color": "#c98a5a",
+     "lines": {
+      "like": "Are you really made of light? Can I touch? It tickles!",
+      "neutral": "I am going to have a hutch full of hares one day. A hundred hares.",
+      "hate": "Mum says I must not talk to shadows."
+     },
+     "silent": true
+    },
+    {
+     "id": "tolly",
+     "name": "Tolly",
+     "job": "innkeeper",
+     "color": "#9a5a4a",
+     "lines": {
+      "like": "A bed by the window for you, and the soft pillow.",
+      "neutral": "Beds are clean and the soup is hot. That is all anyone can promise.",
+      "hate": "I will take your coin. I will not pretend to like it."
+     }
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "job": "merchant",
+     "color": "#4a7a6a",
+     "lines": {
+      "like": "For a friend of the village, I shave a little off the price.",
+      "neutral": "Fresh from the road. Have a look.",
+      "hate": "Prices are what they are. Higher, for you."
+     }
+    },
+    {
+     "id": "odo",
+     "name": "Odo",
+     "job": "guard",
+     "color": "#5a6a7a",
+     "lines": {
+      "like": "Quiet night, thanks to you. The Thorn King keeps to his woods.",
+      "neutral": "Gate closes at dusk. Not that it keeps much out.",
+      "hate": "I am watching you. Every step."
+     },
+     "silent": true
+    }
+   ]
+  },
+  {
+   "id": "greywatch",
+   "name": "Greywatch",
+   "biome": "ridge",
+   "light": 0,
+   "dark": 45,
+   "about": "A stone watch-village on the ridge. They trust what moves quietly.",
+   "inn": 8,
+   "shop": [
+    {
+     "kind": "food",
+     "id": "gripnut",
+     "price": 12
+    },
+    {
+     "kind": "food",
+     "id": "zingpear",
+     "price": 14
+    },
+    {
+     "kind": "food",
+     "id": "brainroot",
+     "price": 10
+    },
+    {
+     "kind": "food",
+     "id": "starfruit",
+     "price": 40
+    }
+   ],
+   "people": [
+    {
+     "id": "osk",
+     "name": "Osk",
+     "job": "guard",
+     "color": "#5a5f6a",
+     "lines": {
+      "like": "Morrow. You walk like one of us. The pass is yours.",
+      "neutral": "Rams on the pass again. Knocked my helmet clean off.",
+      "hate": "Too bright. You will bring every beast on the ridge down on us."
+     }
+    },
+    {
+     "id": "dara",
+     "name": "Dara",
+     "job": "smith",
+     "color": "#7a4a3a",
+     "lines": {
+      "like": "A quiet hand at the forge is worth ten loud ones. Good to see you.",
+      "neutral": "I shoe goats, mend spears and sharpen whatever needs it.",
+      "hate": "I do not work for your sort. The fire is hot enough already."
+     },
+     "silent": true
+    },
+    {
+     "id": "hobb",
+     "name": "Hobb",
+     "job": "innkeeper",
+     "color": "#6a5a4a",
+     "lines": {
+      "like": "Sit by the hearth. Nobody here asks questions.",
+      "neutral": "Stew, a bench and a roof. Eight coins buys all three.",
+      "hate": "You can sleep here. You will pay first."
+     }
+    },
+    {
+     "id": "ines",
+     "name": "Ines",
+     "job": "merchant",
+     "color": "#4a6a5a",
+     "lines": {
+      "like": "Ridge-grown and half price to a friend. Well, nearly half.",
+      "neutral": "Gripnuts, pears, roots. All ridge-grown.",
+      "hate": "For you, the price went up this morning."
+     }
+    },
+    {
+     "id": "rook",
+     "name": "Rook",
+     "job": "elder",
+     "color": "#4a4a5a",
+     "lines": {
+      "like": "The old watch-fires remember your kind kindly, shadow.",
+      "neutral": "We have watched this ridge for nine generations. It watches back.",
+      "hate": "We have nothing to say to you."
+     },
+     "silent": true
+    },
+    {
+     "id": "fenn",
+     "name": "Fenn",
+     "job": "child",
+     "color": "#8a8a6a",
+     "lines": {
+      "like": "Teach me to sneak! I can already walk on gravel without a sound.",
+      "neutral": "I saw a thing on the cliff that changes color. Nobody believes me.",
+      "hate": "You are scary. Go away."
+     },
+     "silent": true
+    }
+   ]
+  }
+ ],
+ "quests": [
+  {
+   "id": "thorns",
+   "village": "larkhollow",
+   "giver": "bram",
+   "name": "Thorns in the orchard",
+   "text": "Beat 5 Thornlings anywhere in the world.",
+   "kind": "defeat",
+   "target": "thornling",
+   "n": 5,
+   "reward": {
+    "coins": 25
+   }
+  },
+  {
+   "id": "hutch",
+   "village": "larkhollow",
+   "giver": "pim",
+   "name": "A hare for the hutch",
+   "text": "Bring Pim a Meadow Hare. Thornlings sometimes leave one behind.",
+   "kind": "bring",
+   "target": "hare",
+   "n": 1,
+   "reward": {
+    "coins": 10,
+    "item": "cloudpeach",
+    "count": 2
+   }
+  },
+  {
+   "id": "lampoil",
+   "village": "larkhollow",
+   "giver": "maeve",
+   "name": "Lantern oil for Greywatch",
+   "text": "Carry a flask of lantern oil over the pass to Hobb, the innkeeper in Greywatch. Only the light spirit may carry it.",
+   "kind": "deliver",
+   "to": "hobb",
+   "toVillage": "greywatch",
+   "spirit": "light",
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": "thornking",
+   "village": "larkhollow",
+   "giver": "odo",
+   "name": "The Thorn King",
+   "text": "Finish the Whisper Woods adventure, south of the road, and come back.",
+   "kind": "finish",
+   "target": "woods",
+   "needsLike": true,
+   "reward": {
+    "coins": 40,
+    "item": "fox",
+    "count": 1
+   }
+  },
+  {
+   "id": "pass",
+   "village": "greywatch",
+   "giver": "osk",
+   "name": "Clear the pass",
+   "text": "Beat 3 Cragrams on the ridge. Step aside when one lowers its horns.",
+   "kind": "defeat",
+   "target": "cragram",
+   "n": 3,
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": "climber",
+   "village": "greywatch",
+   "giver": "dara",
+   "name": "Something that climbs",
+   "text": "Raise a creature into a full-grown climber in your garden, then tell Dara.",
+   "kind": "raise",
+   "target": "climb",
+   "reward": {
+    "coins": 20,
+    "item": "goat",
+    "count": 1
+   }
+  },
+  {
+   "id": "smoke",
+   "village": "greywatch",
+   "giver": "hobb",
+   "name": "Smoke out the Sporepuffs",
+   "text": "Beat 4 Sporepuffs in Whisper Woods. Only the shadow spirit may take this job.",
+   "kind": "defeat",
+   "target": "sporepuff",
+   "n": 4,
+   "spirit": "dark",
+   "anger": {
+    "village": "larkhollow",
+    "amount": 10
+   },
+   "reward": {
+    "coins": 40
+   }
+  }
+ ]
+}

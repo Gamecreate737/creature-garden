@@ -504,5 +504,84 @@
         "chance": 0.4
       }
     ]
+  },
+  "webspinner": {
+    "name": "Webspinner",
+    "shape": "spider",
+    "color": "#6a5a8a",
+    "hp": 2,
+    "speed": 30,
+    "chaseSpeed": 52,
+    "sight": 100,
+    "leash": 180,
+    "damage": 1,
+    "points": 150,
+    "act": "web",
+    "webEvery": 2.2,
+    "webTime": 7,
+    "webSlow": 0.45,
+    "drops": [
+      {
+        "id": "otter",
+        "chance": 0.3
+      },
+      {
+        "id": "seal",
+        "chance": 0.15
+      }
+    ]
+  },
+  "cragram": {
+    "name": "Cragram",
+    "shape": "ram",
+    "color": "#b9a98a",
+    "hp": 3,
+    "speed": 24,
+    "chaseSpeed": 40,
+    "sight": 110,
+    "leash": 200,
+    "damage": 1,
+    "points": 200,
+    "coins": 6,
+    "act": "charge",
+    "aimTime": 0.7,
+    "chargeSpeed": 190,
+    "chargeTime": 1.1,
+    "dazeTime": 1.6,
+    "drops": [
+      {
+        "id": "hare",
+        "chance": 0.3
+      },
+      {
+        "id": "fox",
+        "chance": 0.25
+      }
+    ]
+  },
+  "mimic": {
+    "name": "Echo Mimic",
+    "shape": "mimic",
+    "color": "#9a9aa8",
+    "hp": 3,
+    "speed": 28,
+    "chaseSpeed": 50,
+    "sight": 100,
+    "leash": 190,
+    "damage": 1,
+    "points": 220,
+    "coins": 6,
+    "act": "mimic",
+    "copyTime": 1.4,
+    "drops": [
+      {
+        "id": "swallow",
+        "chance": 0.3
+      },
+      {
+        "id": "owl",
+        "chance": 0.25
+      }
+    ]
   }
 }

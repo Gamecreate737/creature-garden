@@ -163,5 +163,20 @@
       "trunk": "#2a2030",
       "flower": "#b07cff"
     }
+  },
+  "highland": {
+    "name": "Highland ridge",
+    "colors": {
+      "grass": "#b7c29a",
+      "grassAlt": "#aab78d",
+      "path": "#c9b48a",
+      "water": "#6fa8c9",
+      "waterAlt": "#cfe6f2",
+      "wall": "#77705f",
+      "wallTop": "#a39a84",
+      "tree": "#5f7f4a",
+      "trunk": "#5a4a3a",
+      "flower": "#e6d27a"
+    }
   }
 }
