@@ -1,6 +1,6 @@
 // The game. Content (creatures, items, maps, races, styles) is read from the data folder,
 // which the Studio edits. Nothing about content is written into this file.
-import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten, drawAward, AWARD_COLORS } from './draw.js';
+import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten, drawAward, AWARD_COLORS, drawProfessor, drawBubble } from './draw.js';
 import * as CR from './creature.js';
 import { input, initInput, readMove, endFrame } from './input.js';
 
@@ -229,6 +229,7 @@ function enterMap(id, quiet, buddy, run) {
     }
   }
   if (m.world) worldSetup();
+  else placeProf(m.kind === 'garden' ? (id === 'garden' ? 'garden' : null) : adv && adv.sections[0] === id ? 'adv:' + adv.id : null);
   mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false;
   updateHud();
   if (!quiet) toast(adv ? `${adv.name}: ${m.name} (${adv.sections.indexOf(id) + 1} of ${adv.sections.length})` : m.name);
@@ -318,7 +319,7 @@ function updateHud() {
       (pw ? `<div class="run" style="color:${pw.color}">${pw.name}: ${scene.power.uses} use${scene.power.uses === 1 ? '' : 's'} left</div>` : '') +
       (r && a && a.next ? `<div class="meter" title="Time as the light spirit against time as the shadow spirit"><i style="width:${Math.round(100 * (r.lightT + 0.5) / (r.lightT + r.darkT + 1))}%"></i><b></b></div>` : '') : `<div class="run">${coins} coins</div>`;
   if (scene && scene.vil && villageDef(scene.vil)) $('status').innerHTML += `<div class="run">${villageDef(scene.vil).name} ${MOOD_WORD[moodOf(villageDef(scene.vil))]} ${ch.name}</div>`;
-  $('btnC').hidden = !lvl;
+  $('btnC').hidden = !lvl && !shieldHere();
   const elm = lvl && buddyElement(); $('btnD').hidden = !elm; if (elm) $('btnD').textContent = elm.name;
   $('btnE').hidden = !pw; if (pw) $('btnE').textContent = pw.effect.name;
 }
@@ -343,8 +344,8 @@ function switchChar() {
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest'].includes(o.type) || (o.type === 'house' && !o.door)) continue;
-    const d = Math.hypot(o.px - px, o.py - py); if (d < bd) { bd = d; best = { kind: o.door ? 'indoor' : o.type, o, x: o.px, y: o.py - 16 }; }
+    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest', 'prof'].includes(o.type) || (o.type === 'house' && !o.door) || (o.type === 'prof' && o.st !== 'stand')) continue;
+    const d = Math.hypot(o.px - px, o.py - py) - (o.type === 'prof' ? 12 : 0); if (d < bd && (o.type !== 'prof' || d < 19)) { bd = d; best = { kind: o.door ? 'indoor' : o.type, o, x: o.px, y: o.py - (o.type === 'prof' ? 40 : 16) }; }
   }
   if (scene.kind === 'garden') for (const c of here()) {
     if (c.cocoon > 0) continue;
@@ -352,7 +353,7 @@ function nearest() {
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open' };
+const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open', prof: 'Talk' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -1388,7 +1389,8 @@ function updateWorld(dt) {
     else if (lvl) doPrimary();
     else if (!save.creatures.length) toast('Walk up to a blue egg, then press A.');
   }
-  if (input.cPressed && lvl) doSkill();
+  if (input.cPressed && (lvl || shieldHere())) doSkill();
+  updateProf(dt);
   if (input.dPressed && lvl) doPower();
   if (input.ePressed && lvl) doEffect();
 }
@@ -1647,6 +1649,7 @@ function interact(n) {
   else if (n.kind === 'stone') stonePanel(n.o);
   else if (n.kind === 'barrier') { const a = D.adventures.find(x => x.id === n.o.needs); toast(`The pass is shut. It opens when you finish ${a ? a.name : 'the adventure before it'}.`, 3200); }
   else if (n.kind === 'npc') talkPanel(n.o);
+  else if (n.kind === 'prof') profPanel(n.o);
   else if (n.kind === 'inn') innPanel(villageDef(n.o.village));
   else if (n.kind === 'indoor') enterRoom(n.o.door);
   else if (n.kind === 'exitdoor') leaveRoom();
@@ -1712,7 +1715,7 @@ function worldTick() {
   const vz = (scene.map.villages || []).find(v => tx >= v.x0 && tx <= v.x1 && ty >= v.y0 && ty <= v.y1), id = vz ? vz.id : null;
   if (id !== scene.vil) { scene.vil = id; updateHud(); const v = id && villageDef(id); if (v) toast(`${v.name}: ${feelLine(v)}.`, 3600); }
   const z = (scene.map.zones || []).find(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1), b = z && WD().biomes.find(q => q.id === z.biome);
-  if (b && b.id !== scene.bio) { toast(b.name, 2200); scene.bio = b.id; scene.vx = scene.vy = 0; if (WEATHER_TIP[b.weather]) tipOnce('wx_' + b.weather, WEATHER_TIP[b.weather]); }
+  if (b && b.id !== scene.bio) { toast(b.name, 2200); scene.bio = b.id; placeProf(b.id); scene.vx = scene.vy = 0; if (WEATHER_TIP[b.weather]) tipOnce('wx_' + b.weather, WEATHER_TIP[b.weather]); }
 }
 const besideObj = o => { for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { const x = o.x + dx, y = o.y + dy, ch = (D.maps.world.tiles[y] || '')[x]; if ('.,='.includes(ch) && !D.maps.world.objects.some(q => q.x === x && q.y === y && SOLID_OBJ.includes(q.type))) return { x, y }; } return { x: o.x, y: o.y + 1 }; };
 function gatePanel() {
@@ -1762,9 +1765,9 @@ function questProgress(q) {
 }
 function questKill(kind) {
   if (!D.world) return;
-  for (const q of WD().quests) { const st = questState(q.id); if (q.kind !== 'defeat' || q.target !== kind || !st || st.state !== 'active' || st.n >= q.n || (q.spirit && q.spirit !== curChar().side)) continue; st.n++; if (st.n >= q.n) { const v = villageDef(q.village), g = personDef(v, q.giver); setTimeout(() => toast(`Quest ready: ${q.name}. Go back to ${g ? g.name : 'the giver'} in ${v ? v.name : 'the village'}.`, 3600), 1700); } persist(); }
+  for (const q of allQuests()) { const st = questState(q.id); if (q.kind !== 'defeat' || q.target !== kind || !st || st.state !== 'active' || st.n >= q.n || (q.spirit && q.spirit !== curChar().side)) continue; st.n++; if (st.n >= q.n) { const v = villageDef(q.village), g = personDef(v, q.giver); setTimeout(() => toast(v ? `Quest ready: ${q.name}. Go back to ${g ? g.name : 'the giver'} in ${v.name}.` : `Quest ready: ${q.name}. ${prof().name} is waiting in your garden.`, 3600), 1700); } persist(); }
 }
-function questFinish(advId) { if (!D.world) return; for (const q of WD().quests) { const st = questState(q.id); if (q.kind === 'finish' && q.target === advId && st && st.state === 'active') st.ok = true; } }
+function questFinish(advId) { if (!D.world) return; for (const q of allQuests()) { const st = questState(q.id); if (q.kind === 'finish' && q.target === advId && st && st.state === 'active') st.ok = true; } }
 function finishQuest(q) {
   const st = questState(q.id), v = villageDef(q.village), R = WD().rules, r = q.reward || {}, ch = curChar();
   if (q.kind === 'bring') { save.bag[q.target] -= q.n || 1; if (save.bag[q.target] <= 0) delete save.bag[q.target]; }
@@ -1816,8 +1819,8 @@ function npcMark(o) {
   return mark;
 }
 function questLog() {
-  const Q = WD().quests, act = Q.filter(q => (questState(q.id) || {}).state === 'active'), done = Q.filter(q => (questState(q.id) || {}).state === 'done');
-  const row = q => { const v = villageDef(q.village), g = personDef(v, q.giver); return `<div style="margin-top:6px"><b>${q.name}</b> · from ${g ? g.name : '?'} in ${v ? v.name : '?'}${q.spirit ? ` · ${spiritName(q.spirit)} only` : ''}<div class="dim">${q.text}</div><div>${questReady(q) && q.kind !== 'deliver' ? '<b>Ready.</b> ' : ''}${questProgress(q)}</div></div>`; };
+  const Q = allQuests(), act = Q.filter(q => (questState(q.id) || {}).state === 'active'), done = Q.filter(q => (questState(q.id) || {}).state === 'done');
+  const row = q => { const v = villageDef(q.village), g = personDef(v, q.giver); return `<div style="margin-top:6px"><b>${q.name}</b> · from ${v ? `${g ? g.name : '?'} in ${v.name}` : prof().name}${q.spirit ? ` · ${spiritName(q.spirit)} only` : ''}<div class="dim">${q.text}</div><div>${questReady(q) && q.kind !== 'deliver' ? '<b>Ready.</b> ' : ''}${questProgress(q)}</div></div>`; };
   const vs = WD().villages.filter(v => (save.stones || {})[v.id] || (save.rep || {})[v.id] || Q.some(q => q.village === v.id && questState(q.id)));
   openPanel('Quests', (act.length ? act.map(row).join('') : 'No quests yet. People in villages give them: look for a <b>!</b> over a hooded head.') +
     (done.length ? `<div class="dim" style="margin-top:8px">Done: ${done.map(q => q.name).join(', ')}</div>` : '') +
@@ -1837,6 +1840,121 @@ function drawWorldMap(cv) {
 }
 $('questBtn').onclick = () => { if (mode === 'world' && !input.locked && D.world) { beep(520, 0.05); questLog(); } };
 window.addEventListener('keydown', e => { if (e.code === 'KeyL' && mode === 'world' && !input.locked && D.world) questLog(); });
+
+// ---------- Professor Notaboy: two boys in one long coat, sharing true advice ----------
+// Everything he says, teaches, asks for and gives is in world.json under "professor" (Studio: Professor tab).
+const prof = () => WD().professor || { boys: [], tips: [], quests: [], spots: {}, chatter: [], nervous: [], gags: [] };
+const allQuests = () => [...WD().quests, ...prof().quests];
+const profSave = () => (save.prof = save.prof || { heard: {}, met: false, hush: false });
+const PROF_WHEN = { egg: () => !save.creatures.length, baby: () => save.creatures.some(c => c.stage === 'baby'), adult: () => save.creatures.some(c => c.stage === 'adult'), two: () => save.creatures.length > 1 };
+const profOk = q => !q.when || !PROF_WHEN[q.when] || PROF_WHEN[q.when]();
+const profTips = place => prof().tips.filter(q => q.where === place && profOk(q));
+const profNew = place => profTips(place).find(q => !profSave().heard[q.id]);
+const profOffer = place => prof().quests.find(q => q.where === place && !questState(q.id));
+const profReady = () => prof().quests.find(q => questReady(q));
+const profObj = () => scene && scene.objs.find(o => o.type === 'prof' && !o.gone);
+// In the garden the shield is only useful near him, so that is the only time its button shows there.
+const shieldHere = () => { const o = scene && scene.kind === 'garden' && curChar().side === 'light' && profObj(); return !!o && Math.hypot(o.px - scene.player.x, o.py - scene.player.y) < 90; };
+// The numbers in his advice are read from the real rules, so they stay right when the Studio changes them.
+function profFill(s) {
+  const B = D.balance, C = B.companion, pct = v => Math.round(v * 100) + '%', T = { baby: D.creatures.base.babyName, perVisit: B.care.perVisit, growth: D.creatures.evolution.growthNeeded, visits: B.care.minVisits, typeMin: D.creatures.evolution.typeMin, forms: Object.keys(D.creatures.forms).length, light: spiritName('light'), dark: spiritName('dark'), runPct: pct(C.runSpeed - 1), lightHearts: C.lightHearts, darkPct: pct(C.darkEnemySlow), neutralX: C.neutralEnemyCoins ?? 2, cheerWait: B.race.cheerCooldown, need: ((D.items.areas || [])[0] || {}).need };
+  return String(s || '').replace(/\{(\w+)\}/g, (m, k) => T[k] != null ? T[k] : m);
+}
+// He is only ever in one place, never on every visit, and never where he would block the way.
+function placeProf(place) {
+  scene.objs = scene.objs.filter(o => o.type !== 'prof'); if (!place || !D.world || !WD().professor) return;
+  const P = prof(), S = profSave(), fresh = profNew(place) || profOffer(place), sure = !S.met || (profReady() && !place.startsWith('adv:')) || prof().quests.some(q => q.where === place && (questState(q.id) || {}).state === 'active');
+  if (place.startsWith('adv:') && !fresh) return;
+  if (!sure && Math.random() > (fresh ? P.often : P.again)) return;
+  const at = profSpot(place); if (!at) return;
+  const o = makeObj({ type: 'prof', x: at.x, y: at.y }); Object.assign(o, { st: 'stand', t: 0, wait: 0, place, nerv: 3 + Math.random() * 4 }); scene.objs.push(o);
+  for (const e of scene.objs) if (e.type === 'enemy' && scene.map.world && Math.hypot(e.px - o.px, e.py - o.py) < 5 * TILE) e.gone = true; // a quiet spot to talk
+}
+function profSpot(place) {
+  const loose = ['enemy', 'coin', 'food', 'animal', 'heal', 'treat', 'power', 'egg']; // things you just walk over: only their own tile is taken
+  const free = (x, y) => (scene.side ? '.,d' : '.,').includes(tileAt(x, y)) && !solidObjAt(x, y) && !scene.objs.some(o => !o.gone && (loose.includes(o.type) ? o.tx === x && o.ty === y : Math.abs(o.tx - x) < 2 && Math.abs(o.ty - y) < 2));
+  const set = (prof().spots || {})[place];
+  if (set) return pick(set.filter(q => free(q.x, q.y))) || null;
+  const s = scene.map.start, ok = [];
+  for (let y = s.y - 3; y <= s.y + 3; y++) for (let x = s.x - 6; x <= s.x + 6; x++) {
+    if (!free(x, y) || Math.hypot(x - s.x, y - s.y) < 2) continue;
+    if (scene.side && !(y === s.y && tileAt(x, y + 1) === '#' && '.,d'.includes(tileAt(x, y - 1)) && [...Array(Math.abs(x - s.x))].every((_, i) => { const q = s.x + Math.sign(x - s.x) * i; return '.,d'.includes(tileAt(q, y)) && tileAt(q, y + 1) === '#'; }))) continue;
+    ok.push({ x, y, d: Math.hypot(x - s.x, y - s.y) });
+  }
+  return ok.sort((a, b) => a.d - b.d)[0] || null;
+}
+// Two mumbling voices and a giggle, made from blips.
+function profBabble(n = 9) {
+  for (let i = 0; i < n; i++) setTimeout(() => beep((i % 3 ? 330 : 470) + Math.random() * 90, 0.07, 'triangle', 0.035), i * 75 + (i % 2) * 22);
+  for (let i = 0; i < 4; i++) setTimeout(() => beep(820 - i * 55, 0.05, 'sine', 0.03), n * 75 + 120 + i * 70);
+}
+function profTalk(text) {
+  const B = prof().boys;
+  return profFill(text).split('\n').map(l => { const m = l.match(/^\s*([AB]):\s*(.*)$/); if (!m) return `<div>${l}</div>`; const i = m[1] === 'A' ? 0 : 1; return `<div class="boy${i ? ' low' : ''}" style="color:${(B[i] || {}).voice || '#fff'}">${m[2]}</div>`; }).join('');
+}
+function profGive(g) { const it = g && itemById(g.item) || g && seedDef(g.item); if (!it) return ''; save.bag[g.item] = (save.bag[g.item] || 0) + (g.count || 1); return `${it.name}${g.count > 1 ? ' ×' + g.count : ''}`; }
+function profPanel(o, tip, again) {
+  const P = prof(), S = profSave(), btns = []; S.met = true;
+  if (!tip) tip = profNew(o.place);
+  let body, got = '';
+  if (tip) {
+    if (!S.heard[tip.id]) { S.heard[tip.id] = 1; got = profGive(tip.gift); }
+    body = profTalk(tip.talk) + `<div class="advice">${profFill(tip.advice)}</div>` + (got ? `<div><b>He hands you: ${got}.</b></div>` : '');
+  } else body = profTalk(pick(P.chatter) || 'A: Hmm.');
+  persist(); updateHud(); profBabble();
+  for (const q of P.quests) {
+    const st = questState(q.id); if (st && st.state === 'done') continue;
+    if (st) { const ok = questReady(q); btns.push({ label: `${ok ? 'Finish' : 'In progress'}: ${q.name}<small>${questProgress(q)}</small>`, wide: true, disabled: !ok, fn: () => finishQuest(q) }); }
+    else if (q.where === o.place) btns.push({ label: `Quest: ${q.name}<small>${q.text}</small>`, wide: true, fn: () => profQuest(q, o) });
+  }
+  if (profNew(o.place)) btns.push({ label: 'Anything else?', fn: () => profPanel(o) });
+  const old = profTips(o.place).filter(q => S.heard[q.id] && q !== tip); if (old.length) btns.push({ label: 'Remind me about…', fn: () => profRemind(o, old) });
+  btns.push({ label: 'Goodbye' });
+  openPanel(P.name, body, btns);
+}
+function profRemind(o, list) { openPanel('Remind me about…', '', [...list.map(q => ({ label: q.title, fn: () => profPanel(o, q) })), { label: 'Never mind', wide: true }]); }
+function profQuest(q, o) {
+  profBabble(6);
+  openPanel(q.name, profTalk(q.talk) + `<div class="advice">${q.text}</div><div><b>Reward: ${rewardText(q)}</b></div>`, [
+    { label: 'Accept', fn: () => { (save.quests = save.quests || {})[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Quests button shows what to do.`, 3200); } },
+    { label: 'Not now', fn: closePanel }]);
+}
+// The light shield dazzles them: wobble, fall, heap, scramble, and back up as if nothing happened. You can walk around the whole time.
+const PROF_GAG = [['wobble', 0.6], ['fall', 0.4], ['heap', 2], ['scramble', 1.5], ['pose', 1.5]];
+function dazzleProf(o) {
+  const G = prof().gags; if (!G.length) return;
+  o.gi = o.gi == null ? Math.floor(Math.random() * G.length) : (o.gi + 1) % G.length; o.gag = G[o.gi];
+  o.st = 'wobble'; o.t = 0; o.say = o.gag.hit; o.swapNext = !o.swap && Math.random() < 0.25;
+  beep(900, 0.3, 'triangle', 0.05); setTimeout(() => beep(1150, 0.25, 'triangle', 0.05), 90);
+}
+function updateProf(dt) {
+  const o = profObj(), sh = !shieldHere() && scene.kind === 'garden'; if (scene.kind === 'garden' && $('btnC').hidden !== sh) $('btnC').hidden = sh;
+  if (!o) return;
+  const p = scene.player, d = Math.hypot(o.px - p.x, o.py - (p.y - 7)); o.t += dt; if (o.wait > 0) o.wait -= dt; if (o.sayT > 0) { o.sayT -= dt; if (o.sayT <= 0 && o.st === 'stand') o.say = ''; }
+  if (o.st === 'stand') {
+    if (scene.shieldT > 0 && d < D.balance.combat.glowRadius && o.wait <= 0) return dazzleProf(o);
+    o.nervous = curChar().side === 'dark' && d < 70;
+    if (o.nervous) { o.nerv -= dt; if (o.nerv <= 0 && prof().nervous.length) { o.nerv = 14 + Math.random() * 8; o.say = pick(prof().nervous); o.sayT = 2.4; profBabble(3); } }
+    return;
+  }
+  const i = PROF_GAG.findIndex(g => g[0] === o.st); if (o.t < PROF_GAG[i][1]) return;
+  o.t = 0; const nx = PROF_GAG[i + 1];
+  if (!nx) {
+    o.st = 'stand'; o.say = ''; o.wait = prof().gagWait || 10; const S = profSave();
+    if (!S.hush) { S.hush = true; const got = profGive(prof().hushGift); persist(); if (got) { o.say = prof().hushLine; o.sayT = 3; chime([784, 1047]); toast(`${prof().name} slips you a ${got}.`, 2600); } }
+    return;
+  }
+  o.st = nx[0];
+  if (o.st === 'fall') { o.say = ''; beep(500, 0.35, 'sawtooth', 0.03); }
+  if (o.st === 'heap') { o.say = o.gag.heap; beep(95, 0.2, 'square', 0.06); burst(o.px, o.py + 6, '#efe6d2', 14); }
+  if (o.st === 'scramble') { o.say = o.gag.hurry || ''; o.swap = o.swapNext; profBabble(12); }
+  if (o.st === 'pose') { o.say = o.swap ? prof().swapLine || o.gag.after : o.gag.after; chime([392, 523]); }
+}
+function drawProf(o) {
+  const g = PROF_GAG.find(q => q[0] === o.st), ready = profReady(), mark = ready ? '?' : profOffer(o.place) ? '!' : profNew(o.place) ? '…' : '';
+  drawProfessor(ctx, o.px, o.py, time, { P: prof(), st: o.st, k: g ? clamp(o.t / g[1], 0, 1) : 0, swap: o.swap, nervous: o.nervous, talking: !!o.say, mark: o.say || (scene.near && scene.near.o === o) ? '' : mark });
+  if (o.say) drawBubble(ctx, o.say, o.px + (o.st === 'heap' ? 8 : 0), o.py - (o.st === 'heap' ? 16 : o.st === 'scramble' ? 24 : 42));
+}
 
 // ---------- growing the garden ----------
 const BUILDER_WORD = { light: 'light (angel)', dark: 'dark (devil)', neutral: 'neutral' };
@@ -2362,7 +2480,8 @@ function renderWorld(dt) {
       } });
       continue;
     }
-    if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, mood: moodOf(v), mark: npcMark(o) }) }); continue; }
+    if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, look: v.look, mark: npcMark(o) }) }); continue; }
+    if (o.type === 'prof') { list.push({ x: o.px, y: o.py + 10, f: () => drawProf(o) }); continue; }
     if (o.type === 'web') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
     list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }

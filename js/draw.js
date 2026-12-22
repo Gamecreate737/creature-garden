@@ -456,6 +456,59 @@ const NEWSHAPES = {
     eyes(ctx, x, y - 1, 3, 1.4, '#ff5a5a'); ctx.fillStyle = '#ffffff'; poly(ctx, [x - 2.5, y + 3, x - 1, y + 3, x - 1.7, y + 6]); ctx.fill(); poly(ctx, [x + 2.5, y + 3, x + 1, y + 3, x + 1.7, y + 6]); ctx.fill();
   },
 };
+// Hood shapes and badges for the towns (picked per village in the Studio).
+export const HOODS = [['point', 'Pointed hood'], ['round', 'Round hood'], ['flat', 'Flat cap'], ['tall', 'Tall hood'], ['droop', 'Drooping tip'], ['brim', 'Wide hat'], ['wool', 'Woolly hood'], ['fur', 'Fur-edged hood'], ['patch', 'Patched hood'], ['helmet', 'Miner helmet'], ['ears', 'Bat-ear hood'], ['horns', 'Horned hood'], ['wrap', 'Head wrap']];
+export const BADGES = [['lantern', 'Lantern'], ['tower', 'Tower'], ['leaf', 'Leaf'], ['bell', 'Bell'], ['bead', 'Glass bead'], ['fish', 'Fish'], ['moon', 'Moon'], ['reed', 'Reed'], ['gear', 'Gear'], ['bat', 'Bat'], ['hammer', 'Hammer'], ['sun', 'Sun'], ['flame', 'Flame'], ['flake', 'Snowflake'], ['bolt', 'Lightning'], ['drum', 'Drum'], ['drop', 'Water drop'], ['cross', 'Crossed blades']];
+function drawTownsfolk(ctx, x, y, cloak, L, pr) {
+  const h = L.hood || 'point', trim = L.trim || pr.color, fill = c => { ctx.fillStyle = c; ctx.fill(); stroke(ctx); };
+  if (h === 'ears') { poly(ctx, [x - 7, y - 8, x - 8, y - 19, x - 1, y - 13]); fill(cloak); poly(ctx, [x + 7, y - 8, x + 8, y - 19, x + 1, y - 13]); fill(cloak); }
+  if (h === 'horns') { for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + d * 4, y - 9); ctx.quadraticCurveTo(x + d * 11, y - 11, x + d * 9.5, y - 18); ctx.quadraticCurveTo(x + d * 7, y - 13, x + d * 2, y - 13); ctx.closePath(); fill(trim); } }
+  // the cloak
+  const top = h === 'tall' ? -21 : h === 'point' || h === 'droop' ? -16 : -13.5, pointy = h === 'tall' || h === 'point' || h === 'droop';
+  ctx.beginPath(); ctx.moveTo(x - 8, y + 11);
+  if (pointy) { ctx.quadraticCurveTo(x - 9, y - 11, x, y + top); ctx.quadraticCurveTo(x + 9, y - 11, x + 8, y + 11); }
+  else { ctx.bezierCurveTo(x - 9, y - 4, x - 9, y + top, x, y + top); ctx.bezierCurveTo(x + 9, y + top, x + 9, y - 4, x + 8, y + 11); }
+  ctx.closePath(); fill(cloak);
+  ctx.fillStyle = trim; ctx.fillRect(x - 7.5, y + 8, 15, 2.3); // hem in the town's second color
+  ctx.fillStyle = pr.color; ctx.fillRect(x - 7.4, y + 0.6, 14.8, 1.6); // each person's own sash
+  if (h === 'patch') { ctx.fillStyle = trim; ctx.fillRect(x - 6, y - 11.5, 4, 3.4); ctx.fillRect(x + 3, y + 3.5, 3.6, 3.6); }
+  // what goes around the face
+  if (h === 'fur' || h === 'wool') { const n = h === 'fur' ? 11 : 8, r = h === 'fur' ? 1.8 : 2.4; ctx.fillStyle = h === 'fur' ? '#f6f1e6' : lighten(cloak, 0.35); for (let i = 0; i < n; i++) { const a = i / n * 6.283; circ(ctx, x + Math.cos(a) * 5.2, y - 6 + Math.sin(a) * 5.7, r); ctx.fill(); } }
+  ctx.fillStyle = '#1e1826'; ell(ctx, x, y - 6, 4.2, 4.8); ctx.fill();
+  ctx.fillStyle = L.eyes || '#bfefff'; circ(ctx, x - 1.6, y - 6.4, 0.95); ctx.fill(); circ(ctx, x + 1.6, y - 6.4, 0.95); ctx.fill();
+  if (h === 'droop') { ctx.beginPath(); ctx.moveTo(x - 3, y - 13.5); ctx.quadraticCurveTo(x + 2, y - 20, x + 9, y - 12); ctx.quadraticCurveTo(x + 5, y - 14, x + 3.5, y - 11.5); ctx.closePath(); fill(cloak); }
+  if (h === 'brim') { ell(ctx, x, y - 10.5, 11, 2.6); fill(trim); ctx.beginPath(); ctx.moveTo(x - 5.5, y - 11); ctx.quadraticCurveTo(x, y - 21, x + 5.5, y - 11); ctx.closePath(); fill(trim); }
+  if (h === 'flat') { rr(ctx, x - 7, y - 15.5, 14, 4.6, 1.6); fill(trim); }
+  if (h === 'helmet') { ctx.beginPath(); ctx.arc(x, y - 9.5, 7, Math.PI, 0); ctx.closePath(); fill('#9a9aa2'); circ(ctx, x, y - 13, 2); fill(trim); }
+  if (h === 'wrap') { rr(ctx, x - 7.2, y - 14.5, 14.4, 4.2, 2); fill(trim); rr(ctx, x - 5.4, y - 4.6, 10.8, 3.8, 1.6); fill(trim); }
+  drawBadge(ctx, L.badge, x, y + 5, trim, cloak);
+}
+function drawBadge(ctx, b, x, y, trim, cloak) {
+  if (!b) return;
+  circ(ctx, x, y, 2.9); ctx.fillStyle = darken(cloak, 0.55); ctx.fill();
+  ctx.fillStyle = ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+  const F = (...p) => { poly(ctx, p.map((n, i) => (i % 2 ? y : x) + n)); ctx.fill(); }, LN = (...p) => { ctx.beginPath(); for (let i = 0; i < p.length; i += 4) { ctx.moveTo(x + p[i], y + p[i + 1]); ctx.lineTo(x + p[i + 2], y + p[i + 3]); } ctx.stroke(); }, O = (dx, dy, r) => { circ(ctx, x + dx, y + dy, r); ctx.fill(); };
+  switch (b) {
+    case 'lantern': F(-1.2, -0.9, 1.2, -0.9, 1.2, 1.8, -1.2, 1.8); LN(0, -0.9, 0, -2.1); break;
+    case 'tower': F(-1.4, 2, -1.4, -2, -0.5, -2, -0.5, -1.2, 0.5, -1.2, 0.5, -2, 1.4, -2, 1.4, 2); break;
+    case 'leaf': ell(ctx, x, y, 1.1, 2.1, 0.6); ctx.fill(); break;
+    case 'bell': F(-0.7, -1.8, 0.7, -1.8, 1.7, 1, -1.7, 1); O(0, 1.6, 0.6); break;
+    case 'bead': O(0, 0, 1.8); ctx.fillStyle = trim; circ(ctx, x - 0.5, y - 0.5, 0.7); ctx.fill(); break;
+    case 'fish': ell(ctx, x - 0.4, y, 1.6, 1); ctx.fill(); F(0.8, 0, 2.1, -1, 2.1, 1); break;
+    case 'moon': O(0, 0, 1.9); ctx.fillStyle = darken(cloak, 0.55); circ(ctx, x + 0.9, y - 0.4, 1.6); ctx.fill(); break;
+    case 'reed': LN(-0.9, 2, -0.9, -1, 0.9, 2, 0.9, -1.8); O(-0.9, -1, 0.7); O(0.9, -1.6, 0.7); break;
+    case 'gear': LN(-2, 0, 2, 0, 0, -2, 0, 2, -1.4, -1.4, 1.4, 1.4, 1.4, -1.4, -1.4, 1.4); O(0, 0, 1.2); break;
+    case 'bat': F(0, 1.2, -2.3, -1.2, -1.1, -0.9, 0, -0.2, 1.1, -0.9, 2.3, -1.2); break;
+    case 'hammer': LN(0, -1, 0, 2); F(-1.7, -2, 1.7, -2, 1.7, -0.5, -1.7, -0.5); break;
+    case 'sun': O(0, 0, 1.1); LN(-2.1, 0, -1.6, 0, 2.1, 0, 1.6, 0, 0, -2.1, 0, -1.6, 0, 2.1, 0, 1.6); break;
+    case 'flame': F(0, -2.2, 1.6, 0.6, 0.8, 1.9, -0.8, 1.9, -1.6, 0.6); break;
+    case 'flake': LN(-2, 0, 2, 0, -1, -1.7, 1, 1.7, 1, -1.7, -1, 1.7); break;
+    case 'bolt': F(0.6, -2.2, -1.4, 0.4, -0.1, 0.4, -0.6, 2.2, 1.4, -0.5, 0.1, -0.5); break;
+    case 'drum': ell(ctx, x, y - 0.8, 1.8, 0.8); ctx.fill(); LN(-1.8, -0.8, -1.5, 1.4, 1.8, -0.8, 1.5, 1.4, -1.5, 1.4, 1.5, 1.4); break;
+    case 'drop': F(0, -2.2, 1.4, 0.5, -1.4, 0.5); O(0, 0.7, 1.4); break;
+    case 'cross': LN(-1.7, -1.7, 1.7, 1.7, 1.7, -1.7, -1.7, 1.7); break;
+  }
+}
 export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
   const P = S.palette;
   switch (o.type) {
@@ -564,14 +617,12 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
       break;
     }
     case 'npc': {
-      const pr = extra.person || { color: '#7a6a5a', job: '' }, mood = extra.mood || 'neutral';
-      const cloak = mood === 'like' ? '#d9a441' : mood === 'hate' ? '#3a2433' : pr.color, eye = mood === 'like' ? '#fff6c8' : mood === 'hate' ? '#ff5a5a' : '#bfefff';
+      // Looks come from the town and the person only. They never depend on which spirit you are.
+      const pr = extra.person || { color: '#7a6a5a', job: '' }, LK = extra.look || { cloak: pr.color, trim: pr.color, hood: 'point', eyes: '#bfefff' };
+      const cloak = mix(LK.cloak, pr.color, 0.22);
       const bob = Math.sin(t * 2 + x) * 0.6, yy = y + bob;
       ctx.fillStyle = 'rgba(0,0,0,0.22)'; ell(ctx, x, y + 11, 8, 2.5); ctx.fill();
-      ctx.fillStyle = cloak; ctx.beginPath(); ctx.moveTo(x, yy - 16); ctx.quadraticCurveTo(x + 9, yy - 11, x + 8, yy + 11); ctx.lineTo(x - 8, yy + 11); ctx.quadraticCurveTo(x - 9, yy - 11, x, yy - 16); ctx.closePath(); ctx.fill(); stroke(ctx);
-      ctx.fillStyle = pr.color; ctx.fillRect(x - 7.4, yy + 2, 14.8, 2.2);
-      ctx.fillStyle = '#1e1826'; ell(ctx, x, yy - 6, 4.2, 4.8); ctx.fill();
-      ctx.fillStyle = eye; circ(ctx, x - 1.6, yy - 6.4, 0.95); ctx.fill(); circ(ctx, x + 1.6, yy - 6.4, 0.95); ctx.fill();
+      drawTownsfolk(ctx, x, yy, cloak, LK, pr);
       const j = pr.job; ctx.lineCap = 'round';
       if (j === 'smith') { ctx.fillStyle = '#6b4423'; ctx.fillRect(x + 8, yy - 6, 1.6, 12); ctx.fillStyle = '#55555f'; ctx.fillRect(x + 6, yy - 9, 6, 4); }
       else if (j === 'guard') { ctx.fillStyle = '#6b4423'; ctx.fillRect(x + 8.5, yy - 15, 1.4, 26); ctx.fillStyle = '#c9d0da'; poly(ctx, [x + 7, yy - 15, x + 9.2, yy - 21, x + 11.4, yy - 15]); ctx.fill(); }
@@ -993,6 +1044,68 @@ export function drawSpirit(ctx, ch, x, y, t = 0, o = {}) {
 }
 
 // A small ready-made scene for previews in the Studio.
+// Professor Notaboy: two boys in one long coat. o.st is what is happening to them, o.k runs 0 to 1 through it.
+export function drawProfessor(ctx, x, y, t = 0, o = {}) {
+  const P = o.P, st = o.st || 'stand', k = o.k || 0, top = P.boys[o.swap ? 1 : 0], low = P.boys[o.swap ? 0 : 1], ink = '#2b2018';
+  const F = (c, w = 0.9) => { ctx.fillStyle = c; ctx.fill(); stroke(ctx, w); }, hand = (a, b, c) => { circ(ctx, a, b, 1.7); F(c, 0.7); };
+  const face = (b, a, c, mood) => {
+    circ(ctx, a, c, 5); F(b.skin);
+    ctx.beginPath(); ctx.arc(a, c - 0.8, 5.1, Math.PI * 1.02, -0.02); ctx.quadraticCurveTo(a + 2, c - 3.4, a, c - 2.2); ctx.quadraticCurveTo(a - 3, c - 3.6, a - 5, c - 0.8); ctx.closePath(); F(b.hair, 0.7);
+    ctx.strokeStyle = ctx.fillStyle = ink; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+    if (mood === 'dazed') { for (const d of [-2, 2]) { ctx.beginPath(); ctx.moveTo(a + d - 1, c); ctx.lineTo(a + d + 1, c + 1.4); ctx.moveTo(a + d + 1, c); ctx.lineTo(a + d - 1, c + 1.4); ctx.stroke(); } ell(ctx, a, c + 3.2, 1.1, 0.9); ctx.fill(); }
+    else if (mood === 'panic') { for (const d of [-2, 2]) { ctx.fillStyle = '#fff'; circ(ctx, a + d, c + 0.4, 1.4); ctx.fill(); ctx.fillStyle = ink; circ(ctx, a + d + Math.sin(t * 14) * 0.5, c + 0.4, 0.6); ctx.fill(); } ell(ctx, a, c + 3.4, 1.5, 0.8); ctx.fill(); }
+    else if (mood === 'squint') { ctx.beginPath(); ctx.moveTo(a - 3, c - 0.4); ctx.lineTo(a - 1, c + 0.6); ctx.lineTo(a - 3, c + 1.4); ctx.moveTo(a + 3, c - 0.4); ctx.lineTo(a + 1, c + 0.6); ctx.lineTo(a + 3, c + 1.4); ctx.stroke(); }
+    else { circ(ctx, a - 1.9, c + 0.6, 0.7); ctx.fill(); circ(ctx, a + 1.9, c + 0.6, 0.7); ctx.fill(); }
+  };
+  const tash = (a, b, r) => { ctx.save(); ctx.translate(a, b); ctx.rotate(r); ctx.beginPath(); ctx.moveTo(0, -0.6); ctx.quadraticCurveTo(-4, -1.6, -7, -2.6); ctx.quadraticCurveTo(-5, 2.4, 0, 1); ctx.quadraticCurveTo(5, 2.4, 7, -2.6); ctx.quadraticCurveTo(4, -1.6, 0, -0.6); ctx.closePath(); F(P.moustache, 0.7); ctx.restore(); };
+  const topHat = (a, b, r) => { ctx.save(); ctx.translate(a, b); ctx.rotate(r); ell(ctx, 0, 0, 7.6, 1.7); F(P.hat); poly(ctx, [-5, -0.4, -5.6, -12, 5.6, -12, 5, -0.4]); F(P.hat); ctx.fillStyle = P.trim; ctx.fillRect(-5, -3, 10, 2); ctx.restore(); };
+  const stick = () => { ctx.lineCap = 'round'; for (const [c, w] of [[ink, 2.6], ['#7a4f2a', 1.5]]) { ctx.beginPath(); ctx.moveTo(12, 11); ctx.lineTo(12, -19); ctx.quadraticCurveTo(12, -24, 8.6, -22); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); } };
+  const boy = (b, a, c, r, mood, wave = 0) => { ctx.save(); ctx.translate(a, c); ctx.rotate(r); rr(ctx, -4, -1, 8, 9, 2); F(b.shirt); ell(ctx, -2.4, 9, 2.2, 1.4); F('#5a3a22', 0.7); ell(ctx, 2.4, 9, 2.2, 1.4); F('#5a3a22', 0.7); hand(-5.4, 2 - wave, b.skin); hand(5.4, 1 + wave, b.skin); face(b, 0, -5, mood); ctx.restore(); };
+  const heapCoat = a => { ctx.beginPath(); ctx.moveTo(a - 12, 11); ctx.quadraticCurveTo(a - 9, 2, a - 2, 4); ctx.quadraticCurveTo(a + 6, 3, a + 12, 11); ctx.closePath(); F(P.coat); };
+  ctx.save(); ctx.translate(x, y + 11); ctx.scale(0.92, 0.92); ctx.translate(0, -11);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, st === 'fall' ? 6 * k : st === 'heap' || st === 'scramble' ? 6 : 0, 12, st === 'heap' || st === 'scramble' ? 28 : 10, 2.6); ctx.fill();
+  if (st === 'fall') {
+    const q = k * k, fly = Math.sin(k * Math.PI);
+    heapCoat(-13 * k); boy(low, 1 + 2 * k, 2, 0.12 * k, 'squint', 2); boy(top, 20 * k, -18 + 21 * q - fly * 5, 1.1 * k, 'squint', 3);
+    topHat(-22 * k, -27 + 34 * q - fly * 12, -2.4 * k); tash(-6 * k, -20 + 29 * q - fly * 8, 3 * k);
+  } else if (st === 'heap') {
+    const up = k > 0.55, jit = up ? Math.sin(t * 26) * 0.6 : 0;
+    heapCoat(-13); topHat(-22, 9, -0.5); tash(-6, 9.5, 0.2);
+    boy(low, 3 + jit, 1, up ? 0 : 0.12, up ? 'panic' : 'dazed', up ? 2 : 0); boy(top, 20 - jit, up ? 1.5 : 3, up ? 0.15 : 0.75, up ? 'panic' : 'dazed', up ? 2 : 0);
+    if (!up) for (let i = 0; i < 6; i++) { const a = t * 5 + i * 2.09, cx = i < 3 ? 3 : 25; ctx.fillStyle = '#ffe07a'; star(ctx, cx + Math.cos(a) * 7, (i < 3 ? -11 : -6) + Math.sin(a) * 2, 1.5); ctx.fill(); }
+  } else if (st === 'scramble') {
+    const c = 6 - 6 * k;
+    for (let i = 0; i < 5; i++) { const a = t * 13 + i * 1.26, r = 12; const b = i % 2 ? top : low; hand(c + Math.cos(a) * r, -1 + Math.sin(a * 1.3) * 9, b.skin); }
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + t * 4; circ(ctx, c + Math.cos(a) * 9, 1 + Math.sin(a) * 6, 6 + Math.sin(t * 17 + i * 2) * 1.2); ctx.fillStyle = i % 2 ? '#efe6d2' : '#ddd0b6'; ctx.fill(); }
+    topHat(c + Math.sin(t * 15) * 8, -9 + Math.cos(t * 18) * 4, Math.sin(t * 12)); tash(c + Math.cos(t * 14) * 9, 1 + Math.sin(t * 16) * 5, t * 9);
+  } else {
+    // standing. Now and then something slips: the moustache, a hand too many, a lump in the coat
+    const c = (t + x * 0.37) % 15, calm = st === 'stand', slip = calm && c > 3 && c < 5 ? Math.sin((c - 3) / 2 * Math.PI) : 0, extra = calm && c > 7 && c < 9 ? Math.sin((c - 7) / 2 * Math.PI) : 0, lump = calm && c > 11 && c < 13 ? Math.sin((c - 11) * 9) * 1.4 : 0;
+    const tilt = st === 'wobble' ? Math.sin(t * 17) * (0.05 + 0.2 * k) : st === 'pose' ? Math.sin(k * 9) * 0.09 * (1 - k) : Math.sin(t * 1.7 + x) * 0.028 + (o.nervous ? Math.sin(t * 30) * 0.012 : 0);
+    ctx.translate(0, 11); ctx.rotate(tilt); ctx.translate(0, -11);
+    ell(ctx, -3.4, 11, 3, 1.6); F('#222222', 0.8); ell(ctx, 3.4, 11, 3, 1.6); F('#222222', 0.8);
+    if (extra > 0) hand(-8 - 5 * extra, -9 + Math.sin(t * 12) * 1.5, low.skin);
+    ctx.beginPath(); ctx.moveTo(-6, -19); ctx.quadraticCurveTo(-8.2 - lump, -4, -8.5, 10); ctx.lineTo(8.5, 10); ctx.quadraticCurveTo(8.2 + lump, -4, 6, -19); ctx.closePath(); F(P.coat);
+    ctx.beginPath(); ctx.moveTo(0, -19); ctx.lineTo(0, 10); stroke(ctx, 0.6);
+    const open = st === 'wobble' ? 0.25 : (t * 0.6 + x) % 3 < 0.12 ? 0.1 : 1; ell(ctx, 0, -3, 4.6, 2.2 * Math.max(0.3, open)); ctx.fillStyle = '#1e1826'; ctx.fill();
+    if (open > 0.5) for (const d of [-1.6, 1.6]) { circ(ctx, d, -3, 1.1); ctx.fillStyle = '#fff'; ctx.fill(); circ(ctx, d + Math.sin(t * 0.9) * 0.5, -3, 0.55); ctx.fillStyle = ink; ctx.fill(); }
+    ctx.fillStyle = '#e2b84a'; for (const b of [-13, -8.5, 4, 8]) { circ(ctx, 1.8, b, 0.8); ctx.fill(); }
+    poly(ctx, [-4, -19, 0, -16, -4, -13]); F(P.trim, 0.7); poly(ctx, [4, -19, 0, -16, 4, -13]); F(P.trim, 0.7);
+    stick(); hand(11.5, -8, top.skin); hand(-8, 2, low.skin);
+    face(top, 0, -23, st === 'wobble' ? 'squint' : '');
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 0.8; for (const d of [-2.1, 2.1]) { circ(ctx, d, -22.4, 1.8); ctx.stroke(); }
+    tash(0.4 + slip, -20 + slip * 2.5 + (o.talking ? Math.sin(t * 20) * 0.5 : 0), st === 'pose' ? 0.18 + (1 - k) * 2.6 : 0.18 + slip * 0.7);
+    topHat(0, -27, st === 'pose' ? 0.35 * (1 - k) : Math.sin(t * 1.7 + x) * 0.03);
+    if (o.nervous) { ctx.fillStyle = '#9fdcff'; const q = (t * 0.9) % 1; ell(ctx, 6.6, -25 + q * 6, 0.8, 1.3); ctx.globalAlpha = 1 - q; ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  ctx.restore();
+  if (o.mark && (st === 'stand' || st === 'pose')) { ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(o.mark, x + 0.8, y - 39.2); ctx.fillStyle = o.mark === '?' ? '#8fe6ff' : '#ffd84a'; ctx.fillText(o.mark, x, y - 40); }
+}
+export function drawBubble(ctx, text, x, y) {
+  ctx.font = 'bold 7.5px sans-serif'; ctx.textAlign = 'center'; const w = ctx.measureText(text).width + 9;
+  rr(ctx, x - w / 2, y - 12, w, 12.5, 4); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 0.9; ctx.stroke();
+  poly(ctx, [x - 2.5, y + 0.1, x + 2.5, y + 0.1, x, y + 4]); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.fillStyle = '#3a2a10'; ctx.fillText(text, x, y - 3);
+}
 export function drawPreviewScene(ctx, w, h, t, drawActors) {
   const rows = ['####T#####', '#..,..~~.#', '#.==..~~.#', '#.==.....T', '#...,..L.#', '##########'];
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) drawTile(ctx, rows[y][x], x, y, t);

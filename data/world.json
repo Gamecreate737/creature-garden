@@ -252,7 +252,14 @@
      "silent": true,
      "info": "Sporepuffs spit from far off. Get in close. Beat the Mender first, or it heals the rest."
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#c98f3c",
+    "trim": "#5a3a1c",
+    "hood": "point",
+    "badge": "lantern",
+    "eyes": "#fff0b0"
+   }
   },
   {
    "id": "greywatch",
@@ -357,7 +364,14 @@
      },
      "silent": true
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#7d8794",
+    "trim": "#3c4450",
+    "hood": "flat",
+    "badge": "tower",
+    "eyes": "#dfe9f5"
+   }
   },
   {
    "id": "mossgate",
@@ -438,7 +452,14 @@
       "hate": "Buy something or move along."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#5f7f45",
+    "trim": "#33301c",
+    "hood": "round",
+    "badge": "leaf",
+    "eyes": "#e4f2b8"
+   }
   },
   {
    "id": "highcairn",
@@ -524,7 +545,14 @@
       "hate": "The price just went up."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#d8cfb8",
+    "trim": "#7a5f43",
+    "hood": "wool",
+    "badge": "bell",
+    "eyes": "#6fc0e8"
+   }
   },
   {
    "id": "glasswater",
@@ -610,7 +638,14 @@
       "hate": "Coins on the counter, where I can see them."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#6cc3cf",
+    "trim": "#f4fbff",
+    "hood": "tall",
+    "badge": "bead",
+    "eyes": "#ffffff"
+   }
   },
   {
    "id": "reedmere",
@@ -691,7 +726,14 @@
       "hate": "Buy something or move along."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#2f5d72",
+    "trim": "#a9b86a",
+    "hood": "brim",
+    "badge": "fish",
+    "eyes": "#bff0ff"
+   }
   },
   {
    "id": "duskfen",
@@ -782,7 +824,14 @@
       "hate": "The price just went up."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#8a5f9e",
+    "trim": "#e8a45c",
+    "hood": "point",
+    "badge": "moon",
+    "eyes": "#ffd9a0"
+   }
   },
   {
    "id": "mirebridge",
@@ -863,7 +912,14 @@
       "hate": "Coins on the counter, where I can see them."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#4c5236",
+    "trim": "#8f9a4a",
+    "hood": "droop",
+    "badge": "reed",
+    "eyes": "#c8f07a"
+   }
   },
   {
    "id": "oldstone",
@@ -944,7 +1000,14 @@
       "hate": "Buy something or move along."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#a08c6c",
+    "trim": "#5d7f86",
+    "hood": "patch",
+    "badge": "gear",
+    "eyes": "#bfefff"
+   }
   },
   {
    "id": "drownbell",
@@ -1025,7 +1088,14 @@
       "hate": "The price just went up."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#31506b",
+    "trim": "#8fb8c0",
+    "hood": "droop",
+    "badge": "bell",
+    "eyes": "#a8f0e6"
+   }
   },
   {
    "id": "lanternreach",
@@ -1111,7 +1181,14 @@
       "hate": "Coins on the counter, where I can see them."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#8a6a3a",
+    "trim": "#ffce5a",
+    "hood": "helmet",
+    "badge": "lantern",
+    "eyes": "#ffe9a0"
+   }
   },
   {
    "id": "underhollow",
@@ -1192,7 +1269,14 @@
       "hate": "Buy something or move along."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#54407a",
+    "trim": "#231a38",
+    "hood": "ears",
+    "badge": "bat",
+    "eyes": "#e0b8ff"
+   }
   },
   {
    "id": "emberford",
@@ -1278,7 +1362,14 @@
       "hate": "The price just went up."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#7a4030",
+    "trim": "#2d2a2e",
+    "hood": "flat",
+    "badge": "hammer",
+    "eyes": "#ffc07a"
+   }
   },
   {
    "id": "redmantle",
@@ -1364,7 +1455,14 @@
       "hate": "Coins on the counter, where I can see them."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#c23b2e",
+    "trim": "#f2b84a",
+    "hood": "tall",
+    "badge": "sun",
+    "eyes": "#fff0b0"
+   }
   },
   {
    "id": "hearthhold",
@@ -1450,7 +1548,14 @@
       "hate": "Buy something or move along."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#b4552d",
+    "trim": "#f3e6d2",
+    "hood": "fur",
+    "badge": "flame",
+    "eyes": "#ffd48a"
+   }
   },
   {
    "id": "whitewake",
@@ -1531,7 +1636,14 @@
       "hate": "The price just went up."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#e6edf4",
+    "trim": "#5b7f9e",
+    "hood": "fur",
+    "badge": "flake",
+    "eyes": "#3fb0e8"
+   }
   },
   {
    "id": "stormrest",
@@ -1612,7 +1724,14 @@
       "hate": "Coins on the counter, where I can see them."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#4a67a8",
+    "trim": "#ffe066",
+    "hood": "brim",
+    "badge": "bolt",
+    "eyes": "#fff6a8"
+   }
   },
   {
    "id": "thunderhame",
@@ -1693,7 +1812,14 @@
       "hate": "Buy something or move along."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#8d3f5e",
+    "trim": "#e6c79a",
+    "hood": "horns",
+    "badge": "drum",
+    "eyes": "#ffd6e6"
+   }
   },
   {
    "id": "lastwell",
@@ -1779,7 +1905,14 @@
       "hate": "The price just went up."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#d9b577",
+    "trim": "#3f86a8",
+    "hood": "wrap",
+    "badge": "drop",
+    "eyes": "#8fe6ff"
+   }
   },
   {
    "id": "sablecross",
@@ -1860,7 +1993,14 @@
       "hate": "Coins on the counter, where I can see them."
      }
     }
-   ]
+   ],
+   "look": {
+    "cloak": "#3b3540",
+    "trim": "#b98a4a",
+    "hood": "wrap",
+    "badge": "cross",
+    "eyes": "#ffcf8a"
+   }
   }
  ],
  "quests": [
@@ -2486,5 +2626,539 @@
     "count": 1
    }
   }
- ]
+ ],
+ "professor": {
+  "name": "Professor Notaboy",
+  "often": 0.65,
+  "again": 0.25,
+  "gagWait": 10,
+  "coat": "#38574a",
+  "hat": "#26262e",
+  "trim": "#b8324a",
+  "moustache": "#d9d3c6",
+  "boys": [
+   {
+    "name": "Button",
+    "skin": "#f2c39a",
+    "hair": "#c4531f",
+    "shirt": "#d9983a",
+    "voice": "#ffd48a"
+   },
+   {
+    "name": "Socks",
+    "skin": "#b97b4f",
+    "hair": "#2c2230",
+    "shirt": "#4a86b8",
+    "voice": "#9fd8ff"
+   }
+  ],
+  "spots": {
+   "garden": [
+    {
+     "x": 8,
+     "y": 10
+    },
+    {
+     "x": 17,
+     "y": 4
+    }
+   ],
+   "woods": [
+    {
+     "x": 18,
+     "y": 18
+    },
+    {
+     "x": 8,
+     "y": 16
+    }
+   ],
+   "ridge": [
+    {
+     "x": 56,
+     "y": 16
+    },
+    {
+     "x": 46,
+     "y": 18
+    }
+   ],
+   "lake": [
+    {
+     "x": 95,
+     "y": 16
+    },
+    {
+     "x": 85,
+     "y": 18
+    }
+   ],
+   "marsh": [
+    {
+     "x": 133,
+     "y": 16
+    },
+    {
+     "x": 121,
+     "y": 16
+    }
+   ],
+   "ruins": [
+    {
+     "x": 170,
+     "y": 18
+    },
+    {
+     "x": 179,
+     "y": 14
+    }
+   ],
+   "caves": [
+    {
+     "x": 170,
+     "y": 52
+    },
+    {
+     "x": 172,
+     "y": 42
+    }
+   ],
+   "canyon": [
+    {
+     "x": 133,
+     "y": 50
+    },
+    {
+     "x": 121,
+     "y": 50
+    }
+   ],
+   "frost": [
+    {
+     "x": 97,
+     "y": 50
+    },
+    {
+     "x": 87,
+     "y": 52
+    }
+   ],
+   "mesa": [
+    {
+     "x": 57,
+     "y": 50
+    },
+    {
+     "x": 47,
+     "y": 52
+    }
+   ],
+   "dust": [
+    {
+     "x": 19,
+     "y": 50
+    },
+    {
+     "x": 9,
+     "y": 52
+    }
+   ]
+  },
+  "chatter": [
+   "A: I have nothing left to teach you today.\nB: We could teach him burping.\nA: Tomorrow.",
+   "B: Your turn to be the top.\nA: My turn to be the top... of my CLASS. *snrk*",
+   "A: A wise man once said...\nB: What?\nA: I wasn't listening.",
+   "B: I'm hungry.\nA: My stomach speaks. As stomachs do.",
+   "A: Lovely weather for being one single adult.\nB: Yep! Just the one!"
+  ],
+  "nervous": [
+   "Is that shadow looking at us?",
+   "Act tall. ACT TALL.",
+   "Nice... shadow... sir.",
+   "Don't giggle. *snrk*"
+  ],
+  "gags": [
+   {
+    "hit": "AGH, MY EYES!",
+    "heap": "They'll know we're Ben's kids!",
+    "after": "...As I was saying.",
+    "hurry": "Hide! Ben's kids, HIDE!"
+   },
+   {
+    "hit": "TOO BRIGHT!",
+    "heap": "They SAW us! Ben's kids! Busted!",
+    "after": "I tripped. On my age.",
+    "hurry": "Ben's kids never give up!"
+   },
+   {
+    "hit": "I CAN'T SEE!",
+    "heap": "Nobody here but Ben's kids! Wait-",
+    "after": "You saw nothing.",
+    "hurry": "Shh! Don't say Ben's kids!"
+   },
+   {
+    "hit": "OW! WHO DID THAT?",
+    "heap": "Ben's kids, assemble!",
+    "after": "That's normal at my age.",
+    "hurry": "Quick, quick, QUICK!"
+   }
+  ],
+  "swapLine": "My voice? It... changed.",
+  "hushGift": {
+   "item": "starfruit",
+   "count": 1
+  },
+  "hushLine": "You saw nothing. Here, take this.",
+  "tips": [
+   {
+    "id": "hatch",
+    "where": "garden",
+    "title": "Hatching an egg",
+    "talk": "A: Greetings, young trav-\nB: TRAVELER! I was gonna say it!\nA: Shh! *ahem* I am very old.",
+    "advice": "Walk up to a blue egg and press the action button. It hatches into a {baby}.",
+    "when": "egg"
+   },
+   {
+    "id": "feed",
+    "where": "garden",
+    "title": "Feeding",
+    "talk": "A: In my many, many years...\nB: Like, forty.\nA: FOUR HUNDRED. *snrk*",
+    "advice": "A creature eats {perVisit} things a visit, then it is full. Go find something on an adventure and it will be hungry again. Mix the food up, because the same thing over and over is worth less that day.",
+    "when": "baby",
+    "gift": {
+     "item": "sunberry",
+     "count": 2
+    }
+   },
+   {
+    "id": "side",
+    "where": "garden",
+    "title": "Angel, devil or neutral",
+    "talk": "A: Two hearts beat within every creature.\nB: Ha! Two hearts. Like us!\nA: Like ME. I have... two hearts.",
+    "advice": "Who does the caring decides the side. Feed and pet it as {light} and it leans angel. Do it as {dark} and it leans devil. Mix them and it stays neutral. It is settled for good when it evolves.",
+    "when": "baby"
+   },
+   {
+    "id": "type",
+    "where": "garden",
+    "title": "Runner, swimmer, climber, flyer",
+    "talk": "B: Tell about the animals! The animals!\nA: I was GETTING to the animals.\nB: You were getting to a nap.",
+    "advice": "Animals decide the type. Hares and foxes make runners, otters and seals make swimmers, geckos and goats make climbers, swallows and owls make flyers. Beaten bad guys leave them behind.",
+    "when": "baby",
+    "gift": {
+     "item": "hare",
+     "count": 1
+    }
+   },
+   {
+    "id": "evolve",
+    "where": "garden",
+    "title": "When it evolves",
+    "talk": "A: Patience is a virt... a virch...\nB: A vegetable.\nA: Patience is a vegetable.",
+    "advice": "A {baby} evolves after {growth} growth, spread over at least {visits} garden visits. Rare animals and Starfruit are worth double growth.",
+    "when": "baby",
+    "gift": {
+     "item": "starfruit",
+     "count": 1
+    }
+   },
+   {
+    "id": "forms",
+    "where": "garden",
+    "title": "Every evolution",
+    "talk": "B: There's, like, a MILLION of them.\nA: There are {forms}. I counted.\nB: He used his toes.\nA: YOUR toes!",
+    "advice": "Five types times three sides makes {forms} evolutions. For a balanced one, do not let any single type get ahead: it takes about {typeMin} animals of one kind to pick a type."
+   },
+   {
+    "id": "perks",
+    "where": "garden",
+    "title": "Bringing a creature along",
+    "talk": "A: When I was a boy...\nB: You ARE a b- *mmf!*\nA: ...a boy MANY years ago!",
+    "advice": "Take a full-grown creature on adventures. Swimmers cross water, climbers go up vines, flyers cross chasms, runners make you {runPct} faster. A balanced one lets you pick its power each time.",
+    "when": "adult"
+   },
+   {
+    "id": "sides",
+    "where": "garden",
+    "title": "What each side gives you",
+    "talk": "A: Angels, devils, and the ones in the middle.\nB: I'm the one in the middle! It's hot in here!\nA: That was my... tummy. Talking.",
+    "advice": "An angel creature gives you {lightHearts} extra heart. A devil one slows enemies to {darkPct} speed. With a neutral one, hits never cost you coins and beaten enemies drop {neutralX} times as many.",
+    "when": "adult"
+   },
+   {
+    "id": "race",
+    "where": "garden",
+    "title": "Winning races",
+    "talk": "B: Vroom! VROOM!\nA: Professors do not say vroom.\nB: ...vroom.",
+    "advice": "Tap to cheer in a race for a burst of speed, then wait {cheerWait} seconds to cheer again. Each stretch uses a different stat, so train the weak ones. Top three wins a medal.",
+    "when": "baby"
+   },
+   {
+    "id": "karate",
+    "where": "garden",
+    "title": "The karate mat",
+    "talk": "A: I am a black belt.\nB: It's his dad's belt.\nA: It is BLACK and it is a BELT.",
+    "advice": "On the karate mat, tap when the marker is in the green: once to strike, once to block. Dead center hits hardest. Every win pays coins.",
+    "when": "adult"
+   },
+   {
+    "id": "trees",
+    "where": "garden",
+    "title": "Growing fruit",
+    "talk": "A: From tiny seeds, mighty trees.\nB: From tiny boys, mighty prof-\nA: NOPE.",
+    "advice": "Buy a seed in the garden shop, then walk up to a creature and choose Plant a seed. Trees grow while you play, and a grown one keeps giving you fruit.",
+    "when": "baby",
+    "gift": {
+     "item": "seed_zingpear",
+     "count": 1
+    }
+   },
+   {
+    "id": "bonds",
+    "where": "garden",
+    "title": "Friends and rivals",
+    "talk": "B: He's my best friend.\nA: He means... himself.\nB: I'm my best friend!",
+    "advice": "Creatures that spend time together become friends or rivals. Angels and devils tend to clash. Friends grow faster when they eat near each other, and rivals race faster.",
+    "when": "two"
+   },
+   {
+    "id": "build",
+    "where": "garden",
+    "title": "Growing the garden",
+    "talk": "A: I built this garden with my bare hands.\nB: All four of them.\nA: *cough* BOTH of them.",
+    "advice": "See the build sites? A full-grown angel can build up to the sky, a devil can dig down to a cave, and a neutral one can build out to the beach. Each needs {need} of its own material.",
+    "when": "adult"
+   },
+   {
+    "id": "w_stone",
+    "where": "woods",
+    "title": "Portal stones",
+    "talk": "A: Ah! We meet again, by pure chance.\nB: We ran the whole way.\nA: I STROLLED.",
+    "advice": "Touch every portal stone you see. After that you can step straight to it from the garden gate."
+   },
+   {
+    "id": "w_mend",
+    "where": "woods",
+    "title": "The Mender",
+    "talk": "A: Beware the woods, for they are... woody.\nB: So wise.",
+    "advice": "If a bad guy keeps getting better, look for a Mender. Beat it first or it heals the rest. And Splitters split, so save room to dodge."
+   },
+   {
+    "id": "r_towns",
+    "where": "ridge",
+    "title": "How towns feel about you",
+    "talk": "B: Nobody in town figured us out!\nA: Figured ME out. One man. One tall man.",
+    "advice": "Every town feels its own way about {light} and {dark}. If they are rude to one, switch and talk to them again. Quests and shopping warm them up, and towns that like you charge less."
+   },
+   {
+    "id": "r_mimic",
+    "where": "ridge",
+    "title": "The Echo Mimic",
+    "talk": "A: Stop copying me.\nB: Stop copying me.\nA: I MEAN IT.\nB: I MEAN IT. *hehehe*",
+    "advice": "The Echo Mimic copies whichever spirit hits it. Switch spirits, then hit it before it copies you again."
+   },
+   {
+    "id": "l_lure",
+    "where": "lake",
+    "title": "Coins that bite",
+    "talk": "B: Ooh, a shiny coin!\nA: NO! Remember last time?\nB: My finger remembers.",
+    "advice": "Some coins by the lake are Lanternjaws in disguise. Walk up as {light} and they give themselves away. Imagine, hiding in a disguise. Shameful."
+   },
+   {
+    "id": "l_elem",
+    "where": "lake",
+    "title": "Creature powers",
+    "talk": "A: I once swam this entire lake.\nB: You stood in it. In boots.",
+    "advice": "An evolved creature has a power. Water puts out fire, fire burns brambles, earth cracks boulders, and wind blows fog away. If something blocks a side path, bring the right friend."
+   },
+   {
+    "id": "m_shade",
+    "where": "marsh",
+    "title": "Shadelings",
+    "talk": "B: It's dark. I don't like it. Hold my hand.\nA: I'm holding a STICK. For being OLD.",
+    "advice": "Strikes pass right through a Shadeling. Use {light}'s bolt. And if a Fog Lurker hides, a creature with wind will uncover it."
+   },
+   {
+    "id": "m_leap",
+    "where": "marsh",
+    "title": "Bog Leapers",
+    "talk": "A: Ribbit.\nB: That was a frog.\nA: I speak frog. I'm four hundred.",
+    "advice": "You cannot hit a Bog Leaper in the air. When it crouches, move. Hit it when it lands."
+   },
+   {
+    "id": "u_watch",
+    "where": "ruins",
+    "title": "Stone Watchers",
+    "talk": "A: Don't. Blink.\nB: I blinked.\nA: You're INSIDE A COAT. It doesn't count.",
+    "advice": "A Stone Watcher only moves when you look away. Face it and it stays still. For a Shieldbearer, get around behind it."
+   },
+   {
+    "id": "c_geode",
+    "where": "caves",
+    "title": "Geodes and Blast Caps",
+    "talk": "B: Echo! ECHO!\nA: Echo is a serious scientific test.\nB: BUTT! ...butt... butt...\nA: *snrk*",
+    "advice": "Wait for a Geode to open before you hit it. If a Blast Cap runs at you, back away until it pops."
+   },
+   {
+    "id": "c_inn",
+    "where": "caves",
+    "title": "Resting",
+    "talk": "A: These old bones need a nap.\nB: These young bones too!\nA: What young bones?\nB: ...what bones?",
+    "advice": "Low on hearts? An innkeeper fills them all for a few coins. Red hearts in the levels heal you and green leaves heal your creature."
+   },
+   {
+    "id": "y_thief",
+    "where": "canyon",
+    "title": "Coin Snatchers",
+    "talk": "B: Someone stole our lunch money!\nA: My PENSION. Someone stole my PENSION.",
+    "advice": "If a Coin Snatcher grabs your coins, chase it! Catch it and you get them back."
+   },
+   {
+    "id": "f_slide",
+    "where": "frost",
+    "title": "Walking on snow",
+    "talk": "A: B-b-b...\nB: Brrr!\nA: I was going to say 'behold'.",
+    "advice": "Snow makes you slide once you are at full speed. Take short steps near trouble. Towns are safe to run around in.",
+    "gift": {
+     "item": "starfruit",
+     "count": 1
+    }
+   },
+   {
+    "id": "t_ring",
+    "where": "mesa",
+    "title": "Lightning rings",
+    "talk": "B: MOMMY! \nA: ...is what I named my umbrella.",
+    "advice": "Lightning lands where a ring appears, so step out of the ring. Hit a Spark Beetle right after it zaps, while it is dim."
+   },
+   {
+    "id": "d_gust",
+    "where": "dust",
+    "title": "Sandstorms",
+    "talk": "A: *pfft* Sand in my moustache.\nB: Sand in my EVERYTHING.",
+    "advice": "The streaks speed up just before a gust, so get ready to be shoved. A Burrower can only be hit while it is up."
+   },
+   {
+    "id": "d_sable",
+    "where": "dust",
+    "title": "Sablecross",
+    "talk": "A: They were mean to me in Sablecross.\nB: They said we smell like boys.\nA: Like BOOKS. They said BOOKS.",
+    "advice": "Sablecross trusts no spirit at first. Good work at Lastwell softens them up, so start there."
+   },
+   {
+    "id": "a_woods",
+    "where": "adv:woods",
+    "title": "Light time and dark time",
+    "talk": "A: The path splits ahead, young one.\nB: Because of the bar! The bar at the top!",
+    "advice": "That bar shows how long you have been {light} and how long {dark}. When you finish, it decides where the path leads next."
+   },
+   {
+    "id": "a_ridge",
+    "where": "adv:ridge",
+    "title": "Side areas",
+    "talk": "B: I found a secret!\nA: Then it's not a secret now, is it?",
+    "advice": "You can finish this without any creature. Each kind just opens a different side area with extra finds."
+   },
+   {
+    "id": "a_canyon",
+    "where": "adv:canyon",
+    "title": "Power items",
+    "talk": "A: Glowy thing. Pick up the glowy thing.\nB: Very professor-y.\nA: ...the LUMINOUS thing.",
+    "advice": "Power items sit in the side rooms here. They only last a few uses, so save one for the boss."
+   },
+   {
+    "id": "a_hollow",
+    "where": "adv:hollow",
+    "title": "Sleeping bats",
+    "talk": "B: *whispering* Shhh. Bats.\nA: *whispering* I AM shhh-ing.\nB: *whispering* You're shhh-ing LOUD.",
+    "advice": "The bats only wake for {light}. Walk past them as {dark} and they stay asleep."
+   },
+   {
+    "id": "a_keep",
+    "where": "adv:keep",
+    "title": "Switching in mid-air",
+    "talk": "A: In my day we had no bridges.\nB: We had a plank. It broke.",
+    "advice": "Some bridges are only there for {light} and some only for {dark}. Jump first, then switch in the air."
+   },
+   {
+    "id": "a_starfall",
+    "where": "adv:starfall",
+    "title": "Saving your place",
+    "talk": "B: Are we there yet?\nA: The wise man never asks. Are we, though?",
+    "advice": "Every golden arch saves your place. If you need to go home, the way back will remember."
+   }
+  ],
+  "quests": [
+   {
+    "id": "pn_snack",
+    "where": "garden",
+    "name": "Important Research (Snacks)",
+    "talk": "A: For SCIENCE, I require berries.\nB: For my tummy!\nA: For science's tummy.",
+    "text": "Bring the Professor 3 Sunberries.",
+    "kind": "bring",
+    "target": "sunberry",
+    "n": 3,
+    "reward": {
+     "coins": 20,
+     "item": "luckleaf",
+     "count": 2
+    }
+   },
+   {
+    "id": "pn_thorn",
+    "where": "woods",
+    "name": "Trouble Down Below",
+    "talk": "A: A Thornling bit me on the knee.\nB: On the FACE!\nA: My knee has... a face. It's a condition.",
+    "text": "Beat 4 Thornlings anywhere in the world.",
+    "kind": "defeat",
+    "target": "thornling",
+    "n": 4,
+    "reward": {
+     "coins": 30
+    }
+   },
+   {
+    "id": "pn_otter",
+    "where": "lake",
+    "name": "A Pet for a Grown-Up",
+    "talk": "B: I want an otter I want an otter I want an otter-\nA: What my stomach is TRYING to say is that I am lonely.",
+    "text": "Bring the Professor a Brook Otter.",
+    "kind": "bring",
+    "target": "otter",
+    "n": 1,
+    "reward": {
+     "coins": 35,
+     "item": "starfruit",
+     "count": 1
+    }
+   },
+   {
+    "id": "pn_bats",
+    "where": "caves",
+    "name": "Definitely Not Afraid of Bats",
+    "talk": "A: I am not afraid of bats.\nB: I am!\nA: Half of me is afraid of bats.",
+    "text": "Beat 4 Cave Bats. They hang in dark places on adventures, and only wake for Lumi.",
+    "kind": "defeat",
+    "target": "cavebat",
+    "n": 4,
+    "reward": {
+     "coins": 45
+    }
+   },
+   {
+    "id": "pn_mitten",
+    "where": "frost",
+    "name": "The Lost Mitten",
+    "talk": "B: We dropped a mitten up there.\nA: An ancient mitten. Of power.\nB: It has a duck on it.",
+    "text": "Finish the Frostcap Rim adventure and come back safe.",
+    "kind": "finish",
+    "target": "frost",
+    "reward": {
+     "coins": 60,
+     "item": "goat",
+     "count": 1
+    }
+   }
+  ]
+ }
 }
