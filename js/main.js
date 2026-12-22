@@ -1738,7 +1738,10 @@ function innPanel(v) {
     { label: 'Leave' }]);
 }
 // ----- quests -----
-const rewardText = q => { const r = q.reward || {}, it = r.item && itemById(r.item); return [r.coins ? `● ${r.coins}` : '', it ? `${it.name}${r.count > 1 ? ' ×' + r.count : ''}` : ''].filter(Boolean).join(' and ') || 'their thanks'; };
+const rewardText = q => { const r = q.reward || {}, it = r.item && itemById(r.item), kd = r.keepsake && keepDef(r.keepsake), own = kd && kd.id in save.keeps && !(questState(q.id) || {}).gave; return [r.coins ? `● ${r.coins}` : '', kd ? (own ? `● ${KEEP_SWAP} more (you already have the ${kd.name})` : `the ${kd.name} for your garden`) : '', it ? `${it.name}${r.count > 1 ? ' ×' + r.count : ''}` : ''].filter(Boolean).join(' and ') || 'their thanks'; };
+const KEEP_SWAP = 25; // coins paid instead of a keepsake you already own
+// Quests finished before keepsake rewards worked: hand over what was owed.
+function owedKeepsakes() { for (const q of allQuests()) { const id = (q.reward || {}).keepsake; if (id && keepDef(id) && (questState(q.id) || {}).state === 'done' && !(id in save.keeps)) { save.keeps[id] = null; persist(); } } }
 function questClosed(q, v) {
   const ch = curChar(), md = moodOf(v);
   if (q.spirit && q.spirit !== ch.side) return `Only ${spiritName(q.spirit)} may take this. Switch spirits and ask again.`;
@@ -1774,11 +1777,12 @@ function finishQuest(q) {
   st.state = 'done';
   if (r.coins) addCoins(r.coins);
   if (r.item && itemById(r.item)) save.bag[r.item] = (save.bag[r.item] || 0) + (r.count || 1);
+  if (r.keepsake && keepDef(r.keepsake)) { if (r.keepsake in save.keeps) addCoins(KEEP_SWAP); else { save.keeps[r.keepsake] = null; st.gave = true; } }
   if (v) addFeeling(v, ch.side, R.questFeeling || 0);
   const av = q.anger && villageDef(q.anger.village); if (av) for (const c of D.characters) addFeeling(av, c.side, -q.anger.amount);
   const pv = q.please && villageDef(q.please.village); if (pv) for (const c of D.characters) addFeeling(pv, c.side, q.please.amount);
   persist(); closePanel(); chime([523, 659, 784, 1047]); updateHud();
-  toast(`Quest done: ${q.name}. You got ${rewardText(q)}.${v ? ` ${v.name} thinks better of ${ch.name}.` : ''}${av ? ` ${av.name} is angry.` : ''}`, 4600);
+  toast(`Quest done: ${q.name}. You got ${rewardText(q)}.${st.gave ? ' Place it from the Bag, under Keepsakes.' : ''}${v ? ` ${v.name} thinks better of ${ch.name}.` : ''}${av ? ` ${av.name} is angry.` : ''}`, 4600);
 }
 function offerQuest(q, v, o) {
   const av = q.anger && villageDef(q.anger.village);
@@ -2666,7 +2670,7 @@ async function watchStudio() {
 
 async function start() {
   await loadData();
-  save = loadSave();
+  save = loadSave(); owedKeepsakes();
   initInput(panelKey);
   enterMap('garden', true);
   if (!save.creatures.length && save.eggs) toast(input.touch ? 'Move with the stick. Walk to a blue egg and press A.' : 'Move with the arrow keys. Walk to a blue egg and press Space.', 5000);
