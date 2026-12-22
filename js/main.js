@@ -230,7 +230,7 @@ function enterMap(id, quiet, buddy, run) {
   }
   if (m.world) worldSetup();
   else placeProf(m.kind === 'garden' ? (id === 'garden' ? 'garden' : null) : adv && adv.sections[0] === id ? 'adv:' + adv.id : null);
-  mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false;
+  mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false; $('btnB').hidden = false;
   updateHud();
   if (!quiet) toast(adv ? `${adv.name}: ${m.name} (${adv.sections.indexOf(id) + 1} of ${adv.sections.length})` : m.name);
   if (!quiet && WEATHER_TIP[m.weather]) toast(WEATHER_TIP[m.weather], 5200);
@@ -1281,7 +1281,7 @@ function updateWorld(dt) {
       if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) {
         const pd = powerDef(o.id); o.gone = true;
         if (pd) { scene.power = { id: pd.id, uses: pd.uses }; chime([523, 784, 1175]); burst(o.px, o.py, pd.color, 16); updateHud();
-          toast(`${pd.name}! Your attack becomes ${pd.attack.name} for ${pd.uses} uses. ${input.touch ? 'The new button' : 'The R key'} does ${pd.effect.name} (costs ${pd.effect.cost}).`, 5600); }
+          toast(`${pd.name}! Your attack becomes ${pd.attack.name} for ${pd.uses} uses. ${input.touch ? 'The purple button' : 'The R key'} does ${pd.effect.name} (costs ${pd.effect.cost}).`, 5600); }
       }
     }
     else if (o.type === 'web') { o.life -= dt; if (o.life <= 0) o.gone = true; else if (Math.hypot(o.px - p.x, o.py - (p.y - 3)) < 12) { if (o.hurts) { if (canBite() && hurt({ x: o.px, y: o.py })) return; } else { scene.webT = 0.25; scene.webK = o.slow; } if (!o.look && !scene.webSaid) { scene.webSaid = true; toast('A sticky web! You move slowly until you are out of it.', 2600); } } }
@@ -2233,6 +2233,14 @@ function finishEvolve(c) {
   persist();
 }
 
+// Every control in one list, most used first. Shows buttons on a phone and keys on a computer.
+function controlsPanel() {
+  const t = input.touch, rows = [
+    ['Moving'], [t ? 'Stick' : 'Arrows or WASD', 'Walk around'], [t ? 'Jump' : 'Up or W', 'Jump, in side-on levels'],
+    ['Actions'], [t ? 'Big button' : 'Space', 'Talk, open or attack. Hold a direction to aim.'], [t ? 'Shield or Dash' : 'C', `${spiritName('light')} raises a light shield. ${spiritName('dark')} dashes.`], [t ? 'Switch' : 'X', `Change between ${spiritName('light')} and ${spiritName('dark')}`],
+    ['Extras, when you have them'], [t ? '<i style="color:#7fe08a">●</i> Green' : 'V', 'Your creature\'s element, like water or wind'], [t ? '<i style="color:#e6a8ff">●</i> Purple' : 'R', 'The special move of a power item']];
+  openPanel('Controls', `<div class="keys">${rows.map(r => r.length === 1 ? `<h3>${r[0]}</h3>` : `<kbd>${r[0]}</kbd><span>${r[1]}</span>`).join('')}</div>`, [{ label: 'Back to the Bag', fn: bagPanel }, { label: 'Close' }]);
+}
 function bagPanel() {
   const body = document.createElement('div');
   const sec = (title) => { const h = document.createElement('div'); h.className = 'dim'; h.textContent = title; body.append(h); const d = document.createElement('div'); d.className = 'chips'; body.append(d); return d; };
@@ -2251,14 +2259,12 @@ function bagPanel() {
   const md = sec('Race medals');
   const won = D.races.courses.flatMap(co => D.races.difficulties.filter(d => save.medals[co.id + '_' + d.id]).map(d => `${co.name}: ${d.name}`));
   md.textContent = won.length ? won.join(' · ') : 'None yet.';
-  const help = document.createElement('div'); help.className = 'dim';
-  help.textContent = input.touch ? 'Stick: move. A: act, strike or fire a bolt. Skill: dash or shield. Power: your creature\'s element. Switch: change spirit. A power item adds one more button for its extra move. Side-on levels add a Jump button, and the stick aims.' : 'Arrow keys or WASD: move. Space: act, strike or fire a bolt. C: dash or shield. V: your creature\'s element. X: change spirit. R: the extra move of a power item. In side-on levels the Up arrow jumps, and holding a direction aims.';
-  body.append(help);
   if (Object.keys(save.best).length) { const b = sec('Best adventure scores'); b.textContent = D.adventures.filter(a => save.best[a.id]).map(a => `${a.name}: ${save.best[a.id].score} (${save.best[a.id].rank})`).join(' · '); }
   const nk = Object.keys(save.keeps).length;
   openPanel('Bag', body, [
     { label: 'Close' },
     { label: `Keepsakes<small>${nk} of ${(D.items.keepsakes || []).length} owned</small>`, fn: keepsPanel },
+    { label: 'Controls', fn: controlsPanel },
     { label: `Sound: ${soundOn ? 'on' : 'off'}`, fn: () => { soundOn = !soundOn; bagPanel(); } },
     { label: 'Start over', wide: true, fn: () => openPanel('Start over?', 'This erases your creatures, bag and medals on this device.', [
       { label: 'Erase everything', fn: () => { localStorage.removeItem(SAVE_KEY); save = loadSave(); closePanel(); enterMap('garden'); } }, { label: 'Cancel', fn: bagPanel }]) }]);
@@ -2295,7 +2301,7 @@ function startRace(c, course, diff) {
   }
   racers.sort(() => Math.random() - 0.5);
   race = { c, course, diff, secs, total: x, racers, me: racers.find(r => r.isPlayer), t: -3.2, order: [], cheerCd: 0, parts: [], lastCount: 4 };
-  mode = 'race'; $('raceHud').hidden = false; $('bagBtn').hidden = true; $('who').textContent = ''; $('status').textContent = '';
+  mode = 'race'; $('raceHud').hidden = false; $('bagBtn').hidden = true; for (const id of ['btnB', 'btnC', 'btnD', 'btnE', 'btnJ']) $(id).hidden = true; $('who').textContent = ''; $('status').textContent = '';
 }
 const sectionAt = pos => race.secs.find(s => pos < s.x1) || race.secs[race.secs.length - 1];
 function racerStep(r, dt) {
@@ -2347,7 +2353,7 @@ function raceResults(rank) {
   openPanel(place === 0 ? `${me.name} wins the ${diff.name}!` : `${me.name} came ${PLACE[place]}`,
     `<div>${rank.map((r, i) => `${PLACE[i]} ${r.isPlayer ? '<b>' + r.name + '</b>' : r.name}`).join(' · ')}</div>${prize}<div class="dim">${place === 0 ? 'Try a harder cup next.' : 'Raise the stats this course uses, then try again.'}</div>`, [
     { label: 'Race again', fn: () => { closePanel(); startRace(c, course, diff); } },
-    { label: 'Back to the garden', fn: () => { closePanel(); race = null; mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false; updateHud(); } }]);
+    { label: 'Back to the garden', fn: () => { closePanel(); race = null; mode = 'world'; $('raceHud').hidden = true; $('bagBtn').hidden = false; $('btnB').hidden = false; updateHud(); } }]);
 }
 
 // ---------- drawing ----------

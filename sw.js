@@ -1,6 +1,6 @@
 // Lets the published game open without a signal after the first visit.
 // Always tries the network first, so updates show up as soon as you are online.
-const CACHE = 'creature-garden-v21';
+const CACHE = 'creature-garden-v22';
 const FILES = ['./', 'index.html', 'game.css', 'manifest.json', 'icon-180.png', 'icon-512.png',
   'js/main.js', 'js/draw.js', 'js/creature.js', 'js/input.js',
   'data/styles.json', 'data/creatures.json', 'data/items.json', 'data/characters.json', 'data/maps.json', 'data/races.json', 'data/balance.json', 'data/enemies.json', 'data/adventures.json', 'data/themes.json', 'data/bosses.json', 'data/world.json'];

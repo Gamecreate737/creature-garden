@@ -8,8 +8,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; oversc
   font-weight: 700; font-size: 14px; text-shadow: 0 1px 3px #000, 0 0 2px #000; line-height: 1.35; }
 #status { font-size: 15px; letter-spacing: 1px; }
 #status .heart { color: #ff5470; } #status .key { color: #ffd84a; }
-#questBtn { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(78px + env(safe-area-inset-right)); }
-#bagBtn { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); }
+#menu { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(18px + env(safe-area-inset-right)); display: flex; gap: 12px; }
 button { font: inherit; font-weight: 700; color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 88%, white);
   border: 2px solid color-mix(in srgb, var(--ui-accent) 70%, transparent); border-radius: 12px; padding: 8px 14px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid var(--ui-accent); outline-offset: 1px; }
@@ -28,8 +27,6 @@ button:disabled { opacity: 0.45; }
   background: rgba(255,255,255,0.13); border: 2px solid rgba(255,255,255,0.4); pointer-events: auto; touch-action: none; }
 #knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,0.55); pointer-events: none; }
 #btnA, #btnB, #btnC, #btnD, #btnE, #btnJ { position: absolute; pointer-events: auto; border-radius: 50%; padding: 0; background: rgba(20,20,42,0.55); border-color: rgba(255,255,255,0.6); touch-action: none; }
-#btnA { right: calc(18px + env(safe-area-inset-right)); bottom: calc(40px + env(safe-area-inset-bottom)); width: 78px; height: 78px; font-size: 15px; border-color: var(--ui-accent); }
-#btnB { right: calc(104px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); width: 62px; height: 62px; font-size: 12px; }
 
 #panelWrap { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 10;
   padding: calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)); }
@@ -51,13 +48,20 @@ button:disabled { opacity: 0.45; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 3px 8px; font-size: 13px; }
 
-#btnC { right: calc(96px + env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom)); width: 62px; height: 62px; font-size: 12px; }
-#btnC[hidden], #btnD[hidden], #btnE[hidden], #btnJ[hidden] { display: none; }
-#btnJ { right: calc(184px + env(safe-area-inset-right)); bottom: calc(4px + env(safe-area-inset-bottom)); width: 56px; height: 56px; font-size: 12px; }
-#btnE { right: calc(170px + env(safe-area-inset-right)); bottom: calc(62px + env(safe-area-inset-bottom)); width: 54px; height: 54px; font-size: 11px; }
+/* Thumb buttons: an even fan around the big one. Each button always keeps its own place.
+   Inner ring, used most: shield or dash (left), switch (corner), jump (above). Outer ring, now and then: creature's element, power item. */
+#btnA { --r: 18px; --b: 18px; --s: 78px; font-size: 15px; border-width: 3px; border-color: var(--ui-accent); }
+#btnC { --r: 123px; --b: 27px; --s: 60px; border-color: #8fe6ff; }
+#btnB { --r: 95px; --b: 95px; --s: 60px; border-color: rgba(255,255,255,0.75); }
+#btnJ { --r: 27px; --b: 123px; --s: 60px; border-color: #ffb27a; }
+#btnD { --r: 173px; --b: 89px; --s: 56px; border-color: #7fe08a; }
+#btnE { --r: 89px; --b: 173px; --s: 56px; border-color: #e6a8ff; }
+#btnC, #btnB, #btnJ { font-size: 12px; }
+#btnD, #btnE { font-size: 11px; line-height: 1.15; }
+#touch button { right: calc(var(--r) + env(safe-area-inset-right)); bottom: calc(var(--b) + env(safe-area-inset-bottom)); width: var(--s); height: var(--s); min-height: 0; }
+#btnB[hidden], #btnC[hidden], #btnD[hidden], #btnE[hidden], #btnJ[hidden] { display: none; }
 .coin { color: #ffd84a; font-weight: bold; }
 .bhp { color: #7fe08a; letter-spacing: -1px; }
-#btnD { right: calc(22px + env(safe-area-inset-right)); bottom: calc(128px + env(safe-area-inset-bottom)); width: 58px; height: 58px; font-size: 12px; }
 #rotate { display: none; position: fixed; inset: 0; background: #14142a; z-index: 20; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 20px; padding: 30px; }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 #status .run { font-size: 13px; letter-spacing: 0; }
@@ -77,3 +81,9 @@ button:disabled { opacity: 0.45; }
 .boy { font-weight: 700; margin: 2px 0; padding-right: 22%; }
 .boy.low { text-align: right; padding: 0 0 0 22%; font-style: italic; }
 .advice { margin: 8px 0 6px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.1); }
+
+/* the Controls list */
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
+.keys h3 { grid-column: 1 / -1; margin: 2px 0 0; line-height: 1.2; font-size: 13px; color: var(--ui-accent); }
+.keys h3:first-child { margin-top: 0; }
+.keys kbd { font: inherit; font-weight: 700; font-size: 12px; text-align: center; min-width: 74px; padding: 1px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.1); }
