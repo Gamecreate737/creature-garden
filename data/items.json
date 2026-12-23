@@ -420,6 +420,35 @@
   ],
   "shop": [
     {
+      "kind": "boost",
+      "id": "honeybun",
+      "price": 8
+    },
+    {
+      "kind": "boost",
+      "id": "springroll",
+      "price": 12
+    },
+    {
+      "kind": "boost",
+      "id": "zoomjelly",
+      "price": 12
+    },
+    {
+      "kind": "boost",
+      "id": "owlcookie",
+      "price": 10
+    },
+    {
+      "kind": "boost",
+      "id": "flashpowder",
+      "price": 22
+    },
+    {
+      "kind": "bag",
+      "price": 0
+    },
+    {
       "kind": "keepsake",
       "id": "banner",
       "price": 40
@@ -609,5 +638,281 @@
       "fruit": "gripnut",
       "leaf": "#5a8a3a"
     }
-  ]
+  ],
+  "gear": {
+    "weapons": [
+      {
+        "id": "spark",
+        "name": "Spark",
+        "side": "light",
+        "look": "spark",
+        "color": "#ffd95a",
+        "move": "Bolt",
+        "shape": "bolt",
+        "about": "Lumi's own light. A quick bolt that flies straight.",
+        "damage": 1,
+        "range": 150,
+        "speed": 180,
+        "cooldown": 0.6
+      },
+      {
+        "id": "sunbow",
+        "name": "Sunrise Bow",
+        "side": "light",
+        "look": "bow",
+        "color": "#ffb347",
+        "move": "Arrow",
+        "shape": "bolt",
+        "about": "A long arrow that goes right through the first enemy it hits.",
+        "damage": 1,
+        "range": 240,
+        "speed": 270,
+        "cooldown": 0.75,
+        "pierce": 1
+      },
+      {
+        "id": "lanternstaff",
+        "name": "Lantern Staff",
+        "side": "light",
+        "look": "staff",
+        "color": "#ffe07a",
+        "move": "Fan",
+        "shape": "fan",
+        "about": "Three short bolts at once. Good when you are surrounded.",
+        "damage": 1,
+        "range": 95,
+        "speed": 170,
+        "cooldown": 0.8,
+        "count": 3
+      },
+      {
+        "id": "cometdisc",
+        "name": "Comet Disc",
+        "side": "light",
+        "look": "disc",
+        "color": "#8fe6ff",
+        "move": "Throw",
+        "shape": "disc",
+        "about": "Flies out and comes back, and can hit both ways.",
+        "damage": 1,
+        "range": 115,
+        "speed": 200,
+        "cooldown": 0.9
+      },
+      {
+        "id": "claws",
+        "name": "Shadow Claws",
+        "side": "dark",
+        "look": "claws",
+        "color": "#b35cff",
+        "move": "Strike",
+        "shape": "swing",
+        "about": "Morrow's own claws. Short reach, very quick.",
+        "damage": 1,
+        "range": 30,
+        "cooldown": 0.35
+      },
+      {
+        "id": "dusksword",
+        "name": "Dusk Sword",
+        "side": "dark",
+        "look": "sword",
+        "color": "#b9b4e8",
+        "move": "Slash",
+        "shape": "swing",
+        "about": "A wide slash that also cuts enemy shots out of the air.",
+        "damage": 1,
+        "range": 42,
+        "cooldown": 0.45,
+        "cuts": true
+      },
+      {
+        "id": "longthorn",
+        "name": "Long Thorn",
+        "side": "dark",
+        "look": "spear",
+        "color": "#7fbf6a",
+        "move": "Thrust",
+        "shape": "thrust",
+        "about": "A spear with a long, straight reach. Hits everything in line.",
+        "damage": 1,
+        "range": 62,
+        "cooldown": 0.5
+      },
+      {
+        "id": "meteorhammer",
+        "name": "Meteor Hammer",
+        "side": "dark",
+        "look": "hammer",
+        "color": "#8a7ab8",
+        "move": "Slam",
+        "shape": "swing",
+        "about": "Slow and heavy. Hits hard and leaves enemies dizzy.",
+        "damage": 3,
+        "range": 38,
+        "cooldown": 1.05,
+        "stun": 1.1
+      }
+    ],
+    "boosts": [
+      {
+        "id": "honeybun",
+        "name": "Honey Bun",
+        "group": "food",
+        "kind": "heal",
+        "look": "bun",
+        "color": "#f2a94a",
+        "price": 8,
+        "about": "Heals one heart.",
+        "amount": 1
+      },
+      {
+        "id": "heartystew",
+        "name": "Hearty Stew",
+        "group": "food",
+        "kind": "healAll",
+        "look": "bowl",
+        "color": "#d9663c",
+        "price": 28,
+        "about": "Fills both spirits' hearts."
+      },
+      {
+        "id": "springroll",
+        "name": "Spring Roll",
+        "group": "food",
+        "kind": "jump",
+        "look": "roll",
+        "color": "#e8c06a",
+        "price": 12,
+        "about": "Jump much higher in side-on levels.",
+        "amount": 1.23,
+        "time": 25
+      },
+      {
+        "id": "zoomjelly",
+        "name": "Zoom Jelly",
+        "group": "food",
+        "kind": "speed",
+        "look": "jelly",
+        "color": "#ff8ab0",
+        "price": 12,
+        "about": "Move faster.",
+        "amount": 1.35,
+        "time": 25
+      },
+      {
+        "id": "quickmint",
+        "name": "Quick Mint",
+        "group": "food",
+        "kind": "recover",
+        "look": "mint",
+        "color": "#6fd6a0",
+        "price": 14,
+        "about": "Your moves are ready again sooner.",
+        "amount": 1.7,
+        "time": 30
+      },
+      {
+        "id": "shellpie",
+        "name": "Shell Pie",
+        "group": "food",
+        "kind": "guard",
+        "look": "pie",
+        "color": "#e0a860",
+        "price": 20,
+        "about": "Blocks the next two hits.",
+        "amount": 2,
+        "time": 60
+      },
+      {
+        "id": "owlcookie",
+        "name": "Owl Cookie",
+        "group": "food",
+        "kind": "reveal",
+        "look": "cookie",
+        "color": "#c98a54",
+        "price": 10,
+        "about": "Hidden things glow.",
+        "time": 60
+      },
+      {
+        "id": "coincharm",
+        "name": "Coin Charm",
+        "group": "special",
+        "kind": "magnet",
+        "look": "charm",
+        "color": "#ff6a6a",
+        "price": 15,
+        "about": "Coins close by fly to you.",
+        "amount": 100,
+        "time": 45
+      },
+      {
+        "id": "flashpowder",
+        "name": "Flash Powder",
+        "group": "special",
+        "kind": "flash",
+        "look": "pouch",
+        "color": "#ffe07a",
+        "price": 22,
+        "about": "Dazes every enemy close by.",
+        "amount": 130,
+        "time": 3
+      },
+      {
+        "id": "secondwind",
+        "name": "Second Wind",
+        "group": "special",
+        "kind": "revive",
+        "look": "feather",
+        "color": "#8fd0ff",
+        "price": 70,
+        "about": "Works by itself: when your hearts run out, you get two back.",
+        "amount": 2
+      }
+    ],
+    "bags": [
+      {
+        "name": "Small bag",
+        "carry": 3
+      },
+      {
+        "name": "Trail bag",
+        "carry": 5,
+        "price": 90
+      },
+      {
+        "name": "Ranger's bag",
+        "carry": 8,
+        "price": 220
+      },
+      {
+        "name": "Bottomless bag",
+        "carry": 12,
+        "price": 480
+      }
+    ],
+    "upgrade": {
+      "two": {
+        "coins": 60,
+        "shards": 2,
+        "quicker": 0.85,
+        "reach": 1.15
+      },
+      "three": {
+        "coins": 160,
+        "shards": 5,
+        "damage": 1
+      }
+    },
+    "shards": {
+      "bronze": 1,
+      "silver": 2,
+      "gold": 3
+    },
+    "start": {
+      "honeybun": 2,
+      "springroll": 1
+    }
+  }
 }

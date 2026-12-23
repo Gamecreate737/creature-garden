@@ -2,6 +2,7 @@
 // which the Studio edits. Nothing about content is written into this file.
 import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten, drawAward, setAir, AWARD_COLORS, drawProfessor, drawBubble } from './draw.js';
 import * as CR from './creature.js';
+import { drawWeapon, drawBoost, drawHeld } from './gear.js';
 import { setupTraps, updateTraps, landOnLift, resetTraps, drawFlood, drawStory, drawBackdrop, drawMoss, SCENES } from './rifts.js';
 import { input, initInput, readMove, endFrame } from './input.js';
 
@@ -73,6 +74,47 @@ function treeLook(t) {
 }
 const powerDef = id => (D.items.powers || []).find(q => q.id === id);
 const CS = () => (D.balance.look || {}).creatureSize || 1; // how big creatures are drawn
+// ---------- weapons, trail food and special items ----------
+const GD = () => D.items.gear;
+const gear = () => save.gear || (save.gear = { own: ['spark', 'claws'], lv: {}, eq: { light: 'spark', dark: 'claws' }, bag: { ...GD().start }, slots: Object.keys(GD().start).slice(0, 3), size: 0, shards: 0, got: {}, paid: {} });
+const weaponDef = id => GD().weapons.find(w => w.id === id), boostDef = id => GD().boosts.find(b => b.id === id);
+// A weapon as it is right now: level 2 is quicker with a longer reach, level 3 also hits harder.
+function weaponNow(id) {
+  const w = weaponDef(id), lv = gear().lv[id] || 1, U = GD().upgrade; if (!w) return null;
+  return { ...w, lv, cooldown: w.cooldown * (lv > 1 ? U.two.quicker : 1), range: w.range * (lv > 1 ? U.two.reach : 1), damage: w.damage + (lv > 2 ? U.three.damage : 0) };
+}
+const held = () => weaponNow(gear().eq[curChar().side]) || weaponNow(curChar().side === 'light' ? 'spark' : 'claws');
+const carry = () => (GD().bags[gear().size] || GD().bags[0]).carry;
+const haveBoost = id => gear().bag[id] || 0;
+// Puts one in the bag. False when you already carry as many of it as fit.
+function addBoost(id) {
+  const g = gear(); if (haveBoost(id) >= carry()) return false;
+  g.bag[id] = haveBoost(id) + 1; const b = boostDef(id);
+  if (b.kind !== 'revive' && !g.slots.includes(id)) { let i = [0, 1, 2].find(k => !g.slots[k]); if (i == null) i = [0, 1, 2].find(k => !haveBoost(g.slots[k])); if (i != null) g.slots[i] = id; } // goes to a free quick slot by itself
+  return true;
+}
+// Medals pay Rift Shards, each medal once. Medals won before shards existed are paid too.
+function owedShards() {
+  const g = gear(), P = GD().shards; let n = 0;
+  for (const id in save.best) { const w = P[(save.best[id].rank || '').toLowerCase()] || 0, d = w - (g.paid[id] || 0); if (d > 0) { n += d; g.paid[id] = w; } }
+  g.shards += n; return n;
+}
+let boosts = {}; // what is working right now: id -> { t: seconds left, n: hits left }
+const boosted = kind => { for (const id in boosts) { const b = boostDef(id); if (b && b.kind === kind) return b; } return null; };
+const boostK = kind => { const b = boosted(kind); return b ? b.amount : 1; };
+function useBoost(id) {
+  const b = boostDef(id), g = gear(), p = scene.player; if (!b) return false;
+  if (!haveBoost(id)) { toast(`You have no ${b.name} left.`, 1600); return false; }
+  if (scene.kind !== 'level') { toast('Save it for an adventure.', 1600); return false; }
+  if (b.kind === 'revive') { toast(`${b.name} works by itself when your hearts run out.`, 2400); return false; }
+  if (b.kind === 'heal') { if (scene.hearts >= scene.maxHearts) { toast('Your hearts are already full.', 1600); return false; } scene.hearts = Math.min(scene.maxHearts, scene.hearts + b.amount); burst(p.x, p.y - 10, '#ff5470', 10, 'heart'); }
+  else if (b.kind === 'healAll') { if (scene.hps.every(h => h >= scene.maxHearts)) { toast('Your hearts are already full.', 1600); return false; } scene.hps = scene.hps.map(() => scene.maxHearts); burst(p.x, p.y - 10, '#ff5470', 18, 'heart'); }
+  else if (b.kind === 'flash') {
+    scene.powT = 0.5; scene.powCol = b.color; scene.powR = b.amount;
+    for (const o of scene.objs) if (!o.gone && Math.hypot(o.px - p.x, o.py - (p.y - 8)) < b.amount) { if (o.type === 'enemy') { o.stun = Math.max(o.stun || 0, b.time); o.wind = 0; burst(o.px, o.py, b.color, 5); } else if (o.type === 'boss') o.slowT = b.time; }
+  } else boosts[id] = { t: b.time, n: b.kind === 'guard' ? b.amount : 0 };
+  g.bag[id]--; chime([587, 784, 988]); burst(p.x, p.y - 12, b.color, 10); updateHud(); persist(); return true;
+}
 function addCoins(n) { save.coins = (save.coins || 0) + n; if (scene && scene.run) scene.run.coins = (scene.run.coins || 0) + n; }
 // The weather where you stand. In the open world each biome has its own; a village shelters you from the kinds that push or hurt.
 function weatherNow(effects) {
@@ -215,6 +257,7 @@ function enterMap(id, quiet, buddy, run) {
   setTheme((D.themes[m.theme] || {}).colors);
   for (const o of m.objects) {
     if (o.type === 'egg') { if (eggs <= 0) continue; eggs--; }
+    if ((o.type === 'weapon' && gear().own.includes(o.id)) || (o.type === 'shard' && gear().got[id + ':' + o.x + ',' + o.y])) continue; // found once
     if (o.type === 'note' && storyNotes().includes(o.id)) continue; // a story note is read once; the Bag keeps it
     if (o.type === 'barrier' && save.best[o.needs]) continue; // the way is open once that adventure is finished
     if (o.type === 'keepsake' && (o.id in save.keeps || !keepDef(o.id))) continue;
@@ -223,6 +266,7 @@ function enterMap(id, quiet, buddy, run) {
     scene.objs.push(makeObj(o));
   }
   if (scene.side) setupTraps(scene);
+  if (m.kind !== 'level') boosts = {};
   if (m.kind === 'garden') {
     for (const id in save.keeps) { const k = save.keeps[id]; if (k && keepDef(id) && (k.map || 'garden') === scene.id) scene.objs.push(makeObj({ type: 'keep', id, x: k.x, y: k.y })); }
     while (eggs-- > 0) spawnEgg();
@@ -392,10 +436,18 @@ function spillCoins(x, y, lo, hi) {
   updateHud(); return n;
 }
 function hurt(src) {
-  const C = D.balance.combat, p = scene.player;
+  const C = D.balance.combat, p = scene.player, gd = boosted('guard');
+  if (gd) { // a guard boost takes the hit
+    if (--boosts[gd.id].n <= 0) delete boosts[gd.id];
+    scene.invuln = C.hurtInvuln; beep(520, 0.12, 'triangle', 0.06); burst(p.x, p.y - 10, gd.color, 12); return false;
+  }
   scene.hearts--; scene.invuln = C.hurtInvuln; beep(110, 0.25, 'sawtooth', 0.06);
   burst(p.x, p.y - 10, '#ff5470', 10);
   spillCoins(p.x, p.y - 12, D.balance.money.hitLossMin, D.balance.money.hitLossMax);
+  if (scene.hearts <= 0) {
+    const b = GD().boosts.find(q => q.kind === 'revive' && haveBoost(q.id));
+    if (b) { gear().bag[b.id]--; scene.hearts = Math.min(scene.maxHearts, b.amount); scene.invuln = 2; burst(p.x, p.y - 10, b.color, 26); chime([523, 659, 988]); toast(`${b.name} caught you!`, 2200); persist(); }
+  }
   if (scene.hearts <= 0 && bossAlive() && scene.run) {
     const r = scene.run, cost = D.balance.score.bossRetry, name = bossAlive().def.name;
     r.hearts = null; r.hps = null; r.score = Math.max(0, r.score - cost); r.retries++;
@@ -459,7 +511,7 @@ function updateSide(dt, sp) {
     p.vy = Math.max(-SD.updraft, p.vy - SD.gravity * 2.4 * dt);
     if (Math.random() < 0.3) scene.parts.push({ x: p.x + (Math.random() - 0.5) * 12, y: p.y, vx: 0, vy: -50, life: 0.4, color: '#ffffff', kind: 'spark', float: true });
   }
-  if (scene.jumpBuf > 0 && scene.coyote > 0) { p.vy = -SD.jump; scene.carry = scene.ride ? scene.ride.vx || 0 : 0; scene.jumpBuf = 0; scene.coyote = 0; scene.hoverT = 0; beep(520, 0.06, 'triangle', 0.04); }
+  if (scene.jumpBuf > 0 && scene.coyote > 0) { p.vy = -SD.jump * boostK('jump'); scene.carry = scene.ride ? scene.ride.vx || 0 : 0; scene.jumpBuf = 0; scene.coyote = 0; scene.hoverT = 0; beep(520, 0.06, 'triangle', 0.04); }
   if (scene.onGround && !(p.vy < 0)) scene.carry = 0; // a jump off a moving platform keeps its speed
   const nx = p.x + (input.x * sp + (scene.carry || 0)) * dt; if (!sideHit(nx, p.y)) p.x = nx;
   const ny = p.y + p.vy * dt, feet = p.y; scene.onGround = false;
@@ -1114,14 +1166,18 @@ function doPrimary() {
   if (scene.cdA > 0) return;
   if (scene.power) { powerAttack(); return; }
   if (curChar().side === 'dark') {
-    scene.cdA = C.strikeCooldown; scene.slashT = 0.18; beep(180, 0.08, 'sawtooth', 0.05);
-    const cx = p.x + p.fx * 12, cy = p.y - 7 + p.fy * 12;
+    const w = held(), y0 = p.y - 7, R = Math.max(w.range, C.strikeRange) * 0.75; // a weapon never reaches less than bare claws
+    scene.cdA = w.cooldown; scene.slashT = 0.18; beep(w.stun ? 95 : 180, w.stun ? 0.16 : 0.08, 'sawtooth', 0.05);
+    const cx = p.x + p.fx * 12, cy = y0 + p.fy * 12;
+    const spots = w.shape === 'thrust' ? [12, 12 + (w.range - 20) / 2, w.range - 8].map(k => [p.x + p.fx * k, y0 + p.fy * k, C.strikeRange * 0.6]).concat([[cx, cy, C.strikeRange * 0.75]]) : [[cx, cy, R]];
+    const inReach = (o, more = 0) => spots.some(([x, y, q]) => Math.hypot(o.px - x, o.py - y) < q + more);
     for (const o of scene.objs) {
       if (o.gone) continue;
-      if (o.type === 'enemy' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75) damageEnemy(o, C.strikeDamage, p.x, p.y - 7, 'strike');
-      else if (o.type === 'boss' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 12) hitBoss(o, C.strikeDamage, p.x, p.y - 7);
+      if (o.type === 'enemy' && inReach(o)) { if (damageEnemy(o, w.damage, p.x, y0, 'strike') && w.stun && !o.gone) { o.stun = Math.max(o.stun || 0, w.stun); o.wind = 0; } }
+      else if (o.type === 'boss' && inReach(o, 12)) hitBoss(o, w.damage, p.x, y0);
     }
-    for (const o of scene.objs) if (o.type === 'gong' && Math.hypot(o.px - cx, o.py - cy) < C.strikeRange * 0.75 + 10) { o.rung = o.time > 0 ? o.time : 1e9; o.shake = 0.5; chime([196, 147, 196]); burst(o.px, o.py, '#d9a23c', 10); if (!scene.gongSaid) { scene.gongSaid = true; toast(o.time > 0 ? `The gong opens a gate, but only for ${o.time} seconds. Hurry!` : 'The gong rings, and a gate opens.', 3200); } }
+    if (w.cuts) for (const q of scene.shots) if (!q.mine && Math.hypot(q.x - cx, q.y - cy) < R + 6) { q.life = 0; burst(q.x, q.y, w.color, 5); beep(1200, 0.04, 'triangle', 0.04); }
+    for (const o of scene.objs) if (o.type === 'gong' && inReach(o, 10)) { o.rung = o.time > 0 ? o.time : 1e9; o.shake = 0.5; chime([196, 147, 196]); burst(o.px, o.py, '#d9a23c', 10); if (!scene.gongSaid) { scene.gongSaid = true; toast(o.time > 0 ? `The gong opens a gate, but only for ${o.time} seconds. Hurry!` : 'The gong rings, and a gate opens.', 3200); } }
     if (scene.side) { // a strike breaks cracked blocks: ahead, above, or under your feet when you hold down
       const bx = Math.floor(cx / TILE), by = Math.floor(cy / TILE);
       for (let ty = by - 1; ty <= by + 1; ty++) for (let tx = bx - 1; tx <= bx + 1; tx++) if (tileAt(tx, ty) === 'x' && Math.hypot((tx + 0.5) * TILE - cx, (ty + 0.5) * TILE - cy) < 21) {
@@ -1130,8 +1186,12 @@ function doPrimary() {
     }
   } else {
     // the light spirit fires a bolt: long reach, light damage
-    scene.cdA = C.boltCooldown; beep(1100, 0.07, 'triangle', 0.05);
-    scene.shots.push({ x: p.x + p.fx * 8, y: p.y - 9 + p.fy * 8, vx: p.fx * C.boltSpeed, vy: p.fy * C.boltSpeed, life: C.boltRange / C.boltSpeed, color: curChar().glow, mine: true, bolt: true });
+    const w = held(), n = w.shape === 'fan' ? w.count || 3 : 1, base = Math.atan2(p.fy, p.fx);
+    scene.cdA = w.cooldown; beep(1100, 0.07, 'triangle', 0.05);
+    for (let i = 0; i < n; i++) {
+      const a = base + (i - (n - 1) / 2) * 0.3, c = Math.cos(a), sn = Math.sin(a), life = w.range / w.speed;
+      scene.shots.push({ x: p.x + c * 8, y: p.y - 9 + sn * 8, vx: c * w.speed, vy: sn * w.speed, life: w.shape === 'disc' ? life * 2.4 : life, turn: w.shape === 'disc' ? life : 0, color: w.id === 'spark' ? curChar().glow : w.color, mine: true, bolt: true, dmg: w.damage, pierce: w.shape === 'disc' ? 9 : w.pierce || 0, look: w.look });
+    }
   }
 }
 // Skill button: the shadow spirit dashes (through enemies, over a one-tile gap); the light spirit's glow wakes lamps.
@@ -1196,7 +1256,7 @@ function updateWorld(dt) {
   scene.blockHit = false;
   const CO = D.balance.companion, C = D.balance.combat;
   if (scene.webT > 0) scene.webT -= dt;
-  const sp = 74 * (curChar().speed || 1) * (buddyIs('run') ? CO.runSpeed : 1) * (scene.webT > 0 ? scene.webK || 0.45 : 1);
+  const sp = 74 * boostK('speed') * (curChar().speed || 1) * (buddyIs('run') ? CO.runSpeed : 1) * (scene.webT > 0 ? scene.webK || 0.45 : 1);
   if (scene.map.world) worldTick();
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
@@ -1222,7 +1282,9 @@ function updateWorld(dt) {
   if (lvl) { const b = scene.buddy; scene.buddy = null; if (!hitAt(p.x, p.y, true)) scene.safe = { x: p.x, y: p.y }; scene.buddy = b; }
   }
   if (!scene.blockHit) scene.pushT = 0;
-  for (const k of ['invuln', 'cdA', 'cdC', 'cdD', 'cdE', 'buddyInv', 'flashT', 'powT', 'shieldT', 'slashT', 'glowT']) if (scene[k] > 0) scene[k] -= dt;
+  for (const k of ['invuln', 'cdA', 'cdC', 'cdD', 'cdE', 'buddyInv', 'flashT', 'powT', 'shieldT', 'slashT', 'glowT']) if (scene[k] > 0) scene[k] -= dt * (k[0] === 'c' ? boostK('recover') : 1);
+  for (const id in boosts) if ((boosts[id].t -= dt) <= 0) { delete boosts[id]; beep(330, 0.08, 'triangle', 0.03); }
+  if (input.slot && lvl) { const id = gear().slots[input.slot - 1]; if (id) useBoost(id); }
   if (scene.run) {
     // time as each spirit decides the next stage; a companion of the same side makes its seconds count for more
     const side = curChar().side, bonus = buddyAlign() === side ? D.balance.path.companionBonus : 1;
@@ -1230,7 +1292,7 @@ function updateWorld(dt) {
   }
   if (scene.run) { scene.run.time += dt; scene.hudT -= dt; if (scene.hudT <= 0) { scene.hudT = 0.25; updateHud(); } }
 
-  const ptx = Math.floor(p.x / TILE), pty = Math.floor((p.y - 4) / TILE);
+  const ptx = Math.floor(p.x / TILE), pty = Math.floor((p.y - 4) / TILE), magnet = boosted('magnet');
   for (const o of scene.objs) {
     if (o.gone) continue;
     if (o.type === 'block') { const gx = (o.tx + 0.5) * TILE, gy = (o.ty + 0.5) * TILE, k = Math.min(1, dt * 16); o.px += (gx - o.px) * k; o.py += (gy - o.py) * k; }
@@ -1295,7 +1357,17 @@ function updateWorld(dt) {
           toast(`Found: ${md.name}${ar ? ` (${save.bag[o.id]} of ${ar.need} for the ${ar.name}${save.built[ar.id] ? ', already built' : ''})` : ''}`, 2400); }
       }
     }
-    else if (o.type === 'coin') { if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) { o.gone = true; addCoins(o.value || D.balance.money.coin); beep(1320, 0.06, 'triangle', 0.05); burst(o.px, o.py, '#ffd84a', 5); updateHud(); } }
+    else if (o.type === 'boost' || o.type === 'weapon' || o.type === 'shard') {
+      if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 14) {
+        if (o.type === 'boost') {
+          const b = boostDef(o.id); if (!b) { o.gone = true; continue; }
+          if (addBoost(o.id)) { o.gone = true; scene.found++; burst(o.px, o.py, b.color, 8); chime([784, 1047]); toast(`Found: ${b.name}`, 1500); persist(); updateHud(); }
+          else if (!o.said) { o.said = true; toast(`You cannot carry more ${b.name}. A bigger bag holds more.`, 2400); }
+        } else if (o.type === 'shard') { o.gone = true; gear().got[scene.id + ':' + o.tx + ',' + o.ty] = 1; gear().shards++; scene.found++; burst(o.px, o.py, '#d9a2ff', 16); chime([659, 988, 1319]); toast('A Rift Shard! It upgrades weapons, in your Bag.', 2600); persist(); }
+        else { const w = weaponDef(o.id); o.gone = true; if (w) { gainWeapon(w); burst(o.px, o.py, w.color, 24); } }
+      }
+    }
+    else if (o.type === 'coin') { if (magnet) { const d = Math.hypot(o.px - p.x, o.py - (p.y - 6)) || 1; if (d < magnet.amount) { o.px += (p.x - o.px) / d * 170 * dt; o.py += (p.y - 6 - o.py) / d * 170 * dt; } } if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) { o.gone = true; addCoins(o.value || D.balance.money.coin); beep(1320, 0.06, 'triangle', 0.05); burst(o.px, o.py, '#ffd84a', 5); updateHud(); } }
     else if (o.type === 'power') {
       if (Math.hypot(o.px - p.x, o.py - (p.y - 6)) < 13) {
         const pd = powerDef(o.id); o.gone = true;
@@ -1324,6 +1396,8 @@ function updateWorld(dt) {
   // shots: walls stop them; the shield bounces them back at whoever fired
   for (const q of scene.shots) {
     if (q.g && !q.mine) q.vy += q.g * dt; // a lobbed seed falls in an arc
+    if (q.turn > 0 && (q.turn -= dt) <= 0) { q.back = true; q.seen = []; }
+    if (q.back) { const d = Math.hypot(p.x - q.x, p.y - 9 - q.y) || 1, v = Math.hypot(q.vx, q.vy); q.vx = (p.x - q.x) / d * v; q.vy = (p.y - 9 - q.y) / d * v; if (d < 9) { q.life = 0; scene.cdA = Math.min(scene.cdA, 0.1); continue; } } // the disc comes home
     q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     const tx = Math.floor(q.x / TILE), ty = Math.floor(q.y / TILE);
     if (q.mine && q.bolt && !q.power) { const lamp = scene.objs.find(o => o.type === 'lamp' && !o.lit && Math.hypot(o.px - q.x, o.py - q.y) < 12); if (lamp) { lightLamp(lamp); q.life = 0; } } // a bolt wakes a lamp from far away
@@ -1331,12 +1405,14 @@ function updateWorld(dt) {
     if ('#TvLSx'.includes(tileAt(tx, ty)) || (scene.side ? sideSolidAt(q.x, q.y) : solidObjAt(tx, ty))) q.life = 0;
     if (q.mine) {
       for (const o of scene.objs) {
-        if (o.gone || q.life <= 0) continue;
+        if (o.gone || q.life <= 0 || (q.seen && q.seen.includes(o))) continue;
+        const had = q.life;
         if (o.type === 'enemy' && Math.hypot(o.px - q.x, o.py - q.y) < 11) {
           q.life = 0;
           if (o.buried || o.hidden) { q.life = 1; continue; }
           if (q.bolt && !q.power && o.def.boltProof) { beep(1400, 0.05, 'square', 0.04); o.chase = true; burst(q.x, q.y, '#ffffff', 4); if (o.def.reflects) { const v = Math.hypot(q.vx, q.vy) * 0.75, dd = Math.hypot(p.x - q.x, p.y - 8 - q.y) || 1; scene.shots.push({ x: q.x, y: q.y, vx: (p.x - q.x) / dd * v, vy: (p.y - 8 - q.y) / dd * v, life: 2.5, color: '#dff6ff', src: o }); if (!scene.mirSaid) { scene.mirSaid = true; scene.proofSaid = true; toast(`The ${o.def.name} bounces your bolt straight back! Use the shadow spirit's strike.`, 3600); } } if (!scene.proofSaid) { scene.proofSaid = true; toast(`Bolts glance off the ${o.def.name}'s shell. The shadow spirit's strike gets through.`, 3200); } }
           else { damageEnemy(o, q.dmg || (q.bolt ? D.balance.combat.boltDamage : 1), q.x - q.vx, q.y - q.vy, q.bolt && !q.power ? 'bolt' : 'power'); if (q.freeze && !o.gone) { o.stun = Math.max(o.stun || 0, q.freeze); o.wind = 0; burst(o.px, o.py, q.color, 6); } }
+          if (q.pierce > 0 && !o.def.boltProof) { q.pierce--; (q.seen = q.seen || []).push(o); q.life = had; } // goes on through
         }
         else if (o.type === 'boss' && Math.hypot(o.px - q.x, o.py - q.y) < 20) { q.life = 0; if (q.bolt) hitBoss(o, q.dmg || D.balance.combat.boltDamage, q.x, q.y, q.power ? 'power' : 'bolt'); else crackBoss(o); }
       }
@@ -1801,7 +1877,7 @@ function finishQuest(q) {
   const av = q.anger && villageDef(q.anger.village); if (av) for (const c of D.characters) addFeeling(av, c.side, -q.anger.amount);
   const pv = q.please && villageDef(q.please.village); if (pv) for (const c of D.characters) addFeeling(pv, c.side, q.please.amount);
   persist(); closePanel(); chime([523, 659, 784, 1047]); updateHud();
-  toast(`Quest done: ${q.name}. You got ${rewardText(q)}.${st.gave ? ' Place it from the Bag, under Keepsakes.' : ''}${v ? ` ${v.name} thinks better of ${ch.name}.` : ''}${av ? ` ${av.name} is angry.` : ''}`, 4600);
+  toast(`Quest done: ${q.name}. You got ${rewardText(q)}.${st.gave ? ' Place it from the Bag, under Finds.' : ''}${v ? ` ${v.name} thinks better of ${ch.name}.` : ''}${av ? ` ${av.name} is angry.` : ''}`, 4600);
 }
 function offerQuest(q, v, o) {
   const av = q.anger && villageDef(q.anger.village);
@@ -2008,24 +2084,28 @@ function movePanel(c) {
 }
 
 // ---------- money: the garden shop and the swap arches ----------
+let shopTab = 'trip';
 function shopPanel(v) {
-  const M = D.balance.money, btns = [], cost = sh => v ? priceFor(v, sh.price) : sh.price;
+  const M = D.balance.money, btns = [], nextBag = GD().bags[gear().size + 1], cost = sh => { const c = sh.kind === 'bag' ? (nextBag ? nextBag.price : 0) : sh.price; return v ? priceFor(v, c) : c; }, trip = k => ['boost', 'weapon', 'bag', 'heart'].includes(k);
   for (const sh of (v ? v.shop : D.items.shop) || []) {
-    if (v && sh.kind === 'egg') continue;
+    if (v ? sh.kind === 'egg' : trip(sh.kind) !== (shopTab === 'trip')) continue;
     let name, desc, icon, owned = false, why = 'owned', buy;
     if (sh.kind === 'keepsake') { const kd = keepDef(sh.id); if (!kd) continue; name = kd.name; desc = keepText(kd); owned = sh.id in save.keeps; icon = iconCanvas(30, 26, g => drawObject(g, { type: 'keep' }, 13, 13, 0, { def: kd })); buy = () => { save.keeps[sh.id] = null; }; }
     else if (sh.kind === 'food') { const it = itemById(sh.id); if (!it) continue; name = it.name; desc = `Food for your creatures. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon(it, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
     else if (sh.kind === 'egg') { name = 'A new egg'; desc = 'Another creature to raise.'; owned = save.creatures.length + (save.eggs || 0) >= (M.maxCreatures || 4); why = 'the garden is full'; icon = iconCanvas(30, 34, g => drawCreature(g, { stage: 'egg', body: D.creatures.base.color }, 17, 30, 1, 0)); buy = () => { save.eggs = (save.eggs || 0) + 1; spawnEgg(); }; }
     else if (sh.kind === 'material') { const md = matDef(sh.id), ar = (D.items.areas || []).find(a => a.material === sh.id); if (!md) continue; name = md.name; desc = `Building material${ar ? ' for the ' + ar.name : ''}. You have ${save.bag[sh.id] || 0}${ar ? ' of ' + ar.need : ''}.`; icon = iconCanvas(26, 24, g => drawObject(g, { type: 'material' }, 12, 11, 0, { def: md })); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
     else if (sh.kind === 'seed') { const sd = seedDef(sh.id), fr = sd && itemById(sd.fruit); if (!fr) continue; name = sd.name; desc = `A creature plants it and it grows into a ${fr.name} tree. You have ${save.bag[sh.id] || 0}.`; icon = itemIcon({ icon: 'leaf', color: fr.color }, 26); buy = () => { save.bag[sh.id] = (save.bag[sh.id] || 0) + 1; }; }
+    else if (sh.kind === 'boost') { const b = boostDef(sh.id); if (!b) continue; name = b.name; desc = `${b.about}${b.time && b.kind !== 'flash' ? ` Lasts ${b.time} seconds.` : ''} You have ${haveBoost(b.id)} of ${carry()}.`; owned = haveBoost(b.id) >= carry(); why = 'your bag is full'; icon = boostIcon(b, 26); buy = () => addBoost(b.id); }
+    else if (sh.kind === 'weapon') { const w = weaponDef(sh.id); if (!w) continue; name = w.name; desc = `A weapon for ${spiritName(w.side)}. ${w.about}`; owned = gear().own.includes(w.id); icon = weaponIcon(w, 26); buy = () => gainWeapon(w, true); }
+    else if (sh.kind === 'bag') { name = nextBag ? nextBag.name : 'Bag'; desc = nextBag ? `Carry ${nextBag.carry} of each food and special item. You carry ${carry()} now.` : `You carry ${carry()} of each.`; owned = !nextBag; why = 'you have the biggest one'; icon = iconCanvas(26, 24, g => drawBoost(g, { look: 'pouch', color: '#ffe07a' }, 12, 12)); buy = () => { gear().size++; }; }
     else if (sh.kind === 'heart') { name = 'Heart crystal'; desc = 'One more heart on every adventure, for good.'; owned = !!save.shopHeart || save.hearts >= D.balance.hearts.maxExtra; why = save.shopHeart ? 'owned' : 'you have every heart'; icon = iconCanvas(30, 26, g => drawObject(g, { type: 'crystal' }, 13, 12, 0)); buy = () => { save.shopHeart = true; save.hearts = (save.hearts || 0) + 1; }; }
     else continue;
     btns.push({ icon, wide: true, disabled: owned || save.coins < cost(sh), label: `${name} · ${owned ? why : '● ' + cost(sh)}<small>${desc}</small>`,
-      fn: () => { save.coins -= cost(sh); buy(); if (v) addFeeling(v, curChar().side, WD().rules.buyFeeling || 0); persist(); chime([784, 1047]); updateHud(); shopPanel(v); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Keepsakes.' : sh.kind === 'seed' ? ' Walk up to a creature and choose Plant a seed.' : ''}`, 2800); } });
+      fn: () => { save.coins -= cost(sh); buy(); if (v) addFeeling(v, curChar().side, WD().rules.buyFeeling || 0); persist(); chime([784, 1047]); updateHud(); shopPanel(v); toast(`Bought: ${name}.${sh.kind === 'keepsake' ? ' Place it from the Bag, under Finds.' : sh.kind === 'seed' ? ' Walk up to a creature and choose Plant a seed.' : ''}`, 2800); } });
   }
   btns.push({ label: 'Leave', wide: true });
+  if (!v) { const b = document.createElement('div'); b.append(tabRow([['trip', 'For adventures'], ['garden', 'For the garden']], shopTab, t => { shopTab = t; shopPanel(); })); b.insertAdjacentHTML('beforeend', `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">${shopTab === 'trip' ? 'Food and items for you to use. Villages sell more kinds, and weapons.' : 'Garden pieces go to your Bag under Finds, and you place them where you like.'}</div>`); openPanel('Garden shop', b, btns); return; }
   if (v) { const md = moodOf(v); openPanel(`${v.name} market`, `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">${v.name} ${MOOD_WORD[md]} ${curChar().name}${md === 'like' ? ', so prices are lower' : md === 'hate' ? ', so prices are higher' : ''}. Buying here warms them to you a little.</div>`, btns); return; }
-  openPanel('Garden shop', `<b>You have <span class="coin">● ${save.coins}</span> coins.</b><div class="dim">Coins come from levels, beaten enemies and finished stages. Garden pieces go to your Bag under Keepsakes, and you place them where you like.</div>`, btns);
 }
 function swapPanel() {
   const M = D.balance.money, out = (scene.run && scene.run.out) || [];
@@ -2120,11 +2200,12 @@ function finishRun() {
   const rank = total >= a.ranks.gold ? 'Gold' : total >= a.ranks.silver ? 'Silver' : total >= a.ranks.bronze ? 'Bronze' : 'No medal';
   const old = save.best[a.id], isBest = !old || total > old.score;
   if (isBest) save.best[a.id] = { score: total, time: Math.round(r.time), switches: r.switches, rank };
+  const shards = owedShards();
   questFinish(a.id);
   const M = D.balance.money, medal = M[rank.toLowerCase()] || 0, pay = Math.round(total * M.scoreRate) + medal; addCoins(pay); updateHud();
   chime(rank === 'No medal' ? [523, 659] : [523, 659, 784, 1047, 1319]);
   const row = (l, v) => `<span>${l}</span><b>${v}</b>`;
-  let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${D.characters.map((c, i) => c.name + ' ' + scene.hps[i]).join(', ')})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}${row(`Coins for this finish${medal ? ' (with the ' + rank + ' bonus)' : ''}`, '● +' + pay)}</div>` +
+  let body = `<div class="score">${row(`Finds (${r.finds}), enemies (${r.kills}) and secrets`, r.score)}${row(`Hearts left (${D.characters.map((c, i) => c.name + ' ' + scene.hps[i]).join(', ')})`, '+' + heartPts)}${row(`Time ${fmtTime(r.time)} (par ${fmtTime(a.parTime)})`, '+' + timePts)}${row(`Switches ${r.switches} (${over} past the free ones)`, pen ? '−' + pen : '0')}${row('<b>Total</b>', total)}${row(`Coins for this finish${medal ? ' (with the ' + rank + ' bonus)' : ''}`, '● +' + pay)}${shards ? row('Rift Shards for a new medal', '<span class="shardc">◆ +' + shards + '</span>') : ''}</div>` +
     `<div style="margin-top:6px">${isBest ? '<b>New best!</b>' : `Your best is ${old.score}.`} Bronze ${a.ranks.bronze} · Silver ${a.ranks.silver} · Gold ${a.ranks.gold}</div>`;
   r.found += scene.found; scene.found = 1;
   const btns = []; let saved = false;
@@ -2257,7 +2338,7 @@ function controlsPanel() {
   const t = input.touch, rows = [
     ['Moving'], [t ? 'Stick' : 'Arrows or WASD', 'Walk around'], [t ? 'Jump' : 'Up or W', 'Jump, in side-on levels'],
     ['Actions'], [t ? 'Big button' : 'Space', 'Talk, open or attack. Hold a direction to aim.'], [t ? 'Shield or Dash' : 'C', `${spiritName('light')} raises a light shield. ${spiritName('dark')} dashes.`], [t ? 'Switch' : 'X', `Change between ${spiritName('light')} and ${spiritName('dark')}`],
-    ['Extras, when you have them'], [t ? '<i style="color:#7fe08a">●</i> Green' : 'V', 'Your creature\'s element, like water or wind'], [t ? '<i style="color:#e6a8ff">●</i> Purple' : 'R', 'The special move of a power item']];
+    ['Extras, when you have them'], [t ? 'Small squares' : '1, 2, 3', 'Use the food or item in that quick slot. Choose them in the Bag.'], [t ? '<i style="color:#7fe08a">●</i> Green' : 'V', 'Your creature\'s element, like water or wind'], [t ? '<i style="color:#e6a8ff">●</i> Purple' : 'R', 'The special move of a power item']];
   openPanel('Controls', `<div class="keys">${rows.map(r => r.length === 1 ? `<h3>${r[0]}</h3>` : `<kbd>${r[0]}</kbd><span>${r[1]}</span>`).join('')}</div>`, [{ label: 'Back to the Bag', fn: bagPanel }, { label: 'Close' }]);
 }
 // ---------- the story: short pages with a moving picture, always skippable ----------
@@ -2285,34 +2366,68 @@ function storyPanel() {
   openPanel('The story so far', got.length ? 'Notes you have found. Pick one to read it again.' : 'You have not found any notes yet. Look for pages inside the tears.', [
     { label: 'Watch the opening again', wide: true, fn: () => storyOpening() }, ...got.map(n => ({ label: n.name, fn: () => notePanel(n.id) })), { label: 'Back', wide: true, fn: bagPanel }]);
 }
+const weaponIcon = (w, px = 34) => iconCanvas(px, 28, g => drawWeapon(g, w, 14, 14, 0.4, 0.95, w.look === 'spark' || w.look === 'disc' ? 0 : 0.5));
+const boostIcon = (b, px = 30) => iconCanvas(px, 24, g => drawBoost(g, b, 12, 12, 0, 0.95));
+function tabRow(tabs, cur, fn) {
+  const d = document.createElement('div'); d.className = 'tabs';
+  for (const [id, name] of tabs) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; if (id === cur) b.className = 'on'; b.onclick = () => { beep(520, 0.05); fn(id); }; d.append(b); }
+  return d;
+}
+function gainWeapon(w, bought) {
+  const g = gear(); if (g.own.includes(w.id)) return; g.own.push(w.id); g.eq[w.side] = w.id; chime([523, 659, 784, 1047]); persist();
+  if (!bought) toast(`${w.name}! ${spiritName(w.side)} is holding it now.`, 3000);
+}
+// ---------- the Bag, in five parts ----------
+let bagTab = 'weapons';
 function bagPanel() {
-  const body = document.createElement('div');
-  const sec = (title) => { const h = document.createElement('div'); h.className = 'dim'; h.textContent = title; body.append(h); const d = document.createElement('div'); d.className = 'chips'; body.append(d); return d; };
-  sec('Coins and hearts').innerHTML = `<span class="chip coin">● ${save.coins || 0}</span><span class="chip">♥ ${3 + (save.hearts || 0)} hearts</span>`;
-  const items = sec('Food and animals');
-  let any = false;
-  for (const kind of ['foods', 'animals']) for (const it of D.items[kind]) if (save.bag[it.id] > 0) { any = true; const ch = document.createElement('span'); ch.className = 'chip'; ch.append(itemIcon(it, 22), `${it.name} ×${save.bag[it.id]}`); items.append(ch); }
-  if (!any) items.textContent = 'Empty. Explore through the stone arch.';
-  const mats = (D.items.materials || []).filter(m => save.bag[m.id] > 0);
-  if (mats.length) { const ms = sec('Building materials'); for (const m of mats) { const ch = document.createElement('span'); ch.className = 'chip'; ch.append(iconCanvas(22, 24, g => drawObject(g, { type: 'material' }, 12, 11, 0, { def: m })), `${m.name} ×${save.bag[m.id]}`); ms.append(ch); } }
-  const sds = (D.items.seeds || []).filter(q => save.bag[q.id] > 0);
-  if (sds.length) { const ss = sec('Seeds'); for (const q of sds) { const ch = document.createElement('span'); ch.className = 'chip'; ch.append(itemIcon({ icon: 'leaf', color: (itemById(q.fruit) || {}).color }, 22), `${q.name} ×${save.bag[q.id]}`); ss.append(ch); } }
-  const cs = sec('Creatures');
-  if (!save.creatures.length) cs.textContent = 'None yet.';
-  for (const c of save.creatures) { const ch = document.createElement('span'); ch.className = 'chip'; ch.append(creatureIcon(c, 30), `${c.name} (${CR.formName(D, c)}${homeOf(c) !== 'garden' && D.maps[homeOf(c)] ? ', ' + D.maps[homeOf(c)].name : ''})`); cs.append(ch); }
-  const md = sec('Race medals');
-  const won = D.races.courses.flatMap(co => D.races.difficulties.filter(d => save.medals[co.id + '_' + d.id]).map(d => `${co.name}: ${d.name}`));
-  md.textContent = won.length ? won.join(' · ') : 'None yet.';
-  if (Object.keys(save.best).length) { const b = sec('Best adventure scores'); b.textContent = D.adventures.filter(a => save.best[a.id]).map(a => `${a.name}: ${save.best[a.id].score} (${save.best[a.id].rank})`).join(' · '); }
-  const nk = Object.keys(save.keeps).length;
-  openPanel('Bag', body, [
-    { label: 'Close' },
-    { label: `Keepsakes<small>${nk} of ${(D.items.keepsakes || []).length} owned</small>`, fn: keepsPanel },
-    { label: 'Controls', fn: controlsPanel },
-    { label: 'The story so far', fn: storyPanel },
-    { label: `Sound: ${soundOn ? 'on' : 'off'}`, fn: () => { soundOn = !soundOn; bagPanel(); } },
-    { label: 'Start over', wide: true, fn: () => openPanel('Start over?', 'This erases your creatures, bag and medals on this device.', [
-      { label: 'Erase everything', fn: () => { localStorage.removeItem(SAVE_KEY); save = loadSave(); closePanel(); enterMap('garden'); } }, { label: 'Cancel', fn: bagPanel }]) }]);
+  const body = document.createElement('div'), g = gear(), btns = [], note = t => body.insertAdjacentHTML('beforeend', t);
+  const sec = title => { const h = document.createElement('div'); h.className = 'dim'; h.textContent = title; body.append(h); const d = document.createElement('div'); d.className = 'chips'; body.append(d); return d; };
+  const chip = (box, icon, text) => { const ch = document.createElement('span'); ch.className = 'chip'; if (icon) ch.append(icon); ch.append(text); box.append(ch); };
+  body.append(tabRow([['weapons', 'Weapons'], ['food', 'Food'], ['special', 'Special'], ['finds', 'Finds'], ['more', 'More']], bagTab, t => { bagTab = t; bagPanel(); }));
+  if (bagTab === 'weapons') {
+    note(`<div class="dim"><span class="coin">● ${save.coins || 0}</span> · <span class="shardc">◆ ${g.shards}</span> Rift Shards. You have ${g.own.length} of ${GD().weapons.length} weapons. Villages sell some, and some are hidden.</div>`);
+    for (const c of D.characters) for (const w0 of GD().weapons) if (w0.side === c.side && g.own.includes(w0.id)) { const w = weaponNow(w0.id); btns.push({ icon: weaponIcon(w), wide: true, label: `${w.name} · level ${w.lv}${g.eq[w.side] === w.id ? ' · <b>in hand</b>' : ''}<small>${c.name}: ${w.about}</small>`, fn: () => weaponPanel(w.id) }); }
+  } else if (bagTab === 'food' || bagTab === 'special') {
+    const list = GD().boosts.filter(b => b.group === bagTab && haveBoost(b.id));
+    note(`<div class="dim">${(GD().bags[g.size] || {}).name}: carries ${carry()} of each. ${GD().bags[g.size + 1] ? 'The garden shop sells a bigger one.' : ''}</div>`);
+    if (!list.length) note(`<div>Nothing here yet. Shops sell ${bagTab === 'food' ? 'trail food' : 'special items'}, and you can find some on adventures.</div>`);
+    for (const b of list) { const i = g.slots.indexOf(b.id); btns.push({ icon: boostIcon(b), wide: true, label: `${b.name} ×${haveBoost(b.id)}${i >= 0 ? ` · quick slot ${i + 1}` : ''}<small>${b.about}${b.time && b.kind !== 'flash' ? ` Lasts ${b.time} seconds.` : ''}</small>`, fn: () => boostPanel(b.id) }); }
+    if (bagTab === 'food') { const f = D.items.foods.filter(i => save.bag[i.id] > 0); if (f.length) { const box = sec('Food for your creatures (feed them in the garden)'); for (const it of f) chip(box, itemIcon(it, 22), `${it.name} ×${save.bag[it.id]}`); } }
+  } else if (bagTab === 'finds') {
+    const cs = sec('Creatures'); if (!save.creatures.length) cs.textContent = 'None yet.';
+    for (const c of save.creatures) chip(cs, creatureIcon(c, 30), `${c.name} (${CR.formName(D, c)}${homeOf(c) !== 'garden' && D.maps[homeOf(c)] ? ', ' + D.maps[homeOf(c)].name : ''})`);
+    const an = D.items.animals.filter(i => save.bag[i.id] > 0), as = sec('Animals'); if (!an.length) as.textContent = 'None yet.'; for (const it of an) chip(as, itemIcon(it, 22), `${it.name} ×${save.bag[it.id]}`);
+    const mats = (D.items.materials || []).filter(m => save.bag[m.id] > 0); if (mats.length) { const ms = sec('Building materials'); for (const m of mats) chip(ms, iconCanvas(22, 24, k => drawObject(k, { type: 'material' }, 12, 11, 0, { def: m })), `${m.name} ×${save.bag[m.id]}`); }
+    const sds = (D.items.seeds || []).filter(q => save.bag[q.id] > 0); if (sds.length) { const ss = sec('Seeds'); for (const q of sds) chip(ss, itemIcon({ icon: 'leaf', color: (itemById(q.fruit) || {}).color }, 22), `${q.name} ×${save.bag[q.id]}`); }
+    btns.push({ label: `Keepsakes<small>${Object.keys(save.keeps).length} of ${(D.items.keepsakes || []).length} owned</small>`, wide: true, fn: keepsPanel });
+  } else {
+    sec('Coins and hearts').innerHTML = `<span class="chip coin">● ${save.coins || 0}</span><span class="chip">♥ ${3 + (save.hearts || 0)} hearts</span><span class="chip shardc">◆ ${g.shards}</span>`;
+    const won = D.races.courses.flatMap(co => D.races.difficulties.filter(d => save.medals[co.id + '_' + d.id]).map(d => `${co.name}: ${d.name}`)); sec('Race medals').textContent = won.length ? won.join(' · ') : 'None yet.';
+    if (Object.keys(save.best).length) sec('Best adventure scores').textContent = D.adventures.filter(a => save.best[a.id]).map(a => `${a.name}: ${save.best[a.id].score} (${save.best[a.id].rank})`).join(' · ');
+    btns.push({ label: 'Controls', fn: controlsPanel }, { label: 'The story so far', fn: storyPanel }, { label: `Sound: ${soundOn ? 'on' : 'off'}`, fn: () => { soundOn = !soundOn; bagPanel(); } },
+      { label: 'Start over', fn: () => openPanel('Start over?', 'This erases your creatures, weapons, bag and medals on this device.', [
+        { label: 'Erase everything', fn: () => { localStorage.removeItem(SAVE_KEY); save = loadSave(); closePanel(); enterMap('garden'); } }, { label: 'Cancel', fn: bagPanel }]) });
+  }
+  btns.push({ label: 'Close', wide: true });
+  openPanel('Bag', body, btns);
+}
+function weaponPanel(id) {
+  const w = weaponNow(id), g = gear(), U = GD().upgrade, up = w.lv === 1 ? U.two : w.lv === 2 ? U.three : null, here = g.eq[w.side] === id, body = document.createElement('div');
+  const all = GD().weapons.filter(q => q.side === w.side), top = f => Math.max(...all.map(f)), hit = q => q.damage * (q.count || 1), bar = (n, v) => `<span>${n}</span><b></b><div class="bar"><i style="width:${Math.round(clamp(v, 0.05, 1) * 100)}%"></i></div>`;
+  body.innerHTML = `<div>${w.about}</div><div class="stats" style="margin-top:6px">${bar('Power', hit(w) / (top(hit) + 1))}${bar('Reach', w.range / (top(q => q.range) * U.two.reach))}${bar('Speed', Math.min(...all.map(q => q.cooldown)) * U.two.quicker / w.cooldown)}</div>` +
+    `<div class="dim" style="margin-top:6px">Level ${w.lv} of 3. You have <span class="coin">● ${save.coins}</span> and <span class="shardc">◆ ${g.shards}</span>. Rift Shards come from medals and hidden places.</div>`;
+  openPanel(`${w.name} · ${spiritName(w.side)}`, body, [
+    { label: here ? 'In hand' : `Give it to ${spiritName(w.side)}`, disabled: here, fn: () => { g.eq[w.side] = id; persist(); chime([784, 1047]); weaponPanel(id); } },
+    up ? { label: `Upgrade to level ${w.lv + 1} · ● ${up.coins} ◆ ${up.shards}<small>${w.lv === 1 ? 'Quicker, with a longer reach.' : 'Hits harder.'}</small>`, disabled: save.coins < up.coins || g.shards < up.shards, fn: () => { save.coins -= up.coins; g.shards -= up.shards; g.lv[id] = w.lv + 1; persist(); updateHud(); chime([523, 659, 784, 1047]); weaponPanel(id); } } : { label: 'Fully upgraded', disabled: true },
+    { label: 'Back', wide: true, fn: bagPanel }]);
+}
+function boostPanel(id) {
+  const b = boostDef(id), g = gear(), n = haveBoost(id), at0 = g.slots.indexOf(id);
+  const put = i => { const old = g.slots[i]; if (at0 >= 0) g.slots[at0] = old || null; g.slots[i] = id; persist(); beep(700, 0.06, 'triangle'); boostPanel(id); };
+  openPanel(b.name, `${b.about}${b.time && b.kind !== 'flash' ? ` Lasts ${b.time} seconds.` : ''}<div class="dim">You have ${n} of ${carry()}.</div>`, [
+    ...(b.kind === 'revive' ? [] : [{ label: 'Use it now', wide: true, disabled: !n || scene.kind !== 'level', fn: () => { closePanel(); useBoost(id); } },
+      ...[0, 1, 2].map(i => { const o = g.slots[i] && boostDef(g.slots[i]); return { label: at0 === i ? `In quick slot ${i + 1}` : `Put in quick slot ${i + 1}<small>${o ? 'Now: ' + o.name : 'Empty'}</small>`, disabled: at0 === i, fn: () => put(i) }; })]),
+    { label: 'Back', wide: b.kind === 'revive', fn: bagPanel }]);
 }
 $('bagBtn').onclick = () => { if (mode === 'world' && !input.locked) { beep(520, 0.05); bagPanel(); } };
 
@@ -2539,6 +2654,7 @@ function renderWorld(dt) {
     }
     if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, look: v.look, mark: npcMark(o) }) }); continue; }
     if (o.type === 'prof') { list.push({ x: o.px, y: o.py + 10, f: () => drawProf(o) }); continue; }
+    if (o.type === 'boost' || o.type === 'weapon' || o.type === 'shard') { list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { def: o.type === 'weapon' ? weaponDef(o.id) : boostDef(o.id) }) }); continue; }
     if (o.type === 'web') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
     list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }
@@ -2554,8 +2670,9 @@ function renderWorld(dt) {
     drawCreature(ctx, CR.look(D, scene.buddy), scene.bx, scene.by, 1.05 * CS(), time * (p.moving ? 2.4 : 1), { noShadow: tileAt(Math.floor(scene.bx / TILE), Math.floor((scene.by - 3) / TILE)) === '~' });
     if (scene.buddyHp < scene.buddyMax) for (let i = 0; i < scene.buddyMax; i++) { ctx.fillStyle = i < scene.buddyHp ? '#7fe08a' : 'rgba(0,0,0,0.45)'; ctx.fillRect(scene.bx - scene.buddyMax * 2 + i * 4, scene.by - 8 - 22 * CS(), 3, 2.2); }
   } });
-  const blink = scene.invuln > 0 && Math.floor(time * 12) % 2;
-  list.push({ x: p.x, y: p.y, f: () => drawSpirit(ctx, curChar(), p.x, p.y, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }) });
+  const lvl0 = scene.kind === 'level', blink = scene.invuln > 0 && Math.floor(time * 12) % 2;
+  const inHand = lvl0 && !scene.power ? held() : null;
+  list.push({ x: p.x, y: p.y, f: () => { drawSpirit(ctx, curChar(), p.x, p.y, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }); if (inHand && !(inHand.shape === 'disc' && scene.shots.some(q => q.look === 'disc'))) drawHeld(ctx, inHand, p.x, p.y, p.dirX || 1, clamp(scene.slashT / 0.18, 0, 1), time); } });
   if (V3) v3Solids(V3, list);
   list.sort((a, b) => a.y - b.y); for (const e of list) e.raw ? e.f() : at(e.x, e.y, e.f);
 
@@ -2574,9 +2691,18 @@ function renderWorld(dt) {
 
   // combat effects
   const glowCol = curChar().glow;
-  for (const q of scene.shots) at(q.x, q.y + 9, () => { ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, 3.2, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 6.283); ctx.fill(); });
+  if (boosted('reveal')) { // hidden things glow
+    const glint = (x, y) => at(x, y + 10, () => { const k = (time * 0.9 + x * 0.01) % 1; ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffe07a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 5 + k * 15, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; });
+    for (const o of scene.objs) if (!o.gone && Math.hypot(o.px - p.x, o.py - p.y) < 340 && (['keepsake', 'crystal', 'material', 'shard', 'weapon', 'boost'].includes(o.type) || (['food', 'animal'].includes(o.type) && covered(o)))) glint(o.px, o.py);
+    if (scene.side) for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (tileAt(tx, ty) === 'x') glint((tx + 0.5) * TILE, (ty + 0.5) * TILE);
+  }
+  for (const q of scene.shots) at(q.x, q.y + 9, () => { if (q.look === 'disc') { drawWeapon(ctx, { look: 'disc', color: q.color }, q.x, q.y, time * 5, 0.7); return; } if (q.look === 'bow') { const a = Math.atan2(q.vy, q.vx), c = Math.cos(a), sn = Math.sin(a); ctx.lineCap = 'round'; ctx.strokeStyle = '#2b2018'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(q.x - c * 9, q.y - sn * 9); ctx.lineTo(q.x + c * 4, q.y + sn * 4); ctx.stroke(); ctx.strokeStyle = q.color; ctx.lineWidth = 1.8; ctx.stroke(); } ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, 3.2, 0, 6.283); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 6.283); ctx.fill(); });
   at(p.x, p.y, () => {
-  if (scene.slashT > 0) { const a = Math.atan2(p.fy, p.fx); ctx.globalAlpha = clamp(scene.slashT / 0.18, 0, 1); ctx.strokeStyle = glowCol; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(p.x, p.y - 8, 18, a - 0.95, a + 0.95); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (scene.slashT > 0) {
+    const w = held(), a = Math.atan2(p.fy, p.fx), c = Math.cos(a), sn = Math.sin(a), r = Math.max(18, w.range * 0.62); ctx.globalAlpha = clamp(scene.slashT / 0.18, 0, 1); ctx.strokeStyle = w.id === 'claws' ? glowCol : w.color; ctx.lineWidth = w.stun ? 6 : 3.5; ctx.lineCap = 'round'; ctx.beginPath();
+    if (w.shape === 'thrust') { ctx.moveTo(p.x + c * 14, p.y - 8 + sn * 14); ctx.lineTo(p.x + c * w.range, p.y - 8 + sn * w.range); } else ctx.arc(p.x, p.y - 8, r, a - 0.95, a + 0.95);
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
   if (scene.shieldT > 0) { ctx.globalAlpha = 0.18; ctx.fillStyle = glowCol; ctx.beginPath(); ctx.arc(p.x, p.y - 11, 16, 0, 6.283); ctx.fill(); ctx.globalAlpha = 0.6 + 0.3 * Math.sin(time * 18); ctx.strokeStyle = glowCol; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
   if (scene.powT > 0) { const k = 1 - scene.powT / 0.5; ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = scene.powCol; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y - 8, (scene.powR || D.balance.elements.radius) * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = (1 - k) * 0.25; ctx.fillStyle = scene.powCol; ctx.fill(); ctx.globalAlpha = 1; }
   if (scene.glowT > 0) { const k = 1 - scene.glowT / 0.45; ctx.globalAlpha = 1 - k; ctx.strokeStyle = glowCol; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y - 8, D.balance.combat.glowRadius * k, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -2643,10 +2769,23 @@ function renderWorld(dt) {
     ctx.stroke();
   }
   const dark = curChar().side === 'dark', lvl = scene.kind === 'level';
-  const label = scene.near ? (scene.near.kind === 'site' && save.built[scene.near.o.area] ? 'Go' : scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (scene.power ? powerDef(scene.power.id).attack.name : dark ? 'Strike' : 'Bolt') : 'A';
+  const label = scene.near ? (scene.near.kind === 'site' && save.built[scene.near.o.area] ? 'Go' : scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (scene.power ? powerDef(scene.power.id).attack.name : held().move) : 'A';
   if ($('btnA').textContent !== label) $('btnA').textContent = label;
+  drawGearBar(lvl);
   const skill = dark ? 'Dash' : 'Shield'; if ($('btnC').textContent !== skill) $('btnC').textContent = skill;
 }
+
+// The three quick slots, and the boosts that are running with their seconds left. Rebuilt only when something changes.
+let slotSig = '', boostSig = '';
+function drawGearBar(show) {
+  const g = gear(), ids = show ? g.slots.map(id => id && boostDef(id) ? id : null) : [], a = ids.map(id => id + ':' + haveBoost(id)).join() + input.touch, on = show ? Object.keys(boosts) : [], b = on.map(id => id + Math.ceil(boosts[id].t) + '/' + boosts[id].n).join();
+  if (a !== slotSig) {
+    slotSig = a; document.body.classList.toggle('touching', input.touch);
+    $('slots').replaceChildren(...ids.map((id, i) => { if (!id) return ''; const d = boostDef(id), k = document.createElement('button'); k.type = 'button'; k.setAttribute('aria-label', d.name); if (!haveBoost(id)) k.className = 'none'; k.append(iconCanvas(28, 24, c => drawBoost(c, d, 12, 12, 0, 0.95))); k.insertAdjacentHTML('beforeend', `<b>${haveBoost(id)}</b>${input.touch ? '' : `<i>${i + 1}</i>`}`); k.addEventListener('pointerdown', e => { e.preventDefault(); if (!input.locked) input.slot = i + 1; }); return k; }).filter(Boolean));
+  }
+  if (b !== boostSig) { boostSig = b; $('boosts').replaceChildren(...on.map(id => { const d = boostDef(id), k = document.createElement('span'); k.append(iconCanvas(20, 24, c => drawBoost(c, d, 12, 12, 0, 0.95)), d.kind === 'guard' ? `×${boosts[id].n}` : `${Math.ceil(boosts[id].t)}`); return k; })); }
+}
+function hideGearBar() { if (slotSig || boostSig) { slotSig = boostSig = ''; $('slots').replaceChildren(); $('boosts').replaceChildren(); } }
 
 function renderRace() {
   const P = getStyle().palette, me = race.me, LH = 46, top = 62, n = race.racers.length;
@@ -2698,8 +2837,8 @@ function frame(ts) {
   readMove();
   { const qb = $('questBtn'), h = $('bagBtn').hidden; if (qb.hidden !== h) qb.hidden = h; }
   if (mode === 'world') { if (!input.locked) updateWorld(dt); renderWorld(dt); }
-  else if (mode === 'race') { if (!input.locked) updateRace(dt); if (race) renderRace(); }
-  else if (mode === 'karate') { if (!input.locked) updateKarate(dt); renderKarate(); }
+  else if (mode === 'race') { hideGearBar(); if (!input.locked) updateRace(dt); if (race) renderRace(); }
+  else if (mode === 'karate') { hideGearBar(); if (!input.locked) updateKarate(dt); renderKarate(); }
   endFrame();
   requestAnimationFrame(frame);
 }
@@ -2724,7 +2863,7 @@ async function watchStudio() {
 
 async function start() {
   await loadData();
-  save = loadSave(); owedKeepsakes();
+  save = loadSave(); owedKeepsakes(); owedShards();
   initInput(panelKey);
   enterMap('garden', true);
   const hello = () => { if (!save.creatures.length && save.eggs) toast(input.touch ? 'Move with the stick. Walk to a blue egg and press A.' : 'Move with the arrow keys. Walk to a blue egg and press Space.', 5000); };

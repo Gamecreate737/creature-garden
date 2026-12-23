@@ -1,6 +1,7 @@
 // Shared drawing code. The game and the Studio both use this file,
 // so anything you see in the Studio preview is exactly what the game draws.
 import { drawRip, drawOpening, drawTrap, TRAPS } from './rifts.js';
+import { drawPickup } from './gear.js';
 export const TILE = 24;
 
 let S = { outline: 1, outlineColor: '#1a1a2a', shade: true, round: 0.4, palette: {} };
@@ -515,6 +516,7 @@ function drawBadge(ctx, b, x, y, trim, cloak) {
 }
 export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
   if (TRAPS[o.type]) return drawTrap(ctx, o, x, y, t);
+  if (o.type === 'boost' || o.type === 'weapon' || o.type === 'shard') return drawPickup(ctx, o, x, y, t, extra.def);
   const P = S.palette;
   switch (o.type) {
     case 'house': case 'inn': {

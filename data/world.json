@@ -164,6 +164,11 @@
    "inn": 6,
    "shop": [
     {
+     "kind": "weapon",
+     "id": "lanternstaff",
+     "price": 120
+    },
+    {
      "kind": "food",
      "id": "sunberry",
      "price": 10
@@ -177,6 +182,21 @@
      "kind": "food",
      "id": "cloudpeach",
      "price": 16
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "springroll",
+     "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "quickmint",
+     "price": 14
     }
    ],
    "people": [
@@ -289,6 +309,21 @@
      "kind": "food",
      "id": "starfruit",
      "price": 40
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "zoomjelly",
+     "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "shellpie",
+     "price": 20
     }
    ],
    "people": [
@@ -383,6 +418,11 @@
    "inn": 6,
    "shop": [
     {
+     "kind": "weapon",
+     "id": "dusksword",
+     "price": 60
+    },
+    {
      "kind": "food",
      "id": "brainroot",
      "price": 10
@@ -391,6 +431,21 @@
      "kind": "food",
      "id": "gripnut",
      "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "owlcookie",
+     "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "coincharm",
+     "price": 15
     }
    ],
    "people": [
@@ -471,6 +526,11 @@
    "inn": 7,
    "shop": [
     {
+     "kind": "weapon",
+     "id": "longthorn",
+     "price": 120
+    },
+    {
      "kind": "food",
      "id": "gripnut",
      "price": 11
@@ -484,6 +544,21 @@
      "kind": "food",
      "id": "sunberry",
      "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "heartystew",
+     "price": 28
+    },
+    {
+     "kind": "boost",
+     "id": "secondwind",
+     "price": 70
     }
    ],
    "people": [
@@ -577,6 +652,21 @@
      "kind": "food",
      "id": "starfruit",
      "price": 40
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "flashpowder",
+     "price": 22
+    },
+    {
+     "kind": "boost",
+     "id": "springroll",
+     "price": 12
     }
    ],
    "people": [
@@ -657,6 +747,11 @@
    "inn": 7,
    "shop": [
     {
+     "kind": "weapon",
+     "id": "cometdisc",
+     "price": 180
+    },
+    {
      "kind": "food",
      "id": "tidemelon",
      "price": 12
@@ -665,6 +760,21 @@
      "kind": "food",
      "id": "zingpear",
      "price": 13
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "quickmint",
+     "price": 14
+    },
+    {
+     "kind": "boost",
+     "id": "zoomjelly",
+     "price": 12
     }
    ],
    "people": [
@@ -763,6 +873,21 @@
      "kind": "food",
      "id": "zingpear",
      "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "shellpie",
+     "price": 20
+    },
+    {
+     "kind": "boost",
+     "id": "owlcookie",
+     "price": 10
     }
    ],
    "people": [
@@ -851,6 +976,21 @@
      "kind": "food",
      "id": "luckleaf",
      "price": 11
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "coincharm",
+     "price": 15
+    },
+    {
+     "kind": "boost",
+     "id": "heartystew",
+     "price": 28
     }
    ],
    "people": [
@@ -939,6 +1079,21 @@
      "kind": "food",
      "id": "tidemelon",
      "price": 13
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "secondwind",
+     "price": 70
+    },
+    {
+     "kind": "boost",
+     "id": "flashpowder",
+     "price": 22
     }
    ],
    "people": [
@@ -1027,6 +1182,21 @@
      "kind": "food",
      "id": "luckleaf",
      "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "springroll",
+     "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "quickmint",
+     "price": 14
     }
    ],
    "people": [
@@ -1120,6 +1290,21 @@
      "kind": "food",
      "id": "starfruit",
      "price": 40
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "zoomjelly",
+     "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "shellpie",
+     "price": 20
     }
    ],
    "people": [
@@ -1208,6 +1393,21 @@
      "kind": "food",
      "id": "cloudpeach",
      "price": 15
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "owlcookie",
+     "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "coincharm",
+     "price": 15
     }
    ],
    "people": [
@@ -1288,6 +1488,11 @@
    "inn": 8,
    "shop": [
     {
+     "kind": "weapon",
+     "id": "meteorhammer",
+     "price": 200
+    },
+    {
      "kind": "food",
      "id": "gripnut",
      "price": 12
@@ -1301,6 +1506,21 @@
      "kind": "food",
      "id": "sunberry",
      "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "heartystew",
+     "price": 28
+    },
+    {
+     "kind": "boost",
+     "id": "secondwind",
+     "price": 70
     }
    ],
    "people": [
@@ -1394,6 +1614,21 @@
      "kind": "food",
      "id": "cloudpeach",
      "price": 15
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "flashpowder",
+     "price": 22
+    },
+    {
+     "kind": "boost",
+     "id": "springroll",
+     "price": 12
     }
    ],
    "people": [
@@ -1487,6 +1722,21 @@
      "kind": "food",
      "id": "sunberry",
      "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "quickmint",
+     "price": 14
+    },
+    {
+     "kind": "boost",
+     "id": "zoomjelly",
+     "price": 12
     }
    ],
    "people": [
@@ -1574,6 +1824,21 @@
     {
      "kind": "food",
      "id": "brainroot",
+     "price": 10
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "shellpie",
+     "price": 20
+    },
+    {
+     "kind": "boost",
+     "id": "owlcookie",
      "price": 10
     }
    ],
@@ -1663,6 +1928,21 @@
      "kind": "food",
      "id": "starfruit",
      "price": 38
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "coincharm",
+     "price": 15
+    },
+    {
+     "kind": "boost",
+     "id": "heartystew",
+     "price": 28
     }
    ],
    "people": [
@@ -1751,6 +2031,21 @@
      "kind": "food",
      "id": "gripnut",
      "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "secondwind",
+     "price": 70
+    },
+    {
+     "kind": "boost",
+     "id": "flashpowder",
+     "price": 22
     }
    ],
    "people": [
@@ -1844,6 +2139,21 @@
      "kind": "food",
      "id": "cloudpeach",
      "price": 18
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "springroll",
+     "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "quickmint",
+     "price": 14
     }
    ],
    "people": [
@@ -1932,6 +2242,21 @@
      "kind": "food",
      "id": "starfruit",
      "price": 44
+    },
+    {
+     "kind": "boost",
+     "id": "honeybun",
+     "price": 8
+    },
+    {
+     "kind": "boost",
+     "id": "zoomjelly",
+     "price": 12
+    },
+    {
+     "kind": "boost",
+     "id": "shellpie",
+     "price": 20
     }
    ],
    "people": [
