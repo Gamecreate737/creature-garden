@@ -89,6 +89,15 @@ export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
     ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 2 + tx + ty); ctx.fillStyle = P.portal; circ(ctx, x + 16 - h * 8, y + 15 - hash(ty, tx) * 6, 1); ctx.fill(); ctx.globalAlpha = 1;
     return;
   }
+  if (ch === 'B') { // an old trunk to walk across
+    fill(P.water); ctx.fillStyle = '#7a5434'; ctx.fillRect(x, y, T + 0.6, T + 0.6); ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + 4 + i * 8, y + 1); ctx.quadraticCurveTo(x + 5 + i * 8 + h * 3, y + 12, x + 4 + i * 8, y + 23); ctx.stroke(); } if (h > 0.6) { ctx.fillStyle = '#7fb26c'; ell(ctx, x + 7 + h * 6, y + 10, 5, 3); ctx.fill(); }
+    return;
+  }
+  if (ch === 'V' || ch === 'W') { // nothing at all: the gap between floating islands. W is the edge just south of an island, with its rock hanging down
+    fill('#241a3e'); ctx.fillStyle = '#fff'; for (let i = 0; i < 2; i++) { ctx.globalAlpha = 0.35 + 0.5 * hash(tx + i, ty); ctx.fillRect(x + 2 + hash(tx, ty + i) * 19, y + (ch === 'W' ? 19 : 2) + hash(tx + i * 3, ty) * (ch === 'W' ? 3 : 19), 1.3, 1.3); } ctx.globalAlpha = 1;
+    if (ch === 'W') { ctx.fillStyle = darken(P.wall, 0.15); poly(ctx, [x, y, x + T + 0.6, y, x + T - 2, y + 9 + h * 5, x + 15, y + 18 + h * 5, x + 8, y + 12 + h * 7, x + 2, y + 16]); ctx.fill(); ctx.fillStyle = P.wallTop; ctx.fillRect(x, y, T + 0.6, 4); }
+    return;
+  }
   if (ch === 'v') { // vine wall: only a climber can pull you up
     ctx.fillStyle = darken(P.wall, 0.25); ctx.fillRect(x, y, T + 0.6, T + 0.6);
     ctx.strokeStyle = P.tree; ctx.lineWidth = 2; ctx.lineCap = 'round';

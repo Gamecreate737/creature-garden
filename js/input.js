@@ -56,8 +56,8 @@ export function initInput(onPanelKey) {
 export function readMove() {
   let x = stickX, y = stickY;
   for (const k of keys) if (MOVE[k]) { x += MOVE[k][0]; y += MOVE[k][1]; }
-  const len = Math.hypot(x, y);
-  if (len > 1) { x /= len; y /= len; }
+  if (input.flat) { x = Math.max(-1, Math.min(1, x)); y = Math.max(-1, Math.min(1, y)); } // side view: holding Up to jump must not slow you down
+  else { const len = Math.hypot(x, y); if (len > 1) { x /= len; y /= len; } }
   input.x = input.locked ? 0 : x; input.y = input.locked ? 0 : y;
 }
 export function endFrame() { input.aPressed = false; input.bPressed = false; input.cPressed = false; input.dPressed = false; input.ePressed = false; input.jPressed = false; input.slot = 0; }

@@ -101,7 +101,7 @@ export function updateTraps(dt, G) {
         if (inX && p.y > o.lv + 6) { o.lv = null; if (G.hit(p.x, true)) return true; G.back(); return true; }
       }
     } else if (o.type === 'check') {
-      if (!o.on && Math.abs(p.x - o.px) < 14 && Math.abs(p.y - 8 - o.py) < 22) { for (const q of scene.objs) if (q.type === 'check') q.on = false; o.on = true; scene.check = { x: o.px, y: (o.ty + 1) * T - 0.01 }; G.chime([659, 988]); G.burst(o.px, o.py - 6, '#8ff0d0', 10); G.toast('Checkpoint', 1100); }
+      if (!o.on && Math.abs(p.x - o.px) < 14 && Math.abs(p.y - 8 - o.py) < 22) { for (const q of scene.objs) if (q.type === 'check') q.on = false; o.on = true; scene.check = { x: o.px, y: (o.ty + 1) * T - 0.01, up: scene.up }; G.chime([659, 988]); G.burst(o.px, o.py - 6, '#8ff0d0', 10); G.toast('Checkpoint', 1100); }
     } else if (o.type === 'note') { if (!o.gone && Math.hypot(o.px - p.x, o.py - (p.y - 8)) < 15) { o.gone = true; G.note(o.id); } }
   }
   return false;
@@ -109,7 +109,7 @@ export function updateTraps(dt, G) {
 // After the player falls: did they land on a platform? prev is where their feet were.
 export function landOnLift(scene, p, prev) {
   scene.ride = null; if (p.vy < 0) return false;
-  for (const o of scene.objs) if (o.type === 'lift' && p.x + 5 > o.lx && p.x - 5 < o.lx + (o.w || 2) * T && prev <= o.ly + 2 && p.y >= o.ly - 0.6) { p.y = o.ly - 0.01; p.vy = 0; scene.ride = o; return true; }
+  for (const o of scene.objs) if ((o.type === 'lift' || o.type === 'rubble') && p.x + 5 > o.lx && p.x - 5 < o.lx + (o.w || 2) * T && prev <= o.ly + 2 && p.y >= o.ly - 0.6) { p.y = o.ly - 0.01; p.vy = 0; scene.ride = o; return true; }
   return false;
 }
 export function resetTraps(scene) { for (const o of scene.objs) { if (o.type === 'flood') o.lv = null; if (o.type === 'cage') { o.st = 'up'; o.cy = o.py; } if (o.balls) o.balls = []; } scene.shots = scene.shots.filter(q => q.mine); scene.ride = null; }

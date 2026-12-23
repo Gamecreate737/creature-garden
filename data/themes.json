@@ -210,5 +210,80 @@
    "sky": "#2a1650"
   },
   "backdrop": "beyond"
+ },
+ "mire_then": {
+  "name": "Mirebridge, long ago",
+  "colors": {
+   "grass": "#b9a6cc",
+   "grassAlt": "#ae9ac2",
+   "path": "#e8d6c4",
+   "water": "#7f9fd6",
+   "waterAlt": "#a9c4ee",
+   "wall": "#8d78a8",
+   "wallTop": "#b4a0ce",
+   "tree": "#eaa3c6",
+   "trunk": "#7a5a68",
+   "flower": "#fff0b0"
+  }
+ },
+ "isle_winter": {
+  "name": "Floating island, winter",
+  "colors": {
+   "grass": "#e4edf8",
+   "grassAlt": "#d7e3f2",
+   "path": "#c3d2e6",
+   "water": "#7fb8e8",
+   "waterAlt": "#c8e6fa",
+   "wall": "#7f93b8",
+   "wallTop": "#dfeaf7",
+   "tree": "#dbe8f4",
+   "trunk": "#5a4a4a",
+   "flower": "#a9d4ff"
+  }
+ },
+ "isle_spring": {
+  "name": "Floating island, spring",
+  "colors": {
+   "grass": "#a8dd7c",
+   "grassAlt": "#9dd370",
+   "path": "#ecd9b0",
+   "water": "#7fc8ee",
+   "waterAlt": "#c2ecff",
+   "wall": "#8f7a68",
+   "wallTop": "#b5a08a",
+   "tree": "#ffb3d0",
+   "trunk": "#7a4a3a",
+   "flower": "#ff8ab8"
+  }
+ },
+ "isle_summer": {
+  "name": "Floating island, summer",
+  "colors": {
+   "grass": "#8fd06a",
+   "grassAlt": "#84c45f",
+   "path": "#f0dc9a",
+   "water": "#ff9a6a",
+   "waterAlt": "#ffd0a8",
+   "wall": "#a08050",
+   "wallTop": "#c9a870",
+   "tree": "#3f9a4a",
+   "trunk": "#6b4423",
+   "flower": "#ffe14a"
+  }
+ },
+ "isle_autumn": {
+  "name": "Floating island, autumn",
+  "colors": {
+   "grass": "#e0b05a",
+   "grassAlt": "#d6a550",
+   "path": "#f0d8a8",
+   "water": "#6f9ab8",
+   "waterAlt": "#a8cbe0",
+   "wall": "#8a5a3a",
+   "wallTop": "#b57a4a",
+   "tree": "#e0702a",
+   "trunk": "#5a3520",
+   "flower": "#d6402f"
+  }
  }
 }

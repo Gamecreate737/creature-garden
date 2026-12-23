@@ -1062,7 +1062,23 @@
    },
    "lost": true,
    "now": "duskfen",
-   "lostText": "Mirebridge was here. In the tear the reeds are saplings, then giants, then saplings again."
+   "lostText": "Mirebridge was here. In the tear the reeds are saplings, then giants, then saplings again.",
+   "town": {
+    "elder": "grue",
+    "name": "Then and Now",
+    "key": "a reed from the first bridge",
+    "give": "\"My great-gran cut this from the first bridge, the day they finished it. It has been wet ever since. The town will know it. Go in where Mirebridge stood, and mind which year you are standing in.\"",
+    "tip": "This town cannot settle on a year. Walk through a small tear and it is a hundred years earlier. Walk through again and it is now. What you change Then has had a hundred years to grow, or fall, by Now.",
+    "hint": "\"The river first, then the old wall, then the gate. Whatever stops you Now, go and look at it Then.\"",
+    "calm": "The knot comes loose, and all the years lie down in the right order. The reeds stop growing up and down. Somewhere behind you, a shutter opens.",
+    "thanks": "\"You smell of home. Mudd has lit the stove in there already. We will wait for the whole of it, now that we know it can be put right.\"",
+    "reward": {
+     "item": "brainroot",
+     "count": 2
+    },
+    "map": "town_mirebridge",
+    "feeling": 25
+   }
   },
   {
    "id": "oldstone",
@@ -1271,7 +1287,23 @@
    },
    "lost": true,
    "now": "oldstone",
-   "lostText": "Drownbell was here. Its bell rings in there. A minute passes. It rings again, exactly the same."
+   "lostText": "Drownbell was here. Its bell rings in there. A minute passes. It rings again, exactly the same.",
+   "town": {
+    "elder": "cael",
+    "name": "The Looping Minute",
+    "key": "the end of the bell rope",
+    "give": "\"It came away in my hand when the tear opened. The rest of it is still in there, still being pulled. Take it. And if you find me on the stair, tell me to rest.\"",
+    "tip": "One minute, over and over. When the clock runs out the bell falls, and it all begins again. Only you remember. People do the same things at the same seconds, so watch them. Leave by one side of town and you come in at the other. A sundial skips ten seconds.",
+    "hint": "\"Go out by the east road and you will be in the west lane. Holt opens the yard at forty-two. I open the tower at twenty-two. Light the stair, then strike the bell before it falls.\"",
+    "calm": "The blow lands, and the bell stops with its mouth open. The sixty-first second arrives, shy, as if it had been waiting outside. Then the next one.",
+    "thanks": "\"I heard it. One stroke, and then quiet. I have not slept so well since the water rose.\"",
+    "reward": {
+     "boost": "quickmint",
+     "count": 1
+    },
+    "map": "town_drownbell",
+    "feeling": 25
+   }
   },
   {
    "id": "lanternreach",
@@ -1485,7 +1517,23 @@
    },
    "lost": true,
    "now": "lanternreach",
-   "lostText": "Underhollow was here. In the tear you can see the street, and a bat asleep the right way up."
+   "lostText": "Underhollow was here. In the tear you can see the street, and a bat asleep the right way up.",
+   "town": {
+    "elder": "noct",
+    "name": "The Upside-Down Town",
+    "key": "a bat-keeper's whistle",
+    "give": "\"Only the bats can hear it. They were asleep when it happened, and they are the only ones in there who are still the right way up. Go in quietly. Go in dark, if you can.\"",
+    "tip": "One street is under your feet, and the other hangs above it. Touch a hinge stone and down becomes up. A hole in one street is solid ground in the other. The bats wake for Lumi and sleep for Morrow.",
+    "hint": "\"Swap streets before each hole. Near the end there is a lamp on one street and a gong on the other, and each opens the way for its neighbour.\"",
+    "calm": "The knot unties, and up and down shake hands. The street overhead is still there, but now it looks as if it means to be.",
+    "thanks": "\"Hush, my innkeeper, sent word. She sent it backward, but she sent it. The bats and I are grateful.\"",
+    "reward": {
+     "item": "luckleaf",
+     "count": 2
+    },
+    "map": "town_underhollow",
+    "feeling": 25
+   }
   },
   {
    "id": "emberford",
@@ -1709,7 +1757,23 @@
    },
    "lost": true,
    "now": "emberford",
-   "lostText": "Redmantle was here. In the tear the cliff is falling, and has not moved."
+   "lostText": "Redmantle was here. In the tear the cliff is falling, and has not moved.",
+   "town": {
+    "elder": "solenne",
+    "name": "The Frozen Fall",
+    "key": "a sun pin from a red cloak",
+    "give": "\"We were all looking at the sun when the cliff came down. I still am, I think, some part of me. Pin this on. The gate at the top opens for those who wear it.\"",
+    "tip": "The cliff has been falling for one single second. Each time you strike or fire, that second moves on a step and the rubble drops. On the fourth, it all goes back up, and so do you if you are standing on it. The dashed shapes show where each piece goes next.",
+    "hint": "\"Step on a stone when it is low, and strike until the second starts over. It will carry you up. At the top, a light and then a blow.\"",
+    "calm": "The sun gate turns, and the second finally ends. The rubble comes down as gently as leaves. Down in the street, someone finishes a step they began a long time ago.",
+    "thanks": "\"I saw it land. All of it, so softly. The sun was a breath early this morning, and this time I am sure why.\"",
+    "reward": {
+     "boost": "springroll",
+     "count": 1
+    },
+    "map": "town_redmantle",
+    "feeling": 25
+   }
   },
   {
    "id": "hearthhold",
@@ -2129,7 +2193,23 @@
    },
    "lost": true,
    "now": "stormrest",
-   "lostText": "Thunderhame was here. In the tear one roof has snow on it. The next one is in bloom."
+   "lostText": "Thunderhame was here. In the tear one roof has snow on it. The next one is in bloom.",
+   "town": {
+    "elder": "bodhan",
+    "name": "The Scattered Town",
+    "key": "a drumstick",
+    "give": "\"One stick. The other is in there, and so are the four drums we play to tell the seasons when to come. Without them they have all come at once. Bring the drums together, and the town may remember it is one town.\"",
+    "tip": "The town is in pieces, and each piece has its own season and its own hour. Every door opens into the wrong house. Once you have used a door, its round sign shows the color of the place it leads to. Bring the four drums to the square.",
+    "hint": "\"One drum for each season. The winter pen wants a light, and the autumn pen wants a blow. Carry the cold to the summer pool, and the wind to the spring post.\"",
+    "calm": "Four drums, one beat. The islands lean in to listen. They do not quite touch, but the seasons begin to take turns.",
+    "thanks": "\"I heard all four, from here, under the thunder. Tabor says the soup is on. He says it is on in the right house, too.\"",
+    "reward": {
+     "boost": "coincharm",
+     "count": 1
+    },
+    "map": "town_thunderhame",
+    "feeling": 25
+   }
   },
   {
    "id": "lastwell",
@@ -3611,6 +3691,31 @@
     "id": "tear2",
     "name": "A page torn in half",
     "text": "\"The edges of this one are not like the others. The small tears are soft at the edges. This one was cut...\""
+   },
+   {
+    "id": "town1",
+    "name": "A soldier's list",
+    "text": "\"Mirebridge. Hole held open for one day. Nine creatures taken. Hole did not close when we were done. Not our orders to ask why.\""
+   },
+   {
+    "id": "town2",
+    "name": "Scratched on the yard wall",
+    "text": "\"The ones in tall hats stood in a ring and pulled at the air. It made a sound like cloth. Then the bell rang. Then the bell rang.\""
+   },
+   {
+    "id": "town3",
+    "name": "A note pinned upside down",
+    "text": "\"A creature came through first, on its own, before the hats arrived. It was not lost. It was looking for somebody to tell.\""
+   },
+   {
+    "id": "town4",
+    "name": "A half-burned order",
+    "text": "\"Wider. The small ones close by themselves, and we need them open. Make this one wider.\" There is a royal seal, half melted."
+   },
+   {
+    "id": "town5",
+    "name": "A child's drawing",
+    "text": "A tear, with a face looking out of it. Underneath, in careful letters: \"It said it was getting dark over there.\""
    }
   ]
  },
@@ -4138,6 +4243,41 @@
    "look": "chain",
    "color": "#5a5a6a",
    "text": "Each link is as long as a house. It is humming. On the far end is the castle, and the castle is pulling."
+  },
+  {
+   "id": "mire_ring",
+   "name": "The Tree with a Hundred Rings",
+   "look": "tree",
+   "color": "#c77fb0",
+   "text": "Its rings are in the wrong order. The oldest is on the outside, and the middle one has not happened yet."
+  },
+  {
+   "id": "bell_names",
+   "name": "The Wall of Names",
+   "look": "mural",
+   "color": "#7f97a3",
+   "text": "Everyone the water ever took is written here. The last name is fresh, and it has been rubbed out, and written, and rubbed out."
+  },
+  {
+   "id": "under_bat",
+   "name": "The Bat Who Did Not Notice",
+   "look": "statue",
+   "color": "#8a6ab8",
+   "text": "The town turned over, and the bat-keepers carved the only one who slept through it."
+  },
+  {
+   "id": "red_cup",
+   "name": "A Signpost in Midair",
+   "look": "sign",
+   "color": "#c75a34",
+   "text": "It points at the ground. It was pointing at the canyon road, until the road came to meet it."
+  },
+  {
+   "id": "thunder_clock",
+   "name": "The Four-Season Dial",
+   "look": "dial",
+   "color": "#d9a93c",
+   "text": "Four shadows fall from it, each at a different hour. Only one of them is yours."
   }
  ],
  "myths": [

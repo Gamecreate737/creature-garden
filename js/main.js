@@ -5,6 +5,7 @@ import * as CR from './creature.js';
 import { drawWeapon, drawBoost, drawHeld } from './gear.js';
 import { setupTraps, updateTraps, landOnLift, resetTraps, drawFlood, drawStory, drawBackdrop, drawMoss, SCENES } from './rifts.js';
 import { drawTrail, drawMyth, drawCastle, grassTuft, treePic, TRAIL_THINGS } from './trails.js';
+import { setupTown, layTown, updateTown, townAct, townTouch, flipStreets, gateHours, sayNow, nextRubble, areaAt, drawTownThing, townSky, townAir, TOWN_THINGS } from './towns.js';
 import { input, initInput, readMove, endFrame } from './input.js';
 
 const W = 480, H = 270, $ = id => document.getElementById(id);
@@ -263,12 +264,15 @@ function enterMap(id, quiet, buddy, run) {
     if (o.type === 'note' && storyNotes().includes(o.id)) continue; // a story note is read once; the Bag keeps it
     if (o.type === 'barrier' && lockOpen(o)) continue; // the way is open once that adventure is finished
     if (o.type === 'dig' && w3got('digs')[o.id]) continue;
+    if (o.when && (o.when === 'calm') !== townCalm(m.town)) continue; // a lost town changes once its knot is undone
+    if (o.type === 'take' && townOf(m.town).f[o.id]) continue;
     if (o.type === 'keepsake' && (o.id in save.keeps || !keepDef(o.id))) continue;
     if (o.type === 'crystal' && (save.crystals[id + ':' + o.x + ',' + o.y] || save.hearts >= D.balance.hearts.maxExtra)) continue; // each heart crystal is found once // each keepsake is found once
     if (o.type === 'material' && Math.random() > ((D.balance.build || {}).materialChance ?? 1)) continue; // building materials are not always there
     scene.objs.push(makeObj(o));
   }
-  if (scene.side) setupTraps(scene);
+  input.flat = scene.side; if (scene.side) setupTraps(scene);
+  if (m.town) setupTown(townKit());
   if (m.kind !== 'level') boosts = {};
   if (m.kind === 'garden') {
     for (const id in save.keeps) { const k = save.keeps[id]; if (k && keepDef(id) && (k.map || 'garden') === scene.id) scene.objs.push(makeObj({ type: 'keep', id, x: k.x, y: k.y })); }
@@ -323,7 +327,7 @@ function placeCreature(c) {
 }
 const tileAt = (tx, ty) => (scene.tiles[ty] && scene.tiles[ty][tx]) || '#';
 function tileSolid(ch, forPlayer, overGap) {
-  if (ch === '#' || ch === 'T' || ch === '_') return true; // a ledge is hopped down, see updateWorld
+  if (ch === '#' || ch === 'T' || ch === '_' || ch === 'V' || ch === 'W') return true; // a ledge is hopped down, see updateWorld
   if (ch === 'o' && overGap) return false;
   // an evolved companion opens new ground: swimmers cross water, climbers scale vines, flyers cross chasms
   if (ch === '~') return !forPlayer || !buddyIs('swim');
@@ -334,7 +338,7 @@ function tileSolid(ch, forPlayer, overGap) {
   return false;
 }
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
-const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', 'exitdoor', 'hearth', 'bed', 'barrel', 'table', 'shelf', 'chest', 'camp', 'find', 'lost', 'tunnel', 'game', 'cache', 'chime', 'crack', ...OBSTACLES];
+const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', 'exitdoor', 'hearth', 'bed', 'barrel', 'table', 'shelf', 'chest', 'camp', 'find', 'lost', 'tunnel', 'game', 'cache', 'chime', 'crack', 'wdoor', 'dial', 'knot', 'deed', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
 const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[balancedBuddy() ? scene.bEl : buddyType()] || null : null;
 function solidObjAt(tx, ty) {
@@ -395,7 +399,7 @@ function switchChar() {
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || (scene.game && o.type !== 'camp') || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest', 'prof', 'camp', 'find', 'dig', 'crack', 'lost', 'tunnel', 'game', 'cache', 'chime', 'wayout'].includes(o.type) || (o.type === 'house' && !o.door) || (o.type === 'prof' && o.st !== 'stand')) continue;
+    if (o.gone || (scene.game && o.type !== 'camp') || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest', 'prof', 'camp', 'find', 'dig', 'crack', 'lost', 'tunnel', 'game', 'cache', 'chime', 'wayout', 'glimpse', 'wdoor', 'dial', 'knot', 'deed', 'hinge'].includes(o.type) || (o.type === 'deed' && (o.how !== 'use' || townOf(scene.map.town).f[o.id])) || (o.type === 'knot' && o.how === 'strike') || (o.type === 'house' && !o.door) || (o.type === 'prof' && o.st !== 'stand')) continue;
     const d = Math.hypot(o.px - px, o.py - py) - (o.type === 'prof' ? 12 : 0); if (d < bd && (o.type !== 'prof' || d < 19)) { bd = d; best = { kind: o.door ? 'indoor' : o.type, o, x: o.px, y: o.py - (o.type === 'prof' ? 40 : 16) }; }
   }
   if (scene.kind === 'garden') for (const c of here()) {
@@ -404,7 +408,7 @@ function nearest() {
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open', prof: 'Talk', camp: 'Rest', find: 'Look', dig: 'Dig', crack: 'Look', lost: 'Look', tunnel: 'Go in', game: 'Play', cache: 'Open', chime: 'Touch', wayout: 'Go out' };
+const A_LABEL = { glimpse: 'Listen', wdoor: 'Go in', dial: 'Turn', knot: 'Touch', deed: 'Look', hinge: 'Turn over', egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open', prof: 'Talk', camp: 'Rest', find: 'Look', dig: 'Dig', crack: 'Look', lost: 'Look', tunnel: 'Go in', game: 'Play', cache: 'Open', chime: 'Touch', wayout: 'Go out' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -459,7 +463,7 @@ function hurt(src) {
     toast(`${name} knocked you out. Back to the start of this room with full hearts (−${cost} points).`, 4200);
     return true;
   }
-  if (scene.hearts <= 0 && scene.check && scene.map.walk) { scene.hps = scene.hps.map(() => scene.maxHearts); toCheck(); updateHud(); toast('Back to the lamp, with full hearts.', 2600); return false; }
+  if (scene.hearts <= 0 && scene.check && scene.map.walk) { scene.hps = scene.hps.map(() => scene.maxHearts); toCheck(); updateHud(); toast(scene.map.town && (!scene.side || (scene.check && scene.check.start)) ? 'You wake at the way in, with full hearts.' : 'Back to the lamp, with full hearts.', 2600); return false; }
   if (scene.hearts <= 0 && scene.check && scene.run) { // out of hearts past a checkpoint: try again from there
     const cost = D.balance.score.bossRetry; scene.run.score = Math.max(0, scene.run.score - cost); scene.run.retries++;
     scene.hps = scene.hps.map(() => scene.maxHearts); toCheck(); updateHud(); toast(`Back to your checkpoint with full hearts (−${cost} points).`, 3200);
@@ -498,7 +502,7 @@ function lightLamp(o) {
   if (!scene.lampSaid) { scene.lampSaid = true; toast('The lamp wakes up, and something opens.'); }
 }
 // Back to the last checkpoint, or the last solid ground if there is none yet. Traps start over.
-function toCheck() { const p = scene.player, c = scene.check || scene.safe; p.x = c.x; p.y = c.y; p.vy = 0; scene.safe = { x: c.x, y: c.y }; scene.invuln = Math.max(scene.invuln, 1.2); resetTraps(scene); }
+function toCheck() { const p = scene.player, c = scene.check || scene.safe; if (scene.map.town && scene.check && !!c.up !== !!scene.up) flipStreets(townKit(), true); p.x = c.x; p.y = c.y; p.vy = 0; scene.safe = { x: c.x, y: c.y }; scene.invuln = Math.max(scene.invuln, 1.2); resetTraps(scene); }
 // What the moving obstacles need to know. hit: a trap touched you; the shield and a dash get you through. True if the level ended.
 const trapKit = () => ({ scene, p: scene.player, solid: sideSolidAt, sideHit, beep, chime, burst, toast, back: toCheck, note: notePanel,
   hit: (x, always) => {
@@ -1171,6 +1175,7 @@ function doPrimary() {
   const C = D.balance.combat, p = scene.player;
   if (scene.cdA > 0) return;
   if (scene.power) { powerAttack(); return; }
+  if (scene.map.town) townAct('time', townKit());
   if (curChar().side === 'dark') {
     const w = held(), y0 = p.y - 7, R = Math.max(w.range, C.strikeRange) * 0.75; // a weapon never reaches less than bare claws
     scene.cdA = w.cooldown; scene.slashT = 0.18; beep(w.stun ? 95 : 180, w.stun ? 0.16 : 0.08, 'sawtooth', 0.05);
@@ -1184,6 +1189,7 @@ function doPrimary() {
     }
     if (w.cuts) for (const q of scene.shots) if (!q.mine && Math.hypot(q.x - cx, q.y - cy) < R + 6) { q.life = 0; burst(q.x, q.y, w.color, 5); beep(1200, 0.04, 'triangle', 0.04); }
     for (const o of scene.objs) if (o.type === 'gong' && inReach(o, 10)) { o.rung = o.time > 0 ? o.time : 1e9; o.shake = 0.5; chime([196, 147, 196]); burst(o.px, o.py, '#d9a23c', 10); if (!scene.gongSaid) { scene.gongSaid = true; toast(o.time > 0 ? `The gong opens a gate, but only for ${o.time} seconds. Hurry!` : 'The gong rings, and a gate opens.', 3200); } }
+    if (scene.map.town) { const at0 = scene; townAct('strike', townKit(), inReach); if (scene !== at0) return; }
     if (scene.side) { // a strike breaks cracked blocks: ahead, above, or under your feet when you hold down
       const bx = Math.floor(cx / TILE), by = Math.floor(cy / TILE);
       for (let ty = by - 1; ty <= by + 1; ty++) for (let tx = bx - 1; tx <= bx + 1; tx++) if (tileAt(tx, ty) === 'x' && Math.hypot((tx + 0.5) * TILE - cx, (ty + 0.5) * TILE - cy) < 21) {
@@ -1223,6 +1229,7 @@ function doSkill() {
     for (const o of scene.objs) if (o.type === 'lamp' && !o.lit && Math.hypot(o.px - p.x, o.py - (p.y - 7)) < C.glowRadius) {
       lightLamp(o);
     }
+    if (scene.map.town) townAct('glow', townKit());
   }
 }
 
@@ -1265,10 +1272,11 @@ function updateWorld(dt) {
   const sp = 74 * boostK('speed') * (curChar().speed || 1) * (buddyIs('run') ? CO.runSpeed : 1) * (scene.webT > 0 ? scene.webK || 0.45 : 1);
   if (scene.map.world) { worldTick(); worldNear(); }
   if (scene.game) gameTick(dt);
+  if (scene.map.town && updateTown(dt, townKit())) return;
   if (scene.tune) { const T = scene.tune; if (T.play && (T.t -= dt) <= 0) { if (T.i >= T.seq.length) { T.play = false; T.i = 0; } else { const o = T.all.find(q => q.n === T.seq[T.i]); if (o) ringStone(o); T.i++; T.t = 0.55; } } if (Math.hypot(T.all[0].px - scene.player.x, T.all[0].py - scene.player.y) > 200) scene.tune = null; }
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
-  if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; }
+  if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; if (scene.up) p.fy = -p.fy; }
   const wz = lvl && !scene.side ? weatherNow(true) : null, WB = D.balance.weather;
   if (scene.side) { if (updateSide(dt, sp)) return; } else if (scene.hop) { // over a ledge, two tiles south
     const h = scene.hop; h.t += dt / 0.34; const k = Math.min(1, h.t); p.y = h.y0 + (h.y1 - h.y0) * k; if (k >= 1) { scene.hop = null; beep(150, 0.07, 'triangle', 0.05); burst(p.x, p.y, '#c9b08a', 6); }
@@ -1402,7 +1410,7 @@ function updateWorld(dt) {
   for (const o of scene.objs) if (o.type === 'gong') { if (o.shake > 0) o.shake -= dt; if (o.rung > 0 && o.rung < 1e8) { o.rung -= dt; if (o.rung <= 0) beep(200, 0.15, 'triangle', 0.05); } }
   for (const g of scene.objs) {
     if (g.type !== 'gate') continue;
-    const was = g.open, held = scene.objs.some(q => (q.type === 'plate' && q.opens === g.id && q.pressed) || (q.type === 'lamp' && q.opens === g.id && q.lit) || (q.type === 'gong' && q.opens === g.id && q.rung > 0));
+    const was = g.open, held = scene.objs.some(q => (q.type === 'plate' && q.opens === g.id && q.pressed) || (q.type === 'lamp' && q.opens === g.id && q.lit) || (q.type === 'gong' && q.opens === g.id && q.rung > 0)) || (scene.map.town ? gateHours(scene, g, townCalm(scene.map.town), townOf(scene.map.town).f) : false);
     const standing = Math.abs(p.x - g.px) < 18.5 && Math.abs(p.y - 5 - g.py) < 18.5;
     g.open = held || (was && standing);
     if (g.open !== was) { beep(g.open ? 440 : 200, 0.15, 'triangle', 0.06); if (g.open && !g.said) { g.said = true; toast('A gate rumbles open.'); } }
@@ -1764,9 +1772,11 @@ function interact(n) {
   else if (n.kind === 'chime') touchChime(n.o);
   else if (n.kind === 'game') gamePanel(n.o.game, n.o.id, n.o);
   else if (n.kind === 'crack') toast(TL('crack'), 3000);
-  else if (n.kind === 'lost') { const v = villageDef(n.o.id); openPanel(v ? v.name : 'A great tear', `<p class="storyText">${v && v.lostText || ''}</p><div class="dim">${v && v.now ? `The people who got out are in ${villageDef(v.now).name}.` : ''} The tear is sealed. You can look, but you cannot get in yet.</div>`, [{ label: 'Step back', wide: true }]); }
+  else if (n.kind === 'lost') lostPanel(villageDef(n.o.id));
+  else if (n.kind === 'glimpse') glimpsePanel(n.o);
+  else if (TOWN_THINGS[n.kind]) townTouch(townKit(), n.o);
   else if (n.kind === 'tunnel') enterWalk(n.o);
-  else if (n.kind === 'wayout') leaveWalk(n.o.end);
+  else if (n.kind === 'wayout') { leaveWalk(n.o.end); }
   else if (n.kind === 'npc') talkPanel(n.o);
   else if (n.kind === 'prof') profPanel(n.o);
   else if (n.kind === 'inn') innPanel(villageDef(n.o.village));
@@ -1825,6 +1835,7 @@ function enterRoom(id) {
 }
 function leaveRoom() {
   const b = scene.map.back, hps = scene.hps.slice();
+  if (b && b.map && D.maps[b.map]) { enterTown(D.maps[b.map].town, b); return; }
   if (!b || !D.maps.world) { enterMap('garden', true); return; }
   enterWorld(b.x, b.y, true); scene.hps = hps; updateHud();
 }
@@ -1934,6 +1945,7 @@ function talkPanel(o) {
     if (!st) { const why = questClosed(q, v); btns.push({ label: `Quest: ${q.name}<small>${why || q.text}</small>`, wide: true, disabled: !!why, fn: () => offerQuest(q, v, o) }); }
     else { const ready = questReady(q) && q.kind !== 'deliver', wrong = q.spirit && q.spirit !== ch.side; btns.push({ label: `${ready && !wrong ? 'Finish' : 'In progress'}: ${q.name}<small>${ready && wrong ? 'Come back as ' + spiritName(q.spirit) + '.' : questProgress(q)}</small>`, wide: true, disabled: !ready || !!wrong, fn: () => finishQuest(q) }); }
   }
+  if (v.town && pr.id === v.town.elder) btns.push(...elderButtons(v));
   if (!shut && pr.job === 'innkeeper') btns.push({ label: `Rest for the night<small>Fills every heart · ● ${priceFor(v, v.inn || 5)}</small>`, wide: true, fn: () => innPanel(v) });
   if (!shut && pr.job === 'merchant' && (v.shop || []).length) btns.push({ label: 'See the wares', wide: true, fn: () => shopPanel(v) });
   btns.push({ label: 'Goodbye' });
@@ -1943,7 +1955,7 @@ function talkPanel(o) {
 function npcMark(o) {
   if (o.traveler) return travelerMark(o);
   const v = villageDef(o.village), pr = o.pr; if (!v || !pr || (moodOf(v) === 'hate' && pr.silent)) return '';
-  let mark = '';
+  let mark = v.town && pr.id === v.town.elder && !townOf(v.id).key ? '!' : '';
   for (const q of WD().quests) {
     const st = questState(q.id), wrong = q.spirit && q.spirit !== curChar().side;
     if (st && st.state === 'active' && !wrong && ((q.kind === 'deliver' && q.to === pr.id) || (q.kind !== 'deliver' && q.giver === pr.id && q.village === v.id && questReady(q)))) return '?';
@@ -2105,6 +2117,59 @@ function enterWalk(o) {
   updateHud(); toast(m.name, 2200); tipOnce('sideRoad', input.touch ? 'A road seen from the side. The Jump button jumps, and the arch at each end leads out.' : 'A road seen from the side. Up arrow jumps, and the arch at each end leads out.');
 }
 function leaveWalk(end) { const q = (scene.map.ends || {})[end] || w3().camp, hps = scene.hps.slice(); if (!q) { enterMap('garden', true); return; } enterWorld(q.x, q.y, true); scene.hps = hps; updateHud(); }
+// ----- the five lost towns -----
+// What you have done in a town is kept for good: key (the elder's gift), f (what you changed or found), done.
+const townOf = id => { const t = w3got('towns'); return t[id] || (t[id] = { f: {} }); };
+const townCalm = id => !!(id && townOf(id).done);
+const lostTowns = () => WD().villages.filter(v => v.town);
+const townKit = () => {
+  const m = scene.map, st = townOf(m.town);
+  return { scene, p: scene.player, flags: st.f, calm: !!st.done, sideHit, beep, chime, burst, toast, note: notePanel, tip: tipOnce, redraw: () => { v3.key = ''; },
+    mark: (id, quiet) => { st.f[id] = 1; for (const o of scene.townAll) if (o.type === 'take' && o.id === id) o.gone = true; layTown(townKit(), true); persist(); }, solve: () => solveTown(m.town),
+    again: () => { const hps = scene.hps.slice(); enterTown(m.town, null, true); scene.hps = hps; scene.warp = 0.7; updateHud(); chime([262, 262]); toast('The bell rings. The same minute starts again.', 2600); } };
+};
+function enterTown(id, at, again) {
+  const v = villageDef(id), m = v && v.town && D.maps[v.town.map]; if (!m) return; const hps = scene.hps.slice(), st = townOf(id);
+  enterMap(v.town.map, true); scene.hps = hps; const p = scene.player;
+  if (at && at.x != null) { p.x = (at.x + 0.5) * TILE; p.y = scene.side ? (at.y + 1) * TILE - 0.01 : (at.y + 0.85) * TILE; scene.safe = { x: p.x, y: p.y }; }
+  scene.check = { x: p.x, y: p.y, up: false, start: true }; scene.vil = st.done ? id : null; scene.warp = 0.6; updateHud(); if (again) return;
+  toast(v.name, 2200); const first = !st.in; st.in = 1; persist();
+  if (first) openPanel(`${v.name}: ${v.town.name}`, `<p class="storyText">${v.town.tip}</p>`, [{ label: 'Look around', wide: true }]);
+}
+function lostPanel(v) {
+  if (!v) return; const st = townOf(v.id), t = v.town, e = t && personDef(v, t.elder), place = v.now && villageDef(v.now) ? villageDef(v.now).name : '';
+  if (!t || !D.maps[t.map]) { openPanel(v.name, `<p class="storyText">${v.lostText || ''}</p>`, [{ label: 'Step back', wide: true }]); return; }
+  if (!st.key) { openPanel(v.name, `<p class="storyText">${v.lostText || ''}</p><div class="dim">You push, and the tear pushes back. It does not know you. ${e ? `${e.name}, the elder, is in ${place} and may have something from home that it would know.` : ''}</div>`, [{ label: 'Step back', wide: true }]); return; }
+  openPanel(v.name, `<p class="storyText">${st.done ? t.calm : v.lostText || ''}</p><div class="dim">${st.done ? 'The town is calm. The inn and the shop are open.' : `The tear knows ${t.key}. You can come back out whenever you like.`}</div>`, [{ label: 'Step through', fn: () => { closePanel(); enterTown(v.id); } }, { label: 'Step back' }]);
+}
+function elderButtons(v) {
+  const st = townOf(v.id), t = v.town;
+  if (!st.key) return [{ label: `Ask about ${v.name}<small>The town inside the tear</small>`, wide: true, fn: () => { st.key = 1; persist(); chime([523, 659, 988]); openPanel(`From home: ${t.key}`, `<p class="storyText">${t.give}</p><div class="dim">You can now step into the tear where ${v.name} stood. It is marked on your map once you have seen it.</div>`, [{ label: 'Take it', wide: true }]); } }];
+  return [{ label: st.done ? `Tell of ${v.name}` : `Ask about ${v.name} again`, wide: true, fn: () => openPanel(personDef(v, t.elder).name, `<p class="storyText">${st.done ? t.thanks : t.hint}</p>`, [{ label: 'Goodbye', wide: true }]) }];
+}
+function glimpsePanel(o) {
+  const v = villageDef(o.village), pr = personDef(v, o.person); if (!pr) return; const say = sayNow(o, scene.loopT);
+  openPanel(`${pr.name}, or an echo`, `<p class="storyText">${o.line || say || '…'}</p>`, [{ label: 'Step back', wide: true }]);
+}
+function solveTown(id) {
+  const v = villageDef(id), st = townOf(id), t = v.town, p = scene.player, at = { x: p.x, y: p.y, up: scene.up, era: scene.era }; if (st.done) return;
+  st.done = 1; const gift = trailGift({ coins: 60, shard: 2, ...(t.reward || {}) }); for (const c of D.characters) addFeeling(v, c.side, t.feeling || 25);
+  const hps = scene.hps.map(() => scene.maxHearts); enterMap(t.map, true); scene.hps = hps; scene.vil = id;
+  if (at.up) flipStreets(townKit(), true); scene.player.x = at.x; scene.player.y = at.y; scene.player.vy = 0; if (at.up) scene.player.y = at.y; scene.check = scene.safe = { x: at.x, y: at.y, up: at.up }; if (!scene.side && hitAt(at.x, at.y, true)) { const s = scene.map.start; scene.player.x = (s.x + 0.5) * TILE; scene.player.y = (s.y + 0.85) * TILE; scene.safe = { x: scene.player.x, y: scene.player.y }; }
+  scene.warp = 1; persist(); updateHud(); chime([392, 523, 659, 784, 1047]); burst(p.x, p.y - 10, '#ffe07a', 26);
+  openPanel(`${v.name} is calm`, `<p class="storyText">${t.calm}</p><div class="dim">You got ${gift}. ${v.name} thinks better of both spirits. ${lostTowns().filter(q => townCalm(q.id)).length} of ${lostTowns().length} lost towns are calm.</div>`, [{ label: 'Look around', wide: true }]);
+}
+// Lists one town thing for drawing, with what it needs to know.
+function drawTownObj(o, list) {
+  const st = townOf(scene.map.town), f = st.f, v = villageDef(o.village), ex = { calm: !!st.done };
+  if (o.type === 'glimpse') { ex.person = personDef(v, o.person); if (!ex.person) return; ex.look = v.look; ex.say = Math.hypot(o.px - scene.player.x, o.py - scene.player.y) < 230 ? sayNow(o, scene.loopT) : ''; }
+  else if (o.type === 'deed') ex.done = !!f[o.id];
+  else if (o.type === 'knot') ex.has = k => !!f[k];
+  else if (o.type === 'wdoor') { const a = f['door_' + o.id] && areaAt(scene.map, (o.to || o).x, (o.to || o).y); ex.color = a ? a.color || '#c9b8ff' : null; }
+  else if (o.type === 'rubble') { Object.assign(ex, nextRubble(o, scene.sec)); const P = getStyle().palette; ex.color = P.wall; ex.top = P.wallTop; }
+  else if (o.type === 'dial') ex.clock = scene.map.loop ? scene.loopT / scene.map.loop : 0.1;
+  list.push({ x: o.px, y: o.py + 10, f: () => drawTownThing(ctx, o, o.px, o.py, time, ex) });
+}
 // ----- people on the road -----
 function travelerPanel(o) {
   const pr = travelerDef(o.traveler), ch = curChar(), btns = []; if (!pr) return; w3got('met')[pr.id] = 1;
@@ -2158,11 +2223,11 @@ function drawWorldMap(cv, all) {
     else if (o.type === 'camp') { g.beginPath(); g.moveTo(X, Y - 15); g.quadraticCurveTo(X + 13, Y, X, Y + 9); g.quadraticCurveTo(X - 13, Y, X, Y - 15); g.fillStyle = '#ff8a2a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#241a2a'; g.stroke(); }
     else if (o.type === 'find' && w3got('finds')[o.id]) ring(o.x, o.y, 7, '#ffe14a');
     else if (o.type === 'npc' && o.traveler) { const mk = w3got('met')[o.traveler] ? travelerMark(o) : ''; if (mk) txt(mk, X, Y + 10, 34, mk === '?' ? '#8fe6ff' : '#ffd84a'); }
-    else if (o.type === 'lost') { g.beginPath(); g.ellipse(X, Y, 15, 30, 0, 0, 6.283); g.fillStyle = '#5a2090'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#d9a2ff'; g.stroke(); txt((villageDef(o.id) || {}).name || '', X, Y + 62, 27, '#e8ccff'); }
+    else if (o.type === 'lost') { g.beginPath(); g.ellipse(X, Y, 15, 30, 0, 0, 6.283); g.fillStyle = '#5a2090'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#d9a2ff'; g.stroke(); txt(((villageDef(o.id) || {}).name || '') + (townCalm(o.id) ? ' ✓' : ''), X, Y + 62, 27, '#e8ccff'); }
   }
   for (const o of m.objects) if (o.type === 'barrier' && !lockOpen(o) && see(o.x, o.y)) { const X = (o.x + 0.5) * K, Y = (o.y + 0.5) * K; g.beginPath(); g.arc(X, Y - 13, 9, 3.14, 0); g.lineWidth = 11; g.strokeStyle = '#241a2a'; g.stroke(); g.lineWidth = 5; g.strokeStyle = '#ddd'; g.stroke(); g.beginPath(); g.roundRect(X - 17, Y - 13, 34, 30, 6); g.fillStyle = '#d6402f'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#241a2a'; g.stroke(); txt(o.n, X, Y + 11, 23); }
   for (const v of m.villages || []) { const x = (v.x0 + v.x1) / 2, y = (v.y0 + v.y1) / 2; if (see(x, y)) { const X = x * K, Y = y * K; for (const [a, b, s] of [[-18, 6, 13], [18, 8, 12], [0, -4, 16]]) { g.fillStyle = '#f3e3c2'; g.strokeStyle = '#241a2a'; g.lineWidth = 3; g.fillRect(X + a - s, Y + b - s * 0.2, s * 2, s); g.strokeRect(X + a - s, Y + b - s * 0.2, s * 2, s); g.beginPath(); g.moveTo(X + a - s * 1.3, Y + b - s * 0.2); g.lineTo(X + a, Y + b - s * 1.3); g.lineTo(X + a + s * 1.3, Y + b - s * 0.2); g.closePath(); g.fillStyle = ((villageDef(v.id) || {}).look || {}).cloak || '#c0453a'; g.fill(); g.stroke(); } txt((villageDef(v.id) || {}).name || v.id, X, Y + 47, 31); } }
-  const at = scene && scene.map === m ? { x: scene.player.x / TILE, y: scene.player.y / TILE } : scene && scene.map.back || (scene && scene.map.ends && scene.map.ends.a) || m.start; ring(at.x - 0.5, at.y - 0.5, 13, '#ffffff', '#e0263c');
+  const at = scene && scene.map === m ? { x: scene.player.x / TILE, y: scene.player.y / TILE } : scene && (scene.map.back && !scene.map.back.map && scene.map.back) || (scene && scene.map.ends && scene.map.ends.a) || (scene && scene.map.inside && (m.lost || []).find(q => q.id === scene.map.inside)) || m.start; ring(at.x - 0.5, at.y - 0.5, 13, '#ffffff', '#e0263c');
 }
 function questLog(tab) {
   logTab = tab || logTab; const body = document.createElement('div'), add = t => body.insertAdjacentHTML('beforeend', t), S = w3(), Q = allQuests(), act = Q.filter(q => (questState(q.id) || {}).state === 'active'), done = Q.filter(q => (questState(q.id) || {}).state === 'done');
@@ -2177,7 +2242,8 @@ function questLog(tab) {
     const vs = WD().villages.filter(v => (S.stones || save.stones || {})[v.id] || (save.rep || {})[v.id] || Q.some(q => q.village === v.id && questState(q.id)));
     add((act.length ? act.map(row).join('') : 'No quests yet. Look for a <b>!</b> over a hooded head, in villages and beside the roads.') + (done.length ? `<div class="dim" style="margin-top:8px">Done: ${done.map(q => q.name).join(', ')}</div>` : '') + (vs.length ? `<div class="dim" style="margin-top:8px">${vs.map(v => `${v.name} ${feelLine(v)}`).join('<br>')}</div>` : ''));
   } else {
-    const F = w3got('finds'), M = w3got('myths'), G = w3got('games'), chests = [...Object.values(D.maps)].flatMap(m => (m && m.objects || []).filter(o => o.type === 'cache')), n = o => Object.keys(o).length, digs = D.maps.world.objects.filter(o => o.type === 'dig').length;
+    const LT = lostTowns(); if (LT.length) add(`<h3 class="jh">Lost towns, ${LT.filter(v => townCalm(v.id)).length} of ${LT.length} calm</h3>${LT.map(v => { const q = townOf(v.id), l = (D.maps.world.objects.find(o => o.type === 'lost' && o.id === v.id)), seen = q.key || (l && seenAt(l.x, l.y)); return `<div style="margin-top:3px"><b>${seen ? v.name : '???'}</b> <span class="dim">${q.done ? 'Calm. The inn and the shop are open inside the tear.' : q.key ? `Step into the tear where it stood. ${v.town.hint}` : seen ? `Talk to ${personDef(v, v.town.elder).name}, the elder, in ${(villageDef(v.now) || {}).name}.` : 'Not found yet.'}</span></div>`; }).join('')}`);
+    const F = w3got('finds'), M = w3got('myths'), G = w3got('games'), chests = [...Object.values(D.maps)].flatMap(m => (m && m.objects || []).filter(o => o.type === 'cache')), n = o => Object.keys(o).length, digs = Object.values(D.maps).flatMap(m => (m && m.objects || []).filter(o => o.type === 'dig')).length;
     add(`<div class="dim">Trail chests ${n(w3got('caches'))} of ${chests.length} · Buried treasure ${n(w3got('digs'))} of ${digs}</div><h3 class="jh">Creatures of legend, ${n(M)} of ${WD().myths.length}</h3>`); const box = document.createElement('div'); box.className = 'mythRow';
     for (const d of WD().myths) { const c = document.createElement('button'), k = document.createElement('canvas'), g = k.getContext('2d'); k.width = 176; k.height = 160; g.scale(2, 2); c.type = 'button'; const met = M[d.id]; drawMythIn(g, d, 42, 74, d.id === 'dunestrider' ? 0.7 : 0.85, 1.3); if (!met) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0c0a18'; g.fillRect(0, 0, 176, 160); } c.append(k, met ? d.name : '???'); c.onclick = () => { beep(520, 0.05); openPanel(met ? d.name : 'Not met yet', met ? `<p class="storyText">${d.text}</p>` : `Something lives in ${landName(d.land)}. When you feel watched, stand very still.`, [{ label: 'Back', wide: true, fn: () => questLog('journal') }]); }; box.append(c); }
     body.append(box); add(`<h3 class="jh">Discoveries, ${n(F)} of ${WD().finds.length}</h3>`); const fb = document.createElement('div'); fb.className = 'chips'; for (const d of WD().finds) if (F[d.id]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipBtn'; b.textContent = d.name; b.onclick = () => openPanel(d.name, `<p class="storyText">${d.text}</p>`, [{ label: 'Back', wide: true, fn: () => questLog('journal') }]); fb.append(b); } body.append(fb); if (!n(F)) add('<div class="dim">Nothing yet. Strange things stand a little way off the roads.</div>');
@@ -2775,7 +2841,7 @@ let V3cur = null;
 const BS = 2, v3 = { buf: null, key: '', cache: new Map(), pals: new Map() };
 function v3Begin(p) {
   const B = D.balance.view3d; V3cur = null;
-  if (!B || !B.on || scene.side || !(scene.map.world || scene.map.room || scene.kind === 'garden')) return null;
+  if (!B || !B.on || scene.side || !(scene.map.town || scene.map.world || scene.map.room || scene.kind === 'garden')) return null;
   const f = B.focal || 260, h = B.height || 130, hor = B.horizon ?? 10, far = B.far || 640, back = B.back || 178;
   const near = f * h / (H - hor), half = W / 2 * back / f, mw = scene.w * TILE;
   return V3cur = { f, h, hor, far, near, wall: scene.map.room ? 34 : B.wall || 16, camX: mw < half * 2 ? mw / 2 : clamp(p.x, half, mw - half), camY: p.y + back };
@@ -2801,9 +2867,9 @@ function v3Ground(V) {
   if (!v3.buf) v3.buf = document.createElement('canvas');
   const b = v3.buf; if (b.width !== bw || b.height !== bh) { b.width = bw; b.height = bh; v3.key = ''; }
   const here = v3Pal(v3Theme(clamp(Math.floor(p.x / T), 0, scene.w - 1), clamp(Math.floor(p.y / T), 0, scene.h - 1)));
-  V.fog = scene.map.room ? darken(here.wall, 0.55) : lighten(here.grass, 0.5);
+  V.fog = scene.map.fog || (scene.map.room ? darken(here.wall, 0.55) : lighten(here.grass, 0.5));
   if (v3.key !== key) {
-    v3.key = key; const g = b.getContext('2d'); g.fillStyle = darken(here.wall, 0.55); g.fillRect(0, 0, bw, bh); let cur = null;
+    v3.key = key; const g = b.getContext('2d'); g.fillStyle = scene.map.fog ? '#241a3e' : darken(here.wall, 0.55); g.fillRect(0, 0, bw, bh); let cur = null;
     for (let ty = Math.max(0, y0); ty <= Math.min(scene.h - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(scene.w - 1, x1); tx++) {
       const k = v3Theme(tx, ty); let ch = scene.tiles[ty][tx];
       if (ch === '#') { g.fillStyle = darken(v3Pal(k).wall, 0.35); g.fillRect((tx - x0) * T * BS, (ty - y0) * T * BS, T * BS, T * BS); continue; }
@@ -2814,7 +2880,7 @@ function v3Ground(V) {
     if (scene.zt) setTheme((D.themes[v3Theme(clamp(Math.floor(p.x / T), 0, scene.w - 1), clamp(Math.floor(p.y / T), 0, scene.h - 1))] || {}).colors);
   }
   const yF = Math.max(0, Math.floor(V.hor + V.f * V.h / V.far)); V.yF = yF;
-  const sky = ctx.createLinearGradient(0, 0, 0, yF + 2); sky.addColorStop(0, scene.map.room ? darken(here.wall, 0.7) : lighten(here.water || '#6fb6ff', 0.35)); sky.addColorStop(1, V.fog); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, yF + 2);
+  const sky = ctx.createLinearGradient(0, 0, 0, yF + 2); sky.addColorStop(0, scene.map.fog ? darken(scene.map.fog, 0.45) : scene.map.room ? darken(here.wall, 0.7) : lighten(here.water || '#6fb6ff', 0.35)); sky.addColorStop(1, V.fog); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, yF + 2);
   ctx.imageSmoothingEnabled = true;
   for (let y = yF; y < H; y++) {
     const z = V.f * V.h / (y + 0.5 - V.hor), z2 = V.f * V.h / (y + 1.5 - V.hor), sw = W * z / V.f;
@@ -2871,16 +2937,18 @@ function renderWorld(dt) {
   cx = Math.round(cx * res) / res; cy = Math.round(cy * res) / res;
   const V3 = v3Begin(p); // the open world and the garden are drawn as a tilted 3D view
   ctx.fillStyle = darken(P.wall, 0.6); ctx.fillRect(0, 0, W, H);
-  const sky = scene.side && (D.themes[scene.map.theme] || {}).backdrop === 'beyond'; setAir(sky); if (sky) drawBackdrop(ctx, W, H, cx, cy, time);
-  ctx.save(); if (!V3) ctx.translate(-cx, -cy);
+  const sky = scene.side && (D.themes[scene.map.theme] || {}).backdrop === 'beyond'; setAir(sky || !!scene.map.sky); if (sky) drawBackdrop(ctx, W, H, cx, cy, time); else if (scene.map.sky) townSky(ctx, W, H, scene.map.sky, cx, cy, time);
+  ctx.save(); if (scene.up) { ctx.translate(0, H); ctx.scale(1, -1); } // the other street is down now, but the picture stays as it was
+  if (!V3) ctx.translate(-cx, -cy);
   const x0 = Math.max(0, Math.floor(cx / TILE)), x1 = Math.min(scene.w - 1, Math.floor((cx + W) / TILE)), y0 = Math.max(0, Math.floor(cy / TILE)), y1 = Math.min(scene.h - 1, Math.floor((cy + H) / TILE));
   if (V3) v3Ground(V3);
   else if (scene.zt) { let cur = null; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const k = scene.zt[ty][tx]; if (k !== cur) { cur = k; setTheme((D.themes[k] || {}).colors); } drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, false); } setTheme((D.themes[scene.zt[clamp(Math.floor(p.y / TILE), 0, scene.h - 1)][clamp(Math.floor(p.x / TILE), 0, scene.w - 1)]] || {}).colors); }
-  else for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side);
+  else for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const over = scene.map.streets && ty < scene.h / 2; if (over) { ctx.save(); ctx.translate(0, (2 * ty + 1) * TILE); ctx.scale(1, -1); } drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side); if (over) ctx.restore(); }
   if (sky) drawMoss(ctx, tileAt, x0, y0, x1, y1);
-  const list = [];
+  const list = []; let cur = null; if (scene.map.streets) { const add = list.push.bind(list); list.push = e => { e.o = cur; return add(e); }; }
   for (const o of scene.objs) {
-    if (o.gone) continue;
+    if (o.gone) continue; cur = o;
+    if (TOWN_THINGS[o.type]) { drawTownObj(o, list); continue; }
     if (o.type === 'rug') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
     if (o.type === 'chest') { list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { open: !!(save.chests || {})[o.id] }) }); continue; }
     if (o.type === 'plate') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time, { pressed: o.pressed })); continue; }
@@ -2921,7 +2989,7 @@ function renderWorld(dt) {
     if (o.type === 'web') { at(o.px, o.py + 10, () => drawObject(ctx, o, o.px, o.py, time)); continue; }
     list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { item: o.type !== 'gate' && o.id ? itemById(o.id) : null, dx: o.dx, lit: o.lit, ...(o.type === 'gtree' ? treeLook(o.tree) : {}), def: o.type === 'power' ? powerDef(o.id) : o.type === 'material' ? matDef(o.id) : o.type === 'site' ? areaDef(o.area) : null, built: o.type === 'site' && !!save.built[o.area] }) });
   }
-  if (scene.kind === 'garden') for (const c of here()) list.push({ x: c.x, y: c.y, f: () => {
+  cur = null; if (scene.kind === 'garden') for (const c of here()) list.push({ x: c.x, y: c.y, f: () => {
     drawCreature(ctx, CR.look(D, c), c.x, c.y - (c._lift || 0), 1.15 * CS(), time, { phase: c.x, tilt: c._tilt || 0 });
     if (c.cocoon > 0 || !(c.awards || []).length) return;
     const br = c._act && c._act.kind === 'brag' ? c._act : null, b = bestAward(c), L = CR.look(D, c), big = L.stage === 'baby' ? 0.8 : 1;
@@ -2938,7 +3006,7 @@ function renderWorld(dt) {
   const hopY = scene.hop ? Math.sin(Math.min(1, scene.hop.t) * Math.PI) * 15 : 0;
   list.push({ x: p.x, y: p.y, f: () => { drawSpirit(ctx, curChar(), p.x, p.y - hopY, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }); if (inHand && !(inHand.shape === 'disc' && scene.shots.some(q => q.look === 'disc'))) drawHeld(ctx, inHand, p.x, p.y, p.dirX || 1, clamp(scene.slashT / 0.18, 0, 1), time); } });
   if (V3) v3Solids(V3, list);
-  list.sort((a, b) => a.y - b.y); for (const e of list) e.raw ? e.f() : at(e.x, e.y, e.f);
+  list.sort((a, b) => a.y - b.y); for (const e of list) if (e.o && e.o.hang) { ctx.save(); ctx.translate(0, e.o.py * 2); ctx.scale(1, -1); e.f(); ctx.restore(); } else e.raw ? e.f() : at(e.x, e.y, e.f);
 
   for (const q of scene.parts) {
     q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.float) q.vy += 60 * dt;
@@ -3032,6 +3100,7 @@ function renderWorld(dt) {
     for (let i = 0; i < (G.on ? 50 : 24); i++) { const fx = ((i * 83.7 + dir * time * spd) % W + W) % W, fy = (i * 41.3 + Math.sin(time + i) * 4 + H) % H; ctx.moveTo(fx, fy); ctx.lineTo(fx - dir * len, fy); }
     ctx.stroke();
   }
+  if (scene.map.town) townAir(ctx, W, H, townKit(), time);
   if (scene.game) { const g = scene.game, t = Math.max(0, g.limit - g.t); ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(20,16,36,0.72)'; ctx.beginPath(); ctx.roundRect(W / 2 - 62, 40, 124, 24, 9); ctx.fill(); ctx.fillStyle = t < 5 ? '#ff9a8a' : '#fff'; ctx.fillText(`${g.next} of ${g.need}   ${t.toFixed(1)}`, W / 2, 57); }
   const dark = curChar().side === 'dark', lvl = scene.kind === 'level';
   const label = scene.near ? (scene.near.kind === 'site' && save.built[scene.near.o.area] ? 'Go' : scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (scene.power ? powerDef(scene.power.id).attack.name : held().move) : 'A';
