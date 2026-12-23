@@ -532,7 +532,7 @@ function updateSide(dt, sp) {
   scene.crumbs = scene.crumbs.filter(c => !c.done);
   if (scene.onGround) {
     scene.coyote = SD.coyote; scene.airDash = true;
-    if (tileAt(Math.floor(p.x / TILE), Math.floor((p.y + 4) / TILE)) === '#' && !sideHit(p.x, p.y)) scene.safe = { x: p.x, y: p.y };
+    if (tileAt(Math.floor(p.x / TILE), Math.floor((p.y + 4) / TILE)) === '#' && !sideHit(p.x, p.y) && !scene.objs.some(o => o.type === 'gate' && Math.abs(o.px - p.x) < TILE / 2 + 6 && Math.abs(o.py - (p.y - 9)) < TILE)) scene.safe = { x: p.x, y: p.y }; // never inside a gateway: it could close on you
   } else if (scene.coyote > 0) scene.coyote -= dt;
   // spikes and pits cost a heart and put you back on the last solid ground
   const onSpikes = tileAt(Math.floor(p.x / TILE), Math.floor((p.y - 1) / TILE)) === '^' && (p.y % TILE) > 11, fell = p.y > scene.h * TILE + 30;
@@ -1401,7 +1401,7 @@ function updateWorld(dt) {
     q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     const tx = Math.floor(q.x / TILE), ty = Math.floor(q.y / TILE);
     if (q.mine && q.bolt && !q.power) { const lamp = scene.objs.find(o => o.type === 'lamp' && !o.lit && Math.hypot(o.px - q.x, o.py - q.y) < 12); if (lamp) { lightLamp(lamp); q.life = 0; } } // a bolt wakes a lamp from far away
-    if (q.mine && q.bolt) { const mr = scene.objs.find(o => o.type === 'mirror' && o !== q.lastM && Math.hypot(o.px - q.x, o.py - q.y) < 9); if (mr) { const v = mr.flip === 'down' ? [q.vy, q.vx] : [-q.vy, -q.vx]; q.vx = v[0]; q.vy = v[1]; q.x = mr.px; q.y = mr.py; q.lastM = mr; q.life += 0.5; beep(1300, 0.04, 'sine', 0.04); burst(mr.px, mr.py, '#dff6ff', 4); } } // a mirror turns the bolt
+    if (q.mine && q.bolt) { const mr = scene.objs.find(o => o.type === 'mirror' && o !== q.lastM && Math.hypot(o.px - q.x, o.py - q.y) < 9); if (mr) { const v = mr.flip === 'down' ? [q.vy, q.vx] : [-q.vy, -q.vx]; q.vx = v[0]; q.vy = v[1]; q.x = mr.px; q.y = mr.py; q.lastM = mr; q.life += 0.5; if (q.turn > 0) q.turn += 0.5; beep(1300, 0.04, 'sine', 0.04); burst(mr.px, mr.py, '#dff6ff', 4); } } // a mirror turns the bolt
     if ('#TvLSx'.includes(tileAt(tx, ty)) || (scene.side ? sideSolidAt(q.x, q.y) : solidObjAt(tx, ty))) q.life = 0;
     if (q.mine) {
       for (const o of scene.objs) {

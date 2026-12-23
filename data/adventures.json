@@ -237,8 +237,8 @@
       "rift1"
     ],
     "requires": null,
-    "about": "A tear in the air, and another sky behind it. One long side-on level with checkpoints: moving platforms, swinging logs, falling cages, a puzzle for both spirits, and a rising flood.",
-    "parTime": 150,
+    "about": "A tear in the air, and another sky behind it. One long side-on level with checkpoints: moving platforms, swinging logs, falling cages, mirrors, a shuttered window to outsmart, and a rising flood.",
+    "parTime": 205,
     "parSwitches": 6,
     "ranks": {
       "bronze": 350,
