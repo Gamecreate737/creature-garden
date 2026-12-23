@@ -111,6 +111,17 @@ export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
     }
     return;
   }
+  if (ch === '"') { // tall grass
+    ctx.fillStyle = darken(P.grass, 0.14); ctx.fillRect(x, y, T + 0.6, T + 0.6); ctx.strokeStyle = P.tree; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) { const gx = x + 2 + i * 2.9, gy = y + 12 + (i % 2) * 10; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + ((i * 5 + tx) % 5) - 2, gy - 9 - (i * 3 + ty) % 4); ctx.stroke(); }
+    return;
+  }
+  if (ch === '_') { // a ledge: hop down it going south
+    ctx.fillStyle = darken(P.path, 0.45); ctx.fillRect(x, y + 9, T + 0.6, 11); ctx.fillStyle = darken(P.path, 0.25); ctx.fillRect(x, y + 9, T + 0.6, 4);
+    ctx.fillStyle = lighten(P.grass, 0.3); ctx.fillRect(x, y + 6.5, T + 0.6, 3); ctx.strokeStyle = darken(P.path, 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 6 + h * 5, y + 13); ctx.lineTo(x + 5 + h * 5, y + 19); ctx.moveTo(x + 17, y + 13); ctx.lineTo(x + 18, y + 19); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x, y + 20, T + 0.6, 4);
+    return;
+  }
   if (ch === ',') {
     for (let i = 0; i < 3; i++) {
       const fx = x + 4 + hash(tx + i * 7, ty) * 16, fy = y + 4 + hash(tx, ty + i * 5 + 1) * 16;
@@ -120,6 +131,7 @@ export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
     return;
   }
   if (ch === '#') {
+    if (side) fill(darken(P.wall, 0.42));
     ctx.fillStyle = P.wall; rr(ctx, x + 0.5, y + 0.5, T - 1, T - 1, S.round * 5); ctx.fill(); stroke(ctx);
     ctx.fillStyle = P.wallTop; rr(ctx, x + 2.5, y + 2, T - 5, 9, S.round * 4); ctx.fill();
     return;

@@ -4,6 +4,7 @@ import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit,
 import * as CR from './creature.js';
 import { drawWeapon, drawBoost, drawHeld } from './gear.js';
 import { setupTraps, updateTraps, landOnLift, resetTraps, drawFlood, drawStory, drawBackdrop, drawMoss, SCENES } from './rifts.js';
+import { drawTrail, drawMyth, drawCastle, grassTuft, treePic, TRAIL_THINGS } from './trails.js';
 import { input, initInput, readMove, endFrame } from './input.js';
 
 const W = 480, H = 270, $ = id => document.getElementById(id);
@@ -48,6 +49,7 @@ function loadSave() {
   if (s.creatures.length + s.eggs < 2) s.eggs = 2 - s.creatures.length; // the garden now starts with two
   delete s.egg; delete s.eggAt;
   s.coins = s.coins || 0; s.hearts = s.hearts || 0; s.crystals = s.crystals || {}; s.built = s.built || {}; s.trees = s.trees || []; s.clock = s.clock || 0; s.cp = s.cp || {}; s.keeps = s.keeps || {}; s.unlocked = s.unlocked || {}; s.paths = s.paths || {};
+  growSave(s);
   s.visit = s.visit || 1; s.bonds = s.bonds || {}; s.best = s.best || {}; s.medals = s.medals || {}; s.bag = s.bag || {};
   return s;
 }
@@ -259,7 +261,8 @@ function enterMap(id, quiet, buddy, run) {
     if (o.type === 'egg') { if (eggs <= 0) continue; eggs--; }
     if ((o.type === 'weapon' && gear().own.includes(o.id)) || (o.type === 'shard' && gear().got[id + ':' + o.x + ',' + o.y])) continue; // found once
     if (o.type === 'note' && storyNotes().includes(o.id)) continue; // a story note is read once; the Bag keeps it
-    if (o.type === 'barrier' && save.best[o.needs]) continue; // the way is open once that adventure is finished
+    if (o.type === 'barrier' && lockOpen(o)) continue; // the way is open once that adventure is finished
+    if (o.type === 'dig' && w3got('digs')[o.id]) continue;
     if (o.type === 'keepsake' && (o.id in save.keeps || !keepDef(o.id))) continue;
     if (o.type === 'crystal' && (save.crystals[id + ':' + o.x + ',' + o.y] || save.hearts >= D.balance.hearts.maxExtra)) continue; // each heart crystal is found once // each keepsake is found once
     if (o.type === 'material' && Math.random() > ((D.balance.build || {}).materialChance ?? 1)) continue; // building materials are not always there
@@ -286,7 +289,7 @@ function enterMap(id, quiet, buddy, run) {
 function makeObj(o) {
   const c = { ...o, tx: o.x, ty: o.y, px: (o.x + 0.5) * TILE, py: (o.y + 0.5) * TILE };
   if (o.type === 'boss') { c.def = D.bosses[o.kind] || Object.values(D.bosses)[0]; c.hp = c.def.hp; c.armored = c.def.style !== 'eclipse'; c.cool = 1.5; c.n = 0; c.face = 'sun'; c.flipT = c.def.flipEvery || 6; c.state = 'fly'; c.hy0 = c.py; }
-  if (o.type === 'npc') c.pr = personDef(villageDef(o.village), o.person);
+  if (o.type === 'npc') c.pr = o.traveler ? travelerDef(o.traveler) : personDef(villageDef(o.village), o.person);
   if (o.type === 'stone') c.lit = !!(save.stones || {})[o.id];
   if (o.type === 'enemy') {
     c.kind = o.kind || 'thornling'; c.def = D.enemies[c.kind] || Object.values(D.enemies)[0];
@@ -306,6 +309,7 @@ function spawnEgg() {
 // Leaving an adventure. A trip that found something lets the creatures eat again.
 function leaveToGarden() {
   if (scene.found > 0 || (scene.run && scene.run.found > 0)) save.visit = (save.visit || 1) + 1;
+  if (scene.map.walk) { leaveWalk('a'); return; }
   const r = save.ret; // leaving an adventure you walked into puts you back outside its door
   if (r && !scene.map.world && D.maps.world) { enterWorld(r.x, r.y, true); return; }
   save.ret = null; enterMap('garden', true); persist();
@@ -319,7 +323,7 @@ function placeCreature(c) {
 }
 const tileAt = (tx, ty) => (scene.tiles[ty] && scene.tiles[ty][tx]) || '#';
 function tileSolid(ch, forPlayer, overGap) {
-  if (ch === '#' || ch === 'T') return true;
+  if (ch === '#' || ch === 'T' || ch === '_') return true; // a ledge is hopped down, see updateWorld
   if (ch === 'o' && overGap) return false;
   // an evolved companion opens new ground: swimmers cross water, climbers scale vines, flyers cross chasms
   if (ch === '~') return !forPlayer || !buddyIs('swim');
@@ -330,7 +334,7 @@ function tileSolid(ch, forPlayer, overGap) {
   return false;
 }
 const OBSTACLES = ['fire', 'bramble', 'boulder', 'fog'];
-const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', 'exitdoor', 'hearth', 'bed', 'barrel', 'table', 'shelf', 'chest', ...OBSTACLES];
+const SOLID_OBJ = ['block', 'door', 'egg', 'portal', 'raceGate', 'exit', 'lamp', 'shop', 'swap', 'site', 'dojo', 'house', 'inn', 'well', 'stall', 'stone', 'entrance', 'barrier', 'wgate', 'worldgate', 'exitdoor', 'hearth', 'bed', 'barrel', 'table', 'shelf', 'chest', 'camp', 'find', 'lost', 'tunnel', 'game', 'cache', 'chime', 'crack', ...OBSTACLES];
 const covered = o => scene.objs.some(q => !q.gone && q !== o && OBSTACLES.includes(q.type) && q.tx === o.tx && q.ty === o.ty);
 const buddyElement = () => scene && scene.buddy ? (D.creatures.elements || {})[balancedBuddy() ? scene.bEl : buddyType()] || null : null;
 function solidObjAt(tx, ty) {
@@ -391,7 +395,7 @@ function switchChar() {
 function nearest() {
   const p = scene.player, px = p.x, py = p.y - 6; let best = null, bd = 31;
   for (const o of scene.objs) {
-    if (o.gone || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest', 'prof'].includes(o.type) || (o.type === 'house' && !o.door) || (o.type === 'prof' && o.st !== 'stand')) continue;
+    if (o.gone || (scene.game && o.type !== 'camp') || !['egg', 'portal', 'raceGate', 'exit', 'keep', 'shop', 'swap', 'site', 'gtree', 'dojo', 'npc', 'stone', 'entrance', 'wgate', 'worldgate', 'inn', 'stall', 'barrier', 'house', 'exitdoor', 'chest', 'prof', 'camp', 'find', 'dig', 'crack', 'lost', 'tunnel', 'game', 'cache', 'chime', 'wayout'].includes(o.type) || (o.type === 'house' && !o.door) || (o.type === 'prof' && o.st !== 'stand')) continue;
     const d = Math.hypot(o.px - px, o.py - py) - (o.type === 'prof' ? 12 : 0); if (d < bd && (o.type !== 'prof' || d < 19)) { bd = d; best = { kind: o.door ? 'indoor' : o.type, o, x: o.px, y: o.py - (o.type === 'prof' ? 40 : 16) }; }
   }
   if (scene.kind === 'garden') for (const c of here()) {
@@ -400,7 +404,7 @@ function nearest() {
   }
   return best;
 }
-const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open', prof: 'Talk' };
+const A_LABEL = { egg: 'Hatch', portal: 'Enter', raceGate: 'Race', creature: 'Care', exit: 'Go on', keep: 'Look', shop: 'Shop', swap: 'Swap', site: 'Build', gtree: 'Tree', dojo: 'Karate', npc: 'Talk', stone: 'Touch', entrance: 'Enter', wgate: 'Garden', worldgate: 'Go out', inn: 'Rest', stall: 'Shop', barrier: 'Look', indoor: 'Go in', exitdoor: 'Leave', chest: 'Open', prof: 'Talk', camp: 'Rest', find: 'Look', dig: 'Dig', crack: 'Look', lost: 'Look', tunnel: 'Go in', game: 'Play', cache: 'Open', chime: 'Touch', wayout: 'Go out' };
 
 // ---------- world update ----------
 function step(p, dx, dy, dt) {
@@ -455,11 +459,13 @@ function hurt(src) {
     toast(`${name} knocked you out. Back to the start of this room with full hearts (−${cost} points).`, 4200);
     return true;
   }
+  if (scene.hearts <= 0 && scene.check && scene.map.walk) { scene.hps = scene.hps.map(() => scene.maxHearts); toCheck(); updateHud(); toast('Back to the lamp, with full hearts.', 2600); return false; }
   if (scene.hearts <= 0 && scene.check && scene.run) { // out of hearts past a checkpoint: try again from there
     const cost = D.balance.score.bossRetry; scene.run.score = Math.max(0, scene.run.score - cost); scene.run.retries++;
     scene.hps = scene.hps.map(() => scene.maxHearts); toCheck(); updateHud(); toast(`Back to your checkpoint with full hearts (−${cost} points).`, 3200);
     return false;
   }
+  if (scene.hearts <= 0 && (scene.map.world || scene.map.walk || scene.map.room) && wakeAtCamp()) return true;
   if (scene.hearts <= 0) {
     leaveToGarden();
     toast(scene.map.world || scene.map.room || scene.kind === 'garden' ? 'Your spirit faded and woke up safe.' : 'Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
@@ -916,7 +922,7 @@ function updateEnemy(o, dt) {
   let tx = p.x, ty = p.y - 7, onPlayer = true;
   if (o.distract > 0) { o.distract -= dt; tx = scene.bx; ty = scene.by - 7; onPlayer = false; }
   const d = Math.hypot(tx - o.px, ty - o.py) || 1;
-  if (!o.chase && d < E.sight && !(E.hangs && curChar().side !== 'light')) { o.chase = true; if (!o.buried && !o.hidden) { o.alert = 0.7; beep(520, 0.07, 'square', 0.04); } }
+  if (!o.chase && d < E.sight * (scene.inGrass ? 0.3 : 1) && !(E.hangs && curChar().side !== 'light')) { o.chase = true; if (!o.buried && !o.hidden) { o.alert = 0.7; beep(520, 0.07, 'square', 0.04); } }
   else if (o.chase && d > E.leash && o.st !== 'flee' && !(o.callT > 0)) o.chase = false;
   if (o.callT > 0) o.callT -= dt;
   if (E.act && ACTS[E.act]) { const r = ACTS[E.act](o, dt, { E, p, slow, tx, ty, d, onPlayer }); if (r !== undefined) return r; }
@@ -1257,12 +1263,16 @@ function updateWorld(dt) {
   const CO = D.balance.companion, C = D.balance.combat;
   if (scene.webT > 0) scene.webT -= dt;
   const sp = 74 * boostK('speed') * (curChar().speed || 1) * (buddyIs('run') ? CO.runSpeed : 1) * (scene.webT > 0 ? scene.webK || 0.45 : 1);
-  if (scene.map.world) worldTick();
+  if (scene.map.world) { worldTick(); worldNear(); }
+  if (scene.game) gameTick(dt);
+  if (scene.tune) { const T = scene.tune; if (T.play && (T.t -= dt) <= 0) { if (T.i >= T.seq.length) { T.play = false; T.i = 0; } else { const o = T.all.find(q => q.n === T.seq[T.i]); if (o) ringStone(o); T.i++; T.t = 0.55; } } if (Math.hypot(T.all[0].px - scene.player.x, T.all[0].py - scene.player.y) > 200) scene.tune = null; }
   p.moving = !!(input.x || input.y);
   if (input.x) p.dirX = Math.sign(input.x);
   if (p.moving) { const l = Math.hypot(input.x, input.y); p.fx = input.x / l; p.fy = input.y / l; }
   const wz = lvl && !scene.side ? weatherNow(true) : null, WB = D.balance.weather;
-  if (scene.side) { if (updateSide(dt, sp)) return; } else {
+  if (scene.side) { if (updateSide(dt, sp)) return; } else if (scene.hop) { // over a ledge, two tiles south
+    const h = scene.hop; h.t += dt / 0.34; const k = Math.min(1, h.t); p.y = h.y0 + (h.y1 - h.y0) * k; if (k >= 1) { scene.hop = null; beep(150, 0.07, 'triangle', 0.05); burst(p.x, p.y, '#c9b08a', 6); }
+  } else {
   let mx = input.x * sp, my = input.y * sp;
   if (wz === 'snow') {
     // on snow you keep your speed: quick to get going, slow to stop or turn once you are moving fast
@@ -1276,6 +1286,7 @@ function updateWorld(dt) {
     if (G.t <= 0) { if (G.on) { G.on = false; G.t = WB.gustEvery; } else { G.on = true; G.t = WB.gustTime; G.dir = Math.random() < 0.5 ? -1 : 1; beep(90, 0.5, 'sawtooth', 0.03); } }
     if (G.on) mx += G.dir * WB.gustPush;
   }
+  if (input.y > 0.35 && tileAt(Math.floor(p.x / TILE), Math.floor((p.y + 2) / TILE)) === '_') { const y1 = (Math.floor((p.y + 2) / TILE) + 1.75) * TILE; if (!hitAt(p.x, y1, true)) { scene.hop = { t: 0, y0: p.y, y1 }; scene.vx = scene.vy = 0; beep(440, 0.08, 'triangle', 0.05); tipOnce('ledge', 'You hop down the ledge. There is no hopping back up, so take the road around.'); } }
   const ox = p.x, oy = p.y;
   step(p, mx * dt, 0, dt); step(p, 0, my * dt, dt);
   if (wz === 'snow') { if (p.x === ox) scene.vx = 0; if (p.y === oy) scene.vy = 0; }
@@ -1292,10 +1303,13 @@ function updateWorld(dt) {
   }
   if (scene.run) { scene.run.time += dt; scene.hudT -= dt; if (scene.hudT <= 0) { scene.hudT = 0.25; updateHud(); } }
 
-  const ptx = Math.floor(p.x / TILE), pty = Math.floor((p.y - 4) / TILE), magnet = boosted('magnet');
+  const ptx = Math.floor(p.x / TILE), pty = Math.floor((p.y - 4) / TILE), magnet = boosted('magnet'), p0map = scene.map;
+  scene.inGrass = !scene.side && tileAt(ptx, pty) === '"'; scene.enemyNear = scene.objs.some(e => e.type === 'enemy' && !e.gone && e.chase && Math.hypot(e.px - p.x, e.py - p.y) < 150);
   for (const o of scene.objs) {
     if (o.gone) continue;
-    if (o.type === 'block') { const gx = (o.tx + 0.5) * TILE, gy = (o.ty + 0.5) * TILE, k = Math.min(1, dt * 16); o.px += (gx - o.px) * k; o.py += (gy - o.py) * k; }
+    if (o.type === 'myth') { mythTick(o, dt); if (!scene || scene.map !== p0map) return; }
+    else if (o.type === 'chime') { if (o.lit > 0) o.lit -= dt * 2.2; }
+    else if (o.type === 'block') { const gx = (o.tx + 0.5) * TILE, gy = (o.ty + 0.5) * TILE, k = Math.min(1, dt * 16); o.px += (gx - o.px) * k; o.py += (gy - o.py) * k; }
     else if (o.type === 'plate') {
       const was = o.pressed;
       const down = (ptx === o.tx && pty === o.ty) || scene.objs.some(b => b.type === 'block' && b.tx === o.tx && b.ty === o.ty);
@@ -1742,7 +1756,17 @@ function interact(n) {
   else if (n.kind === 'wgate') { save.ret = null; enterMap('garden'); persist(); }
   else if (n.kind === 'entrance') { const p = scene.player; save.ret = { x: Math.floor(p.x / TILE), y: Math.floor((p.y - 4) / TILE) }; portalPanel(n.o.adv); }
   else if (n.kind === 'stone') stonePanel(n.o);
-  else if (n.kind === 'barrier') { const a = D.adventures.find(x => x.id === n.o.needs); toast(`The pass is shut. It opens when you finish ${a ? a.name : 'the adventure before it'}.`, 3200); }
+  else if (n.kind === 'barrier') touchLock(n.o);
+  else if (n.kind === 'camp') campRest(n.o);
+  else if (n.kind === 'find') findPanel(n.o);
+  else if (n.kind === 'dig') digUp(n.o);
+  else if (n.kind === 'cache') openCache(n.o);
+  else if (n.kind === 'chime') touchChime(n.o);
+  else if (n.kind === 'game') gamePanel(n.o.game, n.o.id, n.o);
+  else if (n.kind === 'crack') toast(TL('crack'), 3000);
+  else if (n.kind === 'lost') { const v = villageDef(n.o.id); openPanel(v ? v.name : 'A great tear', `<p class="storyText">${v && v.lostText || ''}</p><div class="dim">${v && v.now ? `The people who got out are in ${villageDef(v.now).name}.` : ''} The tear is sealed. You can look, but you cannot get in yet.</div>`, [{ label: 'Step back', wide: true }]); }
+  else if (n.kind === 'tunnel') enterWalk(n.o);
+  else if (n.kind === 'wayout') leaveWalk(n.o.end);
   else if (n.kind === 'npc') talkPanel(n.o);
   else if (n.kind === 'prof') profPanel(n.o);
   else if (n.kind === 'inn') innPanel(villageDef(n.o.village));
@@ -1766,25 +1790,30 @@ const feelLine = v => D.characters.map(c => `${MOOD_WORD[moodOf(v, c.side)]} ${c
 const priceFor = (v, price) => Math.max(1, Math.round(price * ({ like: WD().rules.likePrice, hate: WD().rules.hatePrice }[moodOf(v)] || 1)));
 const spiritName = side => (D.characters.find(c => c.side === side) || {}).name || side;
 // Sets up the world map: each part takes its biome's look, and its biome's bad guys wander in.
+let ztCache = null;
 function worldSetup() {
-  const m = scene.map, bio = id => WD().biomes.find(b => b.id === id);
-  scene.zt = scene.tiles.map((r, y) => r.map((_, x) => { const z = (m.zones || []).find(z => x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1); return z ? (bio(z.biome) || {}).theme || '' : ''; }));
-  const taken = new Set(scene.objs.map(o => o.tx + ',' + o.ty)), inV = (x, y) => (m.villages || []).some(v => x >= v.x0 - 2 && x <= v.x1 + 2 && y >= v.y0 - 2 && y <= v.y1 + 2);
-  for (const z of m.zones || []) {
-    const b = bio(z.biome); if (!b) continue;
+  const m = scene.map, theme = {}; for (const b of WD().biomes) theme[b.id] = b.theme || '';
+  if (!ztCache || ztCache.m !== m) { const open = {}; ztCache = { m, open, zt: m.tiles.map((r, y) => [...r].map((ch, x) => { const l = landAt(x, y, m); if (l && (ch === '.' || ch === ',' || ch === '"')) (open[l] = open[l] || []).push([x, y]); return l == null ? '' : l === 'king' ? 'rift' : theme[l] || ''; })) }; }
+  scene.zt = ztCache.zt;
+  const taken = new Set(scene.objs.map(o => o.tx + ',' + o.ty)), QUIET = { npc: 5, camp: 6, myth: 7, chime: 4, game: 7, entrance: 4, tunnel: 5, gate: 6, gong: 5, lamp: 5, stone: 5, wgate: 9, lost: 5, barrier: 4 }, calm = new Map();
+  const inV = (x, y) => (m.villages || []).some(v => x >= v.x0 - 3 && x <= v.x1 + 3 && y >= v.y0 - 3 && y <= v.y1 + 3);
+  for (const o of scene.objs) { const r = QUIET[o.type]; if (r) for (let y = o.ty - r; y <= o.ty + r; y++) for (let x = o.tx - r; x <= o.tx + r; x++) calm.set(x + ',' + y, 1); }
+  for (const b of WD().biomes) {
+    const land = ztCache.open[b.id]; if (!land) continue;
     const kinds = [...b.own, ...WD().common].filter(k => D.enemies[k] && !['drop', 'hop', 'geyser'].includes(D.enemies[k].act) && !D.enemies[k].hangs);
-    const sure = kinds.filter(k => b.own.includes(k)); // one of each of the biome's own first, then a random mix
-    let n = kinds.length ? b.spawns || 0 : 0, tries = 500;
+    const sure = kinds.filter(k => b.own.includes(k)); // one of each of the land's own first, then a random mix
+    let n = kinds.length ? Math.round((b.spawns || 0) * land.length / 1000) : 0, tries = n * 12;
     while (n > 0 && tries-- > 0) {
-      const x = z.x0 + Math.floor(Math.random() * (z.x1 - z.x0 + 1)), y = z.y0 + Math.floor(Math.random() * (z.y1 - z.y0 + 1));
-      if (!'.,'.includes(tileAt(x, y)) || taken.has(x + ',' + y) || inV(x, y)) continue;
-      taken.add(x + ',' + y); scene.objs.push(makeObj({ type: 'enemy', kind: sure.length ? sure.shift() : pick(kinds), x, y })); n--;
+      const [x, y] = pick(land), key = x + ',' + y; if (taken.has(key) || calm.has(key) || inV(x, y)) continue;
+      taken.add(key); scene.objs.push(makeObj({ type: 'enemy', kind: sure.length ? sure.shift() : pick(kinds), x, y })); n--;
     }
   }
+  scene.all = scene.objs.slice(); scene.allSet = new Set(scene.all); worldNear(true);
 }
 function enterWorld(tx, ty, quiet) {
   enterMap('world', true); const p = scene.player;
   if (tx != null) { p.x = (tx + 0.5) * TILE; p.y = (ty + 0.85) * TILE; scene.bx = p.x - 12; scene.by = p.y; }
+  worldNear(true); if (w3().grew) { w3().grew = false; persist(); setTimeout(() => toast('The world has grown. You keep all you have earned, but the portal stones have moved.', 5200), 1900); }
   for (const o of scene.objs) if (o.type === 'enemy' && Math.hypot(o.px - p.x, o.py - p.y) < 7 * TILE) o.gone = true; // nothing waits right where you arrive
   save.ret = null; persist();
 }
@@ -1809,7 +1838,8 @@ function worldTick() {
   const p = scene.player, tx = Math.floor(p.x / TILE), ty = Math.floor((p.y - 4) / TILE);
   const vz = (scene.map.villages || []).find(v => tx >= v.x0 && tx <= v.x1 && ty >= v.y0 && ty <= v.y1), id = vz ? vz.id : null;
   if (id !== scene.vil) { scene.vil = id; updateHud(); const v = id && villageDef(id); if (v) toast(`${v.name}: ${feelLine(v)}.`, 3600); }
-  const z = (scene.map.zones || []).find(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1), b = z && WD().biomes.find(q => q.id === z.biome);
+  if (tx >> 2 !== scene.seeX || ty >> 2 !== scene.seeY) { scene.seeX = tx >> 2; scene.seeY = ty >> 2; seeAround(tx, ty); }
+  const land = landAt(tx, ty), b = land && WD().biomes.find(q => q.id === land);
   if (b && b.id !== scene.bio) { toast(b.name, 2200); scene.bio = b.id; placeProf(b.id); scene.vx = scene.vy = 0; if (WEATHER_TIP[b.weather]) tipOnce('wx_' + b.weather, WEATHER_TIP[b.weather]); }
 }
 const besideObj = o => { for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) { const x = o.x + dx, y = o.y + dy, ch = (D.maps.world.tiles[y] || '')[x]; if ('.,='.includes(ch) && !D.maps.world.objects.some(q => q.x === x && q.y === y && SOLID_OBJ.includes(q.type))) return { x, y }; } return { x: o.x, y: o.y + 1 }; };
@@ -1848,22 +1878,24 @@ function questReady(q) {
   const st = questState(q.id); if (!st || st.state !== 'active') return false;
   if (q.kind === 'defeat') return st.n >= q.n;
   if (q.kind === 'bring') return (save.bag[q.target] || 0) >= (q.n || 1);
-  if (q.kind === 'finish') return !!st.ok;
+  if (q.kind === 'finish' || q.kind === 'seek') return !!st.ok;
   if (q.kind === 'raise') return save.creatures.some(c => c.stage === 'adult' && (c.form || '').split('_')[1] === q.target);
-  return q.kind === 'deliver';
+  return q.kind === 'deliver' || q.kind === 'carry';
 }
 function questProgress(q) {
   const st = questState(q.id) || {}, it = itemById(q.target), tv = q.toVillage && villageDef(q.toVillage), tp = personDef(tv, q.to);
   if (q.kind === 'defeat') return `${Math.min(st.n || 0, q.n)} of ${q.n} ${(D.enemies[q.target] || {}).name || ''}s beaten`;
   if (q.kind === 'bring') return `${Math.min(save.bag[q.target] || 0, q.n || 1)} of ${q.n || 1} ${it ? it.name : ''} in your Bag`;
+  if (q.kind === 'seek') return st.ok ? 'You found it. Go and tell them.' : 'Still looking';
+  if (q.kind === 'carry') return `Take it to ${(travelerDef(q.to) || {}).name || 'them'}`;
   if (q.kind === 'finish') return st.ok ? 'Done. Go and tell them.' : 'Not finished yet';
   if (q.kind === 'raise') return questReady(q) ? 'You have one. Go and tell them.' : `No full-grown ${CR.TYPE_NAMES[q.target] || q.target} creature yet`;
-  if (q.kind === 'deliver') return `Take it to ${tp ? tp.name : 'them'} in ${tv ? tv.name : 'the other village'}`;
+  if (q.kind === 'deliver') return `Take it to ${tp ? tp.name : 'them'} in ${tv ? townNow(tv) : 'the other village'}`;
   return '';
 }
 function questKill(kind) {
   if (!D.world) return;
-  for (const q of allQuests()) { const st = questState(q.id); if (q.kind !== 'defeat' || q.target !== kind || !st || st.state !== 'active' || st.n >= q.n || (q.spirit && q.spirit !== curChar().side)) continue; st.n++; if (st.n >= q.n) { const v = villageDef(q.village), g = personDef(v, q.giver); setTimeout(() => toast(v ? `Quest ready: ${q.name}. Go back to ${g ? g.name : 'the giver'} in ${v.name}.` : `Quest ready: ${q.name}. ${prof().name} is waiting in your garden.`, 3600), 1700); } persist(); }
+  for (const q of allQuests()) { const st = questState(q.id); if (q.kind !== 'defeat' || q.target !== kind || !st || st.state !== 'active' || st.n >= q.n || (q.spirit && q.spirit !== curChar().side)) continue; st.n++; if (st.n >= q.n) { const v = villageDef(q.village), g = personDef(v, q.giver); setTimeout(() => toast(v ? `Quest ready: ${q.name}. Go back to ${g ? g.name : 'the giver'} in ${townNow(v)}.` : `Quest ready: ${q.name}. ${q.traveler ? `Go back to ${(travelerDef(q.traveler) || {}).name}` : `${prof().name} is waiting in your garden`}.`, 3600), 1700); } persist(); }
 }
 function questFinish(advId) { if (!D.world) return; for (const q of allQuests()) { const st = questState(q.id); if (q.kind === 'finish' && q.target === advId && st && st.state === 'active') st.ok = true; } }
 function finishQuest(q) {
@@ -1882,10 +1914,11 @@ function finishQuest(q) {
 function offerQuest(q, v, o) {
   const av = q.anger && villageDef(q.anger.village);
   openPanel(q.name, `${q.text}<div style="margin-top:4px"><b>Reward: ${rewardText(q)}</b>, and ${v.name} will think better of ${curChar().name}.</div>${av ? `<div style="margin-top:4px"><b>Careful:</b> finishing this will anger ${av.name} (${signed(-q.anger.amount)} for both spirits).</div>` : ''}${q.please && villageDef(q.please.village) ? `<div style="margin-top:4px">${villageDef(q.please.village).name} will think better of you too (${signed(q.please.amount)} for both spirits).</div>` : ''}`, [
-    { label: 'Accept', fn: () => { save.quests[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Quests button shows what to do.`, 3200); } },
+    { label: 'Accept', fn: () => { save.quests[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Map button shows what to do.`, 3200); } },
     { label: 'Not now', fn: () => talkPanel(o) }]);
 }
 function talkPanel(o) {
+  if (o.traveler) return travelerPanel(o);
   const v = villageDef(o.village), pr = personDef(v, o.person); if (!pr) return;
   const md = moodOf(v), ch = curChar(), btns = [], shut = md === 'hate' && pr.silent;
   let line = pr.lines[md] || pr.lines.neutral || '…';
@@ -1908,6 +1941,7 @@ function talkPanel(o) {
 }
 // '!' over someone with a quest to give, '?' over someone you can finish one with
 function npcMark(o) {
+  if (o.traveler) return travelerMark(o);
   const v = villageDef(o.village), pr = o.pr; if (!v || !pr || (moodOf(v) === 'hate' && pr.silent)) return '';
   let mark = '';
   for (const q of WD().quests) {
@@ -1917,33 +1951,248 @@ function npcMark(o) {
   }
   return mark;
 }
-function questLog() {
-  const Q = allQuests(), act = Q.filter(q => (questState(q.id) || {}).state === 'active'), done = Q.filter(q => (questState(q.id) || {}).state === 'done');
-  const row = q => { const v = villageDef(q.village), g = personDef(v, q.giver); return `<div style="margin-top:6px"><b>${q.name}</b> · from ${v ? `${g ? g.name : '?'} in ${v.name}` : prof().name}${q.spirit ? ` · ${spiritName(q.spirit)} only` : ''}<div class="dim">${q.text}</div><div>${questReady(q) && q.kind !== 'deliver' ? '<b>Ready.</b> ' : ''}${questProgress(q)}</div></div>`; };
-  const vs = WD().villages.filter(v => (save.stones || {})[v.id] || (save.rep || {})[v.id] || Q.some(q => q.village === v.id && questState(q.id)));
-  openPanel('Quests', (act.length ? act.map(row).join('') : 'No quests yet. People in villages give them: look for a <b>!</b> over a hooded head.') +
-    (done.length ? `<div class="dim" style="margin-top:8px">Done: ${done.map(q => q.name).join(', ')}</div>` : '') +
-    (vs.length ? `<div class="dim" style="margin-top:8px">${vs.map(v => `${v.name} ${feelLine(v)}`).join('<br>')}</div>` : '') +
-    '<canvas id="wmap" style="width:100%;margin-top:8px;border-radius:6px;image-rendering:pixelated"></canvas><div class="dim">The world. White dot: you. Blue: portal stones you have touched. Purple: adventure doors. Gold: villages.</div>', [{ label: 'Close' }]);
-  drawWorldMap($('wmap'));
+// ---------- the trails: camps, discoveries, travelers, treasure, chime stones, games, mythical creatures, side-on roads ----------
+// What stands where is in maps.json. What people say, and what every find is called, is in world.json (Studio: Trails tab).
+const w3 = () => save.w3 || (save.w3 = {});
+const w3got = kind => w3()[kind] || (w3()[kind] = {});
+const travelerDef = id => (WD().travelers || []).find(q => q.id === id);
+const findDef = id => (WD().finds || []).find(q => q.id === id), mythDef = id => (WD().myths || []).find(q => q.id === id);
+const trailQuests = () => WD().trailQuests || [], TL = k => (WD().trailLines || {})[k] || '';
+const landName = id => (WD().biomes.find(b => b.id === id) || {}).name || '';
+// Which land a tile belongs to. The world map has one letter for every 2 by 2 tiles.
+function landAt(tx, ty, m = D.maps.world) { const r = (m.zoneGrid || [])[ty >> 1]; return r ? m.zoneKey[r[tx >> 1]] || null : ((m.zones || []).find(z => tx >= z.x0 && tx <= z.x1 && ty >= z.y0 && ty <= z.y1) || {}).biome || null; }
+// The world grew: old saves keep everything they earned, but the portal stones moved, so those are found again.
+function growSave(s) { if (s.w3) return; const old = Object.keys(s.stones || {}).length || s.ret; s.w3 = {}; if (old) { s.stones = {}; s.ret = null; s.w3.grew = true; } }
+// The world holds far more than a phone could move at once, so only things near you are awake.
+function worldNear(force) {
+  if (!scene.all) return; const p = scene.player, tx = p.x / TILE, ty = p.y / TILE, c = scene.nearAt;
+  if (!force && c && Math.abs(tx - c.x) < 3 && Math.abs(ty - c.y) < 3) return;
+  for (const o of scene.objs) if (!scene.allSet.has(o)) { scene.allSet.add(o); scene.all.push(o); }
+  scene.all = scene.all.filter(o => !o.gone || (scene.allSet.delete(o), false)); scene.nearAt = { x: tx, y: ty };
+  scene.objs = scene.all.filter(o => Math.abs(o.px / TILE - tx) < 31 && o.py / TILE - ty > -33 && o.py / TILE - ty < 17);
 }
-function drawWorldMap(cv) {
-  const m = D.maps.world; if (!cv || !m) return; const K = 2, w = m.tiles[0].length, h = m.tiles.length; cv.width = w * K; cv.height = h * K;
-  const g = cv.getContext('2d'), base = { grass: '#7ec46a', path: '#e6d2a0', water: '#5ab0e0', wall: '#6f6f78', tree: '#3f8a4a' };
-  for (const z of m.zones) { const b = WD().biomes.find(q => q.id === z.biome), col = Object.assign({}, base, (D.themes[b && b.theme] || {}).colors);
-    for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) { const ch = m.tiles[y][x]; g.fillStyle = ch === '#' ? col.wall : ch === '~' ? col.water : ch === '=' ? col.path : ch === 'T' ? col.tree : col.grass; g.fillRect(x * K, y * K, K, K); } }
-  const dot = (x, y, c, r = 2) => { g.fillStyle = '#000'; g.fillRect(x * K - r - 1, y * K - r - 1, r * 2 + 3, r * 2 + 3); g.fillStyle = c; g.fillRect(x * K - r, y * K - r, r * 2 + 1, r * 2 + 1); };
-  for (const o of m.objects) { if (o.type === 'stone') dot(o.x, o.y, (save.stones || {})[o.id] ? '#6fe0ff' : '#8a8f9a', 1); else if (o.type === 'entrance') dot(o.x, o.y, '#c77dff', 1); else if (o.type === 'barrier' && !save.best[o.needs]) dot(o.x, o.y, '#d6455a', 1); }
-  for (const v of m.villages || []) dot((v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2, '#ffd84a', 2);
-  if (scene && scene.map === m) dot(scene.player.x / TILE, scene.player.y / TILE, '#ffffff', 2);
+// The parts of the map you have seen: one mark for every 8 by 8 tiles.
+const FOG = 8;
+function seeAround(tx, ty) {
+  const m = D.maps.world, w = Math.ceil(m.tiles[0].length / FOG), h = Math.ceil(m.tiles.length / FOG), s = w3(), cx = Math.floor(tx / FOG), cy = Math.floor(ty / FOG);
+  if (!s.fog || s.fog.length !== w * h) s.fog = '0'.repeat(w * h); let f = null;
+  for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) if (x >= 0 && y >= 0 && x < w && y < h && s.fog[y * w + x] === '0') { f = f || s.fog.split(''); f[y * w + x] = '1'; }
+  if (f) { s.fog = f.join(''); persist(); }
 }
+const seenAt = (tx, ty) => { const s = w3(), w = Math.ceil(D.maps.world.tiles[0].length / FOG); return !!s.fog && s.fog[Math.floor(ty / FOG) * w + Math.floor(tx / FOG)] === '1'; };
+// Marks a "find this" quest as ready, and says so.
+function questSeek(id) {
+  w3got('seen')[id] = 1;
+  for (const q of trailQuests()) { const st = questState(q.id); if (q.kind === 'seek' && q.target === id && st && st.state === 'active' && !st.ok) { st.ok = true; const g = travelerDef(q.traveler); setTimeout(() => toast(`Quest ready: ${q.name}. Go back to ${g ? g.name : 'them'}.`, 3400), 1500); } }
+  persist();
+}
+function trailGift(g) { // gives what a dig, a chest or a creature leaves, and says what it was
+  const out = [];
+  if (g.coins) { addCoins(g.coins); out.push(`● ${g.coins}`); }
+  if (g.shard) { gear().shards += g.shard; out.push(g.shard > 1 ? `${g.shard} Rift Shards` : 'a Rift Shard'); }
+  if (g.item && itemById(g.item)) { save.bag[g.item] = (save.bag[g.item] || 0) + (g.count || 1); out.push(itemById(g.item).name + (g.count > 1 ? ` ×${g.count}` : '')); }
+  if (g.boost && boostDef(g.boost)) { let n = 0; for (let i = 0; i < (g.count || 1); i++) if (addBoost(g.boost)) n++; if (n) out.push(boostDef(g.boost).name + (n > 1 ? ` ×${n}` : '')); else { addCoins(15); out.push('● 15'); } }
+  persist(); updateHud(); return out.join(' and ') || 'nothing much';
+}
+const CAMP_WAIT = 180;
+const campCold = o => (save.clock || 0) - (w3got('camps')[o.id] ?? -1e9) < CAMP_WAIT;
+function campRest(o) {
+  const cold = campCold(o), s = w3(); s.camp = { x: o.tx, y: o.ty + 1 };
+  if (!cold && scene.hps.some(h => h < scene.maxHearts)) { w3got('camps')[o.id] = save.clock || 0; scene.hps = scene.hps.map(() => scene.maxHearts); burst(o.px, o.py, '#ff5470', 14, 'heart'); chime([392, 523, 659]); updateHud(); }
+  else beep(330, 0.1, 'triangle', 0.04);
+  persist(); toast(TL(cold ? 'campCold' : 'camp'), 3800);
+}
+// Out of hearts on the trails: wake beside the last fire you sat at.
+function wakeAtCamp() { if (!D.maps.world) return false; const c = w3().camp || D.maps.world.start; enterWorld(c.x, c.y, true); toast(w3().camp ? 'Your spirit faded, and woke beside the fire.' : 'Your spirit faded, and woke by the garden gate.', 3600); return true; }
+function findPanel(o) {
+  const d = findDef(o.id); if (!d) return; const got = w3got('finds'), first = !got[d.id]; got[d.id] = 1; let gift = '';
+  if (first) { gift = trailGift({ coins: 10 }); chime([523, 659, 880]); questSeek(d.id); }
+  openPanel(d.name, `<p class="storyText">${d.text}</p><div class="dim">${first ? `New in your Journal: ${Object.keys(got).length} of ${WD().finds.length} discoveries. ${gift}` : 'It is in your Journal.'}</div>`, [{ label: 'Walk on', wide: true }]);
+}
+function digUp(o) { const g = w3got('digs'); if (g[o.id]) return; g[o.id] = 1; o.gone = true; burst(o.px, o.py, '#b98a5a', 14); chime([392, 587, 784]); toast(`You dig up ${trailGift(o)}!`, 2600); }
+function openCache(o) {
+  const g = w3got('caches'); if (g[o.id]) return toast('The chest is empty now.', 1600);
+  if (o.lock && !w3got('tunes')[o.lock]) return toast('No keyhole, and it hums. The four stones beside it hum too.', 3000);
+  g[o.id] = 1; burst(o.px, o.py, '#ffd84a', 18); chime([523, 659, 784, 1047]); toast(`Inside the chest: ${trailGift(o)}!`, 3000);
+}
+// ----- chime stones: they play a tune, you play it back -----
+const TONES = [392, 523, 659, 880];
+function ringStone(o) { o.lit = 1; beep(TONES[o.n % 4], 0.32, 'triangle', 0.07); }
+function touchChime(o) {
+  const all = scene.objs.filter(q => q.type === 'chime' && q.set === o.set); if (w3got('tunes')[o.set]) return ringStone(o);
+  let T = scene.tune; if (!T || T.set !== o.set) { const seq = [0, 1, 2, 3].sort(() => Math.random() - 0.5); seq.push(Math.floor(Math.random() * 4)); if (seq[4] === seq[3]) seq[4] = (seq[4] + 1) % 4; scene.tune = { set: o.set, seq, i: 0, t: 0.5, play: true, all }; toast('The stones hum a tune. Listen, then touch them in the same order.', 3400); return; }
+  if (T.play) return; ringStone(o);
+  if (o.n === T.seq[T.i]) { if (++T.i >= T.seq.length) { w3got('tunes')[o.set] = 1; scene.tune = null; persist(); setTimeout(() => chime([523, 659, 784, 1047, 1319]), 350); for (const q of all) q.lit = 1; toast('The tune is whole. The chest clicks open.', 3000); } }
+  else { setTimeout(() => beep(130, 0.3, 'sawtooth', 0.04), 200); T.i = 0; T.t = 1.1; T.play = true; toast('Not quite. Listen again.', 1800); }
+}
+// ----- games beside the road -----
+function gamePanel(kind, id, o) {
+  const G = (WD().games || {})[kind]; if (!G) return; const best = w3got('games')[id];
+  openPanel(G.name, `${G.how}<div class="dim">${best ? `Your best: ${kind === 'cups' || kind === 'fish' ? `won ${best.n} time${best.n > 1 ? 's' : ''}` : best.t.toFixed(1) + ' seconds'}. Winning again pays a little.` : 'The first win pays ● 25 and a Rift Shard.'}</div>`, [
+    { label: 'Play', wide: true, fn: () => { closePanel(); if (kind === 'cups') cupsGame(id); else if (kind === 'fish') fishGame(id); else startRun(kind, id, o); } }, { label: 'Not now', wide: true }]);
+}
+function gameWon(id, t) {
+  const g = w3got('games'), b = g[id], first = !b; g[id] = { n: (b ? b.n : 0) + 1, t: b ? Math.min(b.t, t || 0) : t || 0 }; const got = trailGift(first ? { coins: 25, shard: 1 } : { coins: 8 }); questSeek(id); chime([523, 659, 784, 1047]);
+  toast(`${t ? `${t.toFixed(1)} seconds${b && t < b.t ? ', a new best' : ''}! ` : 'You win! '}You get ${got}.`, 3400);
+}
+function startRun(kind, id, o) {
+  const G = WD().games[kind], g = { kind, id, t: 0, x: o.px, y: o.py, next: 0 };
+  if (kind === 'wisps') { g.list = []; for (let n = 0; n < G.count; n++) for (let k = 0; k < 40; k++) { const a = Math.random() * 6.283, d = 45 + Math.random() * 85, x = o.px + Math.cos(a) * d, y = o.py + Math.sin(a) * d; if (hitAt(x, y + 6, false)) continue; const q = makeObj({ type: 'gwisp', x: 0, y: 0, n }); q.px = x; q.py = y; g.list.push(q); scene.objs.push(q); break; } g.limit = G.time; g.need = g.list.length; }
+  else { g.list = scene.objs.filter(q => q.type === 'flag' && q.set === id).sort((a, b) => a.n - b.n); let len = 0, a = scene.player; for (const q of [...g.list, ...g.list.slice(0, 1)]) { len += Math.hypot(q.px - (a.px ?? a.x), q.py - (a.py ?? a.y)); a = q; } g.need = g.list.length; g.limit = len / 74 * 1.45 * (G.time || 1) + 2; }
+  if (!g.need) return; for (const e of scene.objs) if (e.type === 'enemy' && Math.hypot(e.px - o.px, e.py - o.py) < 220) e.gone = true; scene.game = g; toast('Go!', 900); chime([659, 880]);
+}
+function gameTick(dt) {
+  const g = scene.game, p = scene.player; if (!g) return; g.t += dt; const q = g.list[g.next];
+  const over = () => { for (const o of g.list) if (o.type === 'gwisp') o.gone = true; scene.game = null; };
+  if (g.kind === 'wisps') { for (const o of g.list) { if (o.gone) continue; const dx = o.px - p.x, dy = o.py - p.y + 6, d = Math.hypot(dx, dy) || 1, sp = d < 62 ? 46 : 10; const nx = o.px + (dx / d * sp + Math.sin(g.t * 2 + o.n) * 16) * dt, ny = o.py + (dy / d * sp + Math.cos(g.t * 1.7 + o.n) * 16) * dt; if (!hitAt(nx, ny + 6, false) && Math.hypot(nx - g.x, ny - g.y) < 165) { o.px = nx; o.py = ny; } if (d < 15) { o.gone = true; g.next++; beep(700 + g.next * 70, 0.09, 'triangle', 0.06); burst(o.px, o.py, '#8fe6ff', 9); } } }
+  else if (q && Math.hypot(q.px - p.x, q.py - p.y + 4) < 17) { g.next++; beep(600 + g.next * 70, 0.09, 'triangle', 0.06); burst(q.px, q.py - 8, '#ffe14a', 8); }
+  if (g.next >= g.need) { over(); gameWon(g.id, g.t); }
+  else if (g.t > g.limit) { over(); beep(160, 0.3, 'sawtooth', 0.04); toast('Out of time. The sign is still there if you want another go.', 2800); }
+  else if (Math.hypot(g.x - p.x, g.y - p.y) > 330) { over(); toast('You left the game behind.', 1600); }
+}
+function gameCanvas(w, h) { const k = document.createElement('canvas'); k.width = w * 2; k.height = h * 2; k.className = 'storyPic'; k.style.maxWidth = `min(${w}px, 78vh)`; const g = k.getContext('2d'); g.scale(2, 2); return [k, g]; }
+function cupsGame(id, round = 0) {
+  const rounds = (WD().games.cups || {}).rounds || 3, [k, g] = gameCanvas(360, 120), body = document.createElement('div'), say = document.createElement('div'); say.className = 'storyText'; body.append(k, say); say.textContent = `Round ${round + 1} of ${rounds}. Watch the coin.`;
+  const pos = [0, 1, 2]; let coin = Math.floor(Math.random() * 3), t0 = performance.now(), sw = [], shown = false, phase = 'show', pickd = -1; const N = 4 + round * 2, each = 560 - round * 130; { let a = -1; for (let i = 0; i < N; i++) { let q; do q = Math.floor(Math.random() * 3); while (q === a); a = q; sw.push([[0, 1], [1, 2], [0, 2]][q]); } }
+  const X = s => 70 + s * 110, cup = (x, y) => { g.beginPath(); g.moveTo(x - 27, y); g.lineTo(x - 19, y - 48); g.lineTo(x + 19, y - 48); g.lineTo(x + 27, y); g.closePath(); g.fillStyle = '#c0702a'; g.fill(); g.strokeStyle = '#2b2018'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = '#ffd84a'; g.fillRect(x - 24.5, y - 14, 49, 5); };
+  let done = 0; const choose = s => { if (phase !== 'pick') return; phase = 'end'; pickd = s; const ok = pos[coin] === s; beep(ok ? 880 : 150, 0.2, ok ? 'triangle' : 'sawtooth', 0.06); setTimeout(() => { if (wrap.hidden || !k.isConnected) return; closePanel(); if (!ok) return toast('The coin was somewhere else. Ask to play again.', 2600); if (round + 1 < rounds) cupsGame(id, round + 1); else gameWon(id); }, 1100); };
+  const paint = () => {
+    if (!k.isConnected || wrap.hidden) return; const t = performance.now() - t0; g.fillStyle = '#5a3d28'; g.fillRect(0, 0, 360, 120); g.fillStyle = '#7a5434'; g.fillRect(0, 84, 360, 36); const at = pos.map(X), lift = pos.map(() => 0);
+    if (phase === 'show') { lift[coin] = Math.max(0, Math.sin(Math.min(1, t / 1200) * Math.PI)) * 34; if (t > 1300) { phase = 'mix'; t0 = performance.now(); } }
+    else if (phase === 'mix') { const i = Math.floor(t / each), f = (t % each) / each; while (done < Math.min(i, N)) { const [a, b] = sw[done++], p = pos.indexOf(a), q = pos.indexOf(b); pos[p] = b; pos[q] = a; } pos.forEach((s, j) => { at[j] = X(s); }); if (i >= N) { phase = 'pick'; say.textContent = 'Where is the coin?'; for (const b of btns.querySelectorAll('button')) b.disabled = false; } else { const [a, b] = sw[i], e = f * f * (3 - 2 * f), p = pos.indexOf(a), q = pos.indexOf(b); at[p] = X(a) + (X(b) - X(a)) * e; at[q] = X(b) + (X(a) - X(b)) * e; } }
+    else { pos.forEach((s, j) => { at[j] = X(s); }); if (phase === 'end') pos.forEach((s, j) => { if (s === pickd || j === coin) lift[j] = 30; }); }
+    if (lift[coin] > 3) { g.beginPath(); g.ellipse(at[coin], 97, 11, 6, 0, 0, 6.283); g.fillStyle = '#ffd84a'; g.fill(); g.strokeStyle = '#2b2018'; g.lineWidth = 2; g.stroke(); }
+    at.forEach((x, j) => cup(x, 104 - lift[j] - (phase === 'mix' && Math.abs(x - X(pos[j])) > 1 ? 4 : 0))); requestAnimationFrame(paint);
+  };
+  openPanel('The three cups', body, ['Left', 'Middle', 'Right'].map((label, s) => ({ label, disabled: true, fn: () => choose(s) }))); const btns = $('panel'); btns.querySelector('.btns')?.classList.add('three'); paint();
+}
+function fishGame(id) {
+  const need = (WD().games.fish || {}).need || 3, [k, g] = gameCanvas(360, 116), body = document.createElement('div'), say = document.createElement('div'); say.className = 'storyText'; say.textContent = 'Pull when the marker is in the pale part.'; body.append(k, say);
+  let hit = 0, miss = 0, x = 0, w = 0.24, c = 0.5, last = performance.now(), ph = 0, end = false, fl = 0; const move = () => { c = 0.2 + Math.random() * 0.6; w = 0.25 - hit * 0.045; }; move();
+  const pull = () => { if (end) return; const ok = Math.abs(x - c) < w / 2; fl = ok ? 1 : -1; if (ok) hit++; else miss++; beep(ok ? 660 + hit * 110 : 170, 0.12, ok ? 'triangle' : 'sawtooth', 0.06); say.textContent = ok ? ['A bite!', 'It is pulling back!', 'Got it!'][Math.min(hit - 1, 2)] : ['Too soon. Try again.', 'It nearly slipped away.', 'It got away.'][Math.min(miss - 1, 2)]; move(); if (hit >= need || miss >= 3) { end = true; setTimeout(() => { if (wrap.hidden || !k.isConnected) return; closePanel(); if (hit >= need) gameWon(id); else toast('It got away. There are more in there.', 2200); }, 900); } };
+  const paint = () => {
+    if (!k.isConnected || wrap.hidden) return; const n = performance.now(), dt = Math.min(0.05, (n - last) / 1000); last = n; if (!end) ph += dt * (2 + hit * 0.55); x = 0.5 + 0.5 * Math.sin(ph); fl *= 0.93;
+    g.fillStyle = '#8fd0ee'; g.fillRect(0, 0, 360, 34); g.fillStyle = '#2f7fae'; g.fillRect(0, 34, 360, 82); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(30 + i * 62 + Math.sin(n / 600 + i) * 6, 36, 11, 3.4, 6); g.stroke(); }
+    const fx = 180 + Math.sin(n / 500) * (46 - hit * 13), fy = 66 - hit * 9; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(180, 0); g.lineTo(180, 34); g.lineTo(fx + 15, fy); g.stroke(); g.fillStyle = '#173d5c'; g.beginPath(); g.ellipse(fx, fy, 17, 7, 0, 0, 6.283); g.fill(); g.beginPath(); g.moveTo(fx - 14, fy); g.lineTo(fx - 27, fy - 8 + Math.sin(n / 90) * 2); g.lineTo(fx - 27, fy + 8); g.fill(); g.fillStyle = '#e04a3a'; g.beginPath(); g.arc(180, 34, 5, 0, 6.283); g.fill();
+    g.fillStyle = '#14283a'; g.beginPath(); g.roundRect(20, 88, 320, 18, 9); g.fill(); g.fillStyle = fl > 0.1 ? '#b8ffb0' : '#eaf6d0'; g.beginPath(); g.roundRect(20 + (c - w / 2) * 320, 88, w * 320, 18, 6); g.fill(); g.fillStyle = fl < -0.1 ? '#ff5470' : '#ffb52e'; g.strokeStyle = '#2b2018'; g.lineWidth = 2; g.beginPath(); g.roundRect(20 + x * 320 - 4, 83, 8, 28, 3); g.fill(); g.stroke();
+    for (let i = 0; i < need; i++) { g.fillStyle = i < hit ? '#ffd84a' : 'rgba(0,0,0,0.3)'; g.beginPath(); g.arc(320 - i * 16, 14, 5.5, 0, 6.283); g.fill(); } for (let i = 0; i < miss; i++) { g.strokeStyle = '#c0303a'; g.lineWidth = 3; g.beginPath(); g.moveTo(18 + i * 16, 9); g.lineTo(27 + i * 16, 19); g.moveTo(27 + i * 16, 9); g.lineTo(18 + i * 16, 19); g.stroke(); } requestAnimationFrame(paint);
+  };
+  openPanel('Fishing', body, [{ label: 'Pull!', wide: true, fn: pull }, { label: 'Stop fishing', wide: true }]); paint();
+}
+// ----- the mythical creatures: stand still and they come to you -----
+function mythTick(o, dt) {
+  const p = scene.player, d = Math.hypot(o.px - p.x, o.py - p.y), still = !input.x && !input.y && !(scene.cdA > 0) && !(scene.slashT > 0), S = w3got('mythAt'), wait = (save.clock || 0) < (S[o.id] || 0);
+  if (!o.st) o.st = 'away';
+  if (o.st === 'away') { if (wait || d > 128 || scene.enemyNear) { o.t = 0; return; } if (!o.hint) { o.hint = true; toast(TL('watching'), 3000); beep(740, 0.4, 'sine', 0.03); } o.t = still ? (o.t || 0) + dt : 0; if (o.t > 1.8) { o.st = 'come'; o.t = 0; o.a = 0; o.mx = p.x + (o.px > p.x ? 105 : -105); o.my = p.y - 12; o.face = o.mx > p.x ? -1 : 1; chime([523, 784, 1047]); } return; }
+  o.t += dt;
+  if (o.st === 'come') { if (still) { o.sx = p.x; o.sy = p.y; } if (scene.cdA > 0 || scene.slashT > 0 || (!still && Math.hypot(p.x - (o.sx ?? (o.sx = p.x)), p.y - (o.sy ?? (o.sy = p.y))) > 26)) { o.st = 'flee'; o.t = 0; o.sx = o.sy = null; S[o.id] = (save.clock || 0) + 40; o.hint = false; toast(TL('fled'), 3200); return; } o.a = Math.min(1, o.t / 1.3); const gx = p.x - o.face * 40, k = Math.min(1, dt * 0.9); o.mx += (gx - o.mx) * k; if (o.t > 3.4) { o.st = 'bow'; o.t = 0; } }
+  else if (o.st === 'bow') { o.bow = Math.sin(Math.min(1, o.t / 1.6) * Math.PI); if (o.t > 1.7) { o.st = 'leave'; o.t = 0; o.sx = o.sy = null; S[o.id] = (save.clock || 0) + 420; o.hint = false; mythMet(o.id); } }
+  else { o.a = Math.max(0, (o.st === 'flee' ? 1 : 1) - o.t / (o.st === 'flee' ? 0.6 : 2.2)); o.mx -= o.face * (o.st === 'flee' ? 190 : 14) * dt; if (o.a <= 0) { o.st = 'away'; o.t = 0; } }
+}
+function mythMet(id) {
+  const d = mythDef(id), got = w3got('myths'), first = !got[id]; if (!d) return; got[id] = 1;
+  if (!first) { toast(`${d.name} remembers you. ${trailGift({ coins: 10 })}.`, 3000); return; }
+  const gift = trailGift(d.gift || {}); questSeek(id); chime([523, 659, 784, 1047, 1319]);
+  const [k, g] = gameCanvas(300, 130), b = document.createElement('div'), t0 = performance.now(); b.append(k); b.insertAdjacentHTML('beforeend', `<p class="storyText">${d.text}</p><div class="dim">It leaves you ${gift}. Creatures of legend met: ${Object.keys(got).length} of ${WD().myths.length}.</div>`);
+  const paint = () => { if (!k.isConnected || wrap.hidden) return; const gr = g.createLinearGradient(0, 0, 0, 130); gr.addColorStop(0, '#2a2450'); gr.addColorStop(1, darken(d.color, 0.55)); g.fillStyle = gr; g.fillRect(0, 0, 300, 130); drawMythIn(g, d, 150, 118, 1.5, (performance.now() - t0) / 1000); requestAnimationFrame(paint); };
+  openPanel(d.name, b, [{ label: 'Walk on', wide: true }]); paint();
+}
+const drawMythIn = (g, d, x, y, s, t) => { g.save(); g.translate(x, y); g.scale(s, s); drawMyth(g, d.id, 0, 0, t, { def: d }); g.restore(); };
+// ----- roads that go through the rock, and pocket tears -----
+function enterWalk(o) {
+  const m = D.maps[o.to]; if (!m) return; const hps = scene.hps.slice(); enterMap(o.to, true); scene.hps = hps;
+  if (o.end === 'b' && m.startB) { const p = scene.player; p.x = (m.startB.x + 0.5) * TILE; p.y = (m.startB.y + 1) * TILE - 0.01; p.dirX = -1; scene.safe = { x: p.x, y: p.y }; scene.bx = p.x + 12; scene.by = p.y; }
+  updateHud(); toast(m.name, 2200); tipOnce('sideRoad', input.touch ? 'A road seen from the side. The Jump button jumps, and the arch at each end leads out.' : 'A road seen from the side. Up arrow jumps, and the arch at each end leads out.');
+}
+function leaveWalk(end) { const q = (scene.map.ends || {})[end] || w3().camp, hps = scene.hps.slice(); if (!q) { enterMap('garden', true); return; } enterWorld(q.x, q.y, true); scene.hps = hps; updateHud(); }
+// ----- people on the road -----
+function travelerPanel(o) {
+  const pr = travelerDef(o.traveler), ch = curChar(), btns = []; if (!pr) return; w3got('met')[pr.id] = 1;
+  for (const q of trailQuests()) {
+    const st = questState(q.id), done = st && st.state === 'done'; if (done) continue;
+    if (q.kind === 'carry' && q.to === pr.id && st) btns.push({ label: `Hand over: ${q.name}<small>Reward: ${rewardText(q)}</small>`, wide: true, fn: () => finishQuest(q) });
+    if (q.traveler !== pr.id) continue;
+    if (!st) btns.push({ label: `Quest: ${q.name}<small>${q.text} Reward: ${rewardText(q)}.</small>`, wide: true, fn: () => { (save.quests = save.quests || {})[q.id] = { state: 'active', n: 0, ok: q.kind === 'seek' && !!w3got('seen')[q.target] }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Map button shows your quests.`, 3000); } });
+    else if (q.kind !== 'carry') { const ready = questReady(q); btns.push({ label: `${ready ? 'Finish' : 'In progress'}: ${q.name}<small>${questProgress(q)}</small>`, wide: true, disabled: !ready, fn: () => finishQuest(q) }); }
+  }
+  if (pr.game) btns.push({ label: `Play: ${((WD().games || {})[pr.game] || {}).name || 'a game'}`, wide: true, fn: () => { closePanel(); gamePanel(pr.game, pr.game + '_' + pr.id, o); } });
+  btns.push({ label: 'Goodbye' }); persist();
+  openPanel(`${pr.name} the ${pr.job}`, `${(pr.lines || {})[ch.side] || ''}${pr.tip ? `<div class="advice">${pr.tip}</div>` : ''}`, btns);
+}
+function travelerMark(o) {
+  let m = ''; for (const q of trailQuests()) { const st = questState(q.id); if (st && st.state === 'active' && ((q.kind === 'carry' && q.to === o.traveler) || (q.kind !== 'carry' && q.traveler === o.traveler && questReady(q)))) return '?'; if (!st && q.traveler === o.traveler) m = '!'; } return m;
+}
+// ----- locked passes -----
+const lockOpen = o => o.side ? !!w3().short : !!(o.needs && save.best[o.needs]);
+function lockWhy(o) {
+  if (o.look === 'chains') return TL('chains');
+  if (o.side) return `This shortcut is barred from the other side. Walk around to ${landName(o.side)} and you can open it for good.`;
+  const a = D.adventures.find(x => x.id === o.needs), e = a && D.maps.world.objects.find(q => q.type === 'entrance' && q.adv === a.id); let near = '', bd = 1e9;
+  if (e) for (const v of D.maps.world.villages) { const d = Math.hypot((v.x0 + v.x1) / 2 - e.x, (v.y0 + v.y1) / 2 - e.y); if (d < bd) { bd = d; near = (villageDef(v.id) || {}).name; } }
+  return `The pass is shut. It opens when you finish ${a ? a.name : 'the adventure before it'}${near ? `, near ${near}` : ''}.`;
+}
+function touchLock(o) { if (o.side && landAt(Math.floor(scene.player.x / TILE), Math.floor(scene.player.y / TILE)) === o.side) { w3().short = 1; o.gone = true; persist(); burst(o.px, o.py, '#c9a070', 20); chime([330, 440, 659]); toast('You lift the bar. The shortcut home stays open now.', 3400); } else toast(lockWhy(o), 3800); }
+// ----- the Map, Quests and Journal panel -----
+let logTab = 'map', mapPic = null;
+function mapBase(m) {
+  if (mapPic && mapPic.m === m) return mapPic.k; const k = document.createElement('canvas'), w = m.tiles[0].length, h = m.tiles.length; k.width = w; k.height = h; const g = k.getContext('2d'), base = { grass: '#7ec46a', path: '#e6d2a0', water: '#5ab0e0', wall: '#6f6f78', tree: '#3f8a4a' }, cols = {};
+  for (const b of WD().biomes) cols[b.id] = Object.assign({}, base, (D.themes[b.theme] || {}).colors);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = cols[landAt(x, y, m)], ch = m.tiles[y][x]; g.fillStyle = !c ? '#3a2850' : ch === '#' ? darken(mixTo(c.wall, c.grass), 0.12) : ch === '~' ? c.water : ch === '=' ? '#f6e6b8' : ch === 'T' ? c.tree : ch === '"' ? darken(c.grass, 0.12) : c.grass; g.fillRect(x, y, 1, 1); }
+  mapPic = { m, k }; return k;
+}
+const mixTo = (a, b) => { const p = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), q = p(b); return '#' + p(a).map((v, i) => Math.round(v * 0.55 + q[i] * 0.45).toString(16).padStart(2, '0')).join(''); };
+function drawWorldMap(cv, all) {
+  const m = D.maps.world; if (!cv || !m) return; const K = 4, w = m.tiles[0].length, h = m.tiles.length; cv.width = w * K; cv.height = h * K;
+  const g = cv.getContext('2d'), see = (x, y) => all || seenAt(x, y); g.fillStyle = '#e8d8b0'; g.fillRect(0, 0, w * K, h * K);
+  g.strokeStyle = 'rgba(120,90,50,0.16)'; g.lineWidth = 2; for (let i = 0; i < 60; i++) { const x = (i * 337) % (w * K), y = (i * 211) % (h * K); g.beginPath(); g.arc(x, y, 10 + i % 5 * 5, 3.5, 5.9); g.stroke(); }
+  g.imageSmoothingEnabled = false; const base = mapBase(m); for (let y = 0; y < h; y += FOG) for (let x = 0; x < w; x += FOG) if (see(x, y)) g.drawImage(base, x, y, FOG, FOG, x * K, y * K, FOG * K, FOG * K);
+  const ring = (x, y, r, c, o = '#241a2a') => { g.beginPath(); g.arc((x + 0.5) * K, (y + 0.5) * K, r, 0, 6.283); g.fillStyle = c; g.fill(); g.lineWidth = 3; g.strokeStyle = o; g.stroke(); };
+  const txt = (t, x, y, s, c = '#fff') => { g.font = `800 ${s}px ui-rounded, system-ui, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = s * 0.28; g.strokeStyle = '#241a2a'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };
+  if (m.castle) { const X = m.castle.x * K, Y = m.castle.y * K; for (const q of m.captains || []) { g.setLineDash([14, 9]); g.lineWidth = 6; g.strokeStyle = 'rgba(45,28,70,0.75)'; g.beginPath(); g.moveTo(X, Y); g.lineTo(q.x * K, q.y * K); g.stroke(); g.setLineDash([]); } g.save(); g.translate(X, Y + 30); drawCastle(g, 0, 0, 3.1, 1); g.restore(); txt('The castle', X, Y + 66, 30, '#ffe9a0'); }
+  for (const o of m.objects) {
+    if (!see(o.x, o.y)) continue; const X = (o.x + 0.5) * K, Y = (o.y + 0.5) * K;
+    if (o.type === 'stone') ring(o.x, o.y, 9, (save.stones || {})[o.id] ? '#6fe0ff' : '#9a9fae');
+    else if (o.type === 'entrance') { const b = save.best[o.adv]; ring(o.x, o.y, 11, b ? AWARD_COLORS[(b.rank || '').toLowerCase()] || '#ffffff' : '#a64dff', b ? '#241a2a' : '#fff'); }
+    else if (o.type === 'crack') ring(o.x, o.y, 6, '#d9c2f0', '#7b3fd0');
+    else if (o.type === 'tunnel' && o.look !== 'rip') ring(o.x, o.y, 9, '#2a2230', '#ffd76a');
+    else if (o.type === 'camp') { g.beginPath(); g.moveTo(X, Y - 15); g.quadraticCurveTo(X + 13, Y, X, Y + 9); g.quadraticCurveTo(X - 13, Y, X, Y - 15); g.fillStyle = '#ff8a2a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#241a2a'; g.stroke(); }
+    else if (o.type === 'find' && w3got('finds')[o.id]) ring(o.x, o.y, 7, '#ffe14a');
+    else if (o.type === 'npc' && o.traveler) { const mk = w3got('met')[o.traveler] ? travelerMark(o) : ''; if (mk) txt(mk, X, Y + 10, 34, mk === '?' ? '#8fe6ff' : '#ffd84a'); }
+    else if (o.type === 'lost') { g.beginPath(); g.ellipse(X, Y, 15, 30, 0, 0, 6.283); g.fillStyle = '#5a2090'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#d9a2ff'; g.stroke(); txt((villageDef(o.id) || {}).name || '', X, Y + 62, 27, '#e8ccff'); }
+  }
+  for (const o of m.objects) if (o.type === 'barrier' && !lockOpen(o) && see(o.x, o.y)) { const X = (o.x + 0.5) * K, Y = (o.y + 0.5) * K; g.beginPath(); g.arc(X, Y - 13, 9, 3.14, 0); g.lineWidth = 11; g.strokeStyle = '#241a2a'; g.stroke(); g.lineWidth = 5; g.strokeStyle = '#ddd'; g.stroke(); g.beginPath(); g.roundRect(X - 17, Y - 13, 34, 30, 6); g.fillStyle = '#d6402f'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#241a2a'; g.stroke(); txt(o.n, X, Y + 11, 23); }
+  for (const v of m.villages || []) { const x = (v.x0 + v.x1) / 2, y = (v.y0 + v.y1) / 2; if (see(x, y)) { const X = x * K, Y = y * K; for (const [a, b, s] of [[-18, 6, 13], [18, 8, 12], [0, -4, 16]]) { g.fillStyle = '#f3e3c2'; g.strokeStyle = '#241a2a'; g.lineWidth = 3; g.fillRect(X + a - s, Y + b - s * 0.2, s * 2, s); g.strokeRect(X + a - s, Y + b - s * 0.2, s * 2, s); g.beginPath(); g.moveTo(X + a - s * 1.3, Y + b - s * 0.2); g.lineTo(X + a, Y + b - s * 1.3); g.lineTo(X + a + s * 1.3, Y + b - s * 0.2); g.closePath(); g.fillStyle = ((villageDef(v.id) || {}).look || {}).cloak || '#c0453a'; g.fill(); g.stroke(); } txt((villageDef(v.id) || {}).name || v.id, X, Y + 47, 31); } }
+  const at = scene && scene.map === m ? { x: scene.player.x / TILE, y: scene.player.y / TILE } : scene && scene.map.back || (scene && scene.map.ends && scene.map.ends.a) || m.start; ring(at.x - 0.5, at.y - 0.5, 13, '#ffffff', '#e0263c');
+}
+function questLog(tab) {
+  logTab = tab || logTab; const body = document.createElement('div'), add = t => body.insertAdjacentHTML('beforeend', t), S = w3(), Q = allQuests(), act = Q.filter(q => (questState(q.id) || {}).state === 'active'), done = Q.filter(q => (questState(q.id) || {}).state === 'done');
+  body.append(tabRow([['map', 'Map'], ['quests', `Quests${act.length ? ` (${act.length})` : ''}`], ['journal', 'Journal']], logTab, t => questLog(t)));
+  if (logTab === 'map') {
+    const k = document.createElement('canvas'); k.className = 'wmap'; k.onclick = () => { const big = k.classList.toggle('big'); if (big) { const r = k.parentElement, w = D.maps.world, p = scene.map === w ? scene.player : { x: w.start.x * TILE, y: w.start.y * TILE }, bx = k.parentElement; bx.scrollLeft = p.x / (w.tiles[0].length * TILE) * k.offsetWidth - bx.clientWidth / 2; bx.scrollTop = p.y / (w.tiles.length * TILE) * k.offsetHeight - bx.clientHeight / 2; } };
+    const box = document.createElement('div'); box.className = 'wmapBox'; box.append(k); body.append(box);
+    const shut = D.maps.world.objects.filter(o => o.type === 'barrier' && !lockOpen(o) && seenAt(o.x, o.y)).sort((a, b) => (a.n === 'S' ? 99 : a.n) - (b.n === 'S' ? 99 : b.n));
+    add(`<div class="dim">Tap the map to look closer. White dot: you. Purple: levels. Dots with gold, silver or bronze: your medals. Dark with gold: roads through the rock.</div>${shut.map(o => `<div style="margin-top:4px"><b>Lock ${o.n}.</b> ${lockWhy(o)}</div>`).join('')}`); drawWorldMap(k);
+  } else if (logTab === 'quests') {
+    const row = q => { const v = villageDef(q.village), g = personDef(v, q.giver), tr = q.traveler && travelerDef(q.traveler); return `<div style="margin-top:6px"><b>${q.name}</b> · from ${tr ? tr.name : v ? `${g ? g.name : '?'} in ${townNow(v)}` : prof().name}${q.spirit ? ` · ${spiritName(q.spirit)} only` : ''}<div class="dim">${q.text}</div><div>${questReady(q) && !['deliver', 'carry'].includes(q.kind) ? '<b>Ready.</b> ' : ''}${questProgress(q)}</div></div>`; };
+    const vs = WD().villages.filter(v => (S.stones || save.stones || {})[v.id] || (save.rep || {})[v.id] || Q.some(q => q.village === v.id && questState(q.id)));
+    add((act.length ? act.map(row).join('') : 'No quests yet. Look for a <b>!</b> over a hooded head, in villages and beside the roads.') + (done.length ? `<div class="dim" style="margin-top:8px">Done: ${done.map(q => q.name).join(', ')}</div>` : '') + (vs.length ? `<div class="dim" style="margin-top:8px">${vs.map(v => `${v.name} ${feelLine(v)}`).join('<br>')}</div>` : ''));
+  } else {
+    const F = w3got('finds'), M = w3got('myths'), G = w3got('games'), chests = [...Object.values(D.maps)].flatMap(m => (m && m.objects || []).filter(o => o.type === 'cache')), n = o => Object.keys(o).length, digs = D.maps.world.objects.filter(o => o.type === 'dig').length;
+    add(`<div class="dim">Trail chests ${n(w3got('caches'))} of ${chests.length} · Buried treasure ${n(w3got('digs'))} of ${digs}</div><h3 class="jh">Creatures of legend, ${n(M)} of ${WD().myths.length}</h3>`); const box = document.createElement('div'); box.className = 'mythRow';
+    for (const d of WD().myths) { const c = document.createElement('button'), k = document.createElement('canvas'), g = k.getContext('2d'); k.width = 176; k.height = 160; g.scale(2, 2); c.type = 'button'; const met = M[d.id]; drawMythIn(g, d, 42, 74, d.id === 'dunestrider' ? 0.7 : 0.85, 1.3); if (!met) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0c0a18'; g.fillRect(0, 0, 176, 160); } c.append(k, met ? d.name : '???'); c.onclick = () => { beep(520, 0.05); openPanel(met ? d.name : 'Not met yet', met ? `<p class="storyText">${d.text}</p>` : `Something lives in ${landName(d.land)}. When you feel watched, stand very still.`, [{ label: 'Back', wide: true, fn: () => questLog('journal') }]); }; box.append(c); }
+    body.append(box); add(`<h3 class="jh">Discoveries, ${n(F)} of ${WD().finds.length}</h3>`); const fb = document.createElement('div'); fb.className = 'chips'; for (const d of WD().finds) if (F[d.id]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipBtn'; b.textContent = d.name; b.onclick = () => openPanel(d.name, `<p class="storyText">${d.text}</p>`, [{ label: 'Back', wide: true, fn: () => questLog('journal') }]); fb.append(b); } body.append(fb); if (!n(F)) add('<div class="dim">Nothing yet. Strange things stand a little way off the roads.</div>');
+    if (n(G)) add(`<h3 class="jh">Trail games won</h3>${Object.entries(G).map(([id, b]) => `<div>${((WD().games || {})[id.split('_')[0]] || {}).name || id}: ${b.t ? `best ${b.t.toFixed(1)} s` : `${b.n} win${b.n > 1 ? 's' : ''}`}</div>`).join('')}`);
+  }
+  openPanel({ map: 'The world', quests: 'Quests', journal: 'Journal' }[logTab], body, [{ label: 'Close', wide: true }]);
+}
+const townNow = v => v.now && villageDef(v.now) ? `${villageDef(v.now).name} (from ${v.name})` : v.name;
 $('questBtn').onclick = () => { if (mode === 'world' && !input.locked && D.world) { beep(520, 0.05); questLog(); } };
-window.addEventListener('keydown', e => { if (e.code === 'KeyL' && mode === 'world' && !input.locked && D.world) questLog(); });
+window.addEventListener('keydown', e => { if ((e.code === 'KeyL' || e.code === 'KeyM') && mode === 'world' && !input.locked && D.world) questLog(e.code === 'KeyM' ? 'map' : 'quests'); });
 
 // ---------- Professor Notaboy: two boys in one long coat, sharing true advice ----------
 // Everything he says, teaches, asks for and gives is in world.json under "professor" (Studio: Professor tab).
 const prof = () => WD().professor || { boys: [], tips: [], quests: [], spots: {}, chatter: [], nervous: [], gags: [] };
-const allQuests = () => [...WD().quests, ...prof().quests];
+const allQuests = () => [...WD().quests, ...prof().quests, ...(WD().trailQuests || [])];
 const profSave = () => (save.prof = save.prof || { heard: {}, met: false, hush: false });
 const PROF_WHEN = { egg: () => !save.creatures.length, baby: () => save.creatures.some(c => c.stage === 'baby'), adult: () => save.creatures.some(c => c.stage === 'adult'), two: () => save.creatures.length > 1 };
 const profOk = q => !q.when || !PROF_WHEN[q.when] || PROF_WHEN[q.when]();
@@ -1961,7 +2210,7 @@ function profFill(s) {
 }
 // He is only ever in one place, never on every visit, and never where he would block the way.
 function placeProf(place) {
-  scene.objs = scene.objs.filter(o => o.type !== 'prof'); if (!place || !D.world || !WD().professor) return;
+  scene.objs = scene.objs.filter(o => o.type !== 'prof'); if (scene.all) scene.all = scene.all.filter(o => o.type !== 'prof' || (scene.allSet.delete(o), false)); if (!place || !D.world || !WD().professor) return;
   const P = prof(), S = profSave(), fresh = profNew(place) || profOffer(place), sure = !S.met || (profReady() && !place.startsWith('adv:')) || prof().quests.some(q => q.where === place && (questState(q.id) || {}).state === 'active');
   if (place.startsWith('adv:') && !fresh) return;
   if (!sure && Math.random() > (fresh ? P.often : P.again)) return;
@@ -2015,7 +2264,7 @@ function profRemind(o, list) { openPanel('Remind me about…', '', [...list.map(
 function profQuest(q, o) {
   profBabble(6);
   openPanel(q.name, profTalk(q.talk) + `<div class="advice">${q.text}</div><div><b>Reward: ${rewardText(q)}</b></div>`, [
-    { label: 'Accept', fn: () => { (save.quests = save.quests || {})[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Quests button shows what to do.`, 3200); } },
+    { label: 'Accept', fn: () => { (save.quests = save.quests || {})[q.id] = { state: 'active', n: 0 }; persist(); closePanel(); chime([659, 880]); toast(`Quest taken: ${q.name}. The Map button shows what to do.`, 3200); } },
     { label: 'Not now', fn: closePanel }]);
 }
 // The light shield dazzles them: wobble, fall, heap, scramble, and back up as if nothing happened. You can walk around the whole time.
@@ -2577,17 +2826,22 @@ function v3Ground(V) {
 function v3Solids(V, list) {
   const T = TILE, { x0, x1, y0, y1 } = v3Range(V), X = (x, s) => W / 2 + (x - V.camX) * s, Yg = z => V.hor + V.f * V.h / z;
   const wall = (tx, ty) => tx < 0 || ty < 0 || tx >= scene.w || ty >= scene.h ? false : scene.tiles[ty][tx] === '#';
+  const veil = (x, gy, w, d) => { const p = scene.player, k = gy - p.y; return k > 0 && k < d && Math.abs(x - p.x) < w; }; // stands between you and the camera, so it goes see-through
   const quad = (a, b, c, d, e, f2, g, h) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f2); ctx.lineTo(g, h); ctx.closePath(); ctx.fill(); ctx.stroke(); };
   for (let ty = Math.max(0, y0); ty <= Math.min(scene.h - 1, y1); ty++) for (let tx = Math.max(0, x0); tx <= Math.min(scene.w - 1, x1); tx++) {
     const ch = scene.tiles[ty][tx];
     if (ch === 'T') { const P = v3Pal(v3Theme(tx, ty)), x = tx * T + 12, gy = ty * T + 23, sway = Math.sin(time * 1.3 + tx * 2.1 + ty) * 0.6;
       list.push({ x, y: gy, f: () => {
         ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x, gy, 9, 3, 0, 0, 6.283); ctx.fill();
-        ctx.strokeStyle = '#1a1a2a'; ctx.lineWidth = 1; ctx.fillStyle = P.trunk; ctx.fillRect(x - 2.5, gy - 13, 5, 13); ctx.strokeRect(x - 2.5, gy - 13, 5, 13);
-        ctx.fillStyle = P.tree; ctx.beginPath(); ctx.arc(x + sway, gy - 22, 11.5, 0, 6.283); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = lighten(P.tree, 0.22); ctx.beginPath(); ctx.arc(x - 3.5 + sway, gy - 26, 4.5, 0, 6.283); ctx.fill();
+        ctx.save(); if (veil(x, gy, 20, 62)) ctx.globalAlpha = 0.4; ctx.translate(x, gy); ctx.transform(1, 0, -sway / 22, 1, 0, 0); ctx.drawImage(treePic(P), -16, -37, 32, 40); ctx.restore();
       } }); continue; }
+    if (ch === '"') { const P = v3Pal(v3Theme(tx, ty)), x = tx * T + 12, gy = ty * T + 23; list.push({ x, y: gy, f: () => { const v = veil(x, gy, 22, 34); if (v) ctx.globalAlpha = 0.55; ctx.drawImage(grassTuft(P, (tx * 7 + ty * 3) & 3), x - 16, gy - 27, 32, 29.3); if (v) ctx.globalAlpha = 1; } }); continue; }
     if (ch !== '#') continue;
+    if (wall(tx, ty + 1) && wall(tx - 1, ty) && wall(tx + 1, ty)) { // deep rock: one long slab instead of many blocks
+      const zb = V.camY - (ty + 1) * T, zt = zb + T; if (zt < V.near * 0.6 || zb > V.far) continue; const k = v3Theme(tx, ty); let e = tx; while (e < x1 && e < scene.w - 1 && wall(e + 1, ty) && wall(e + 1, ty + 1) && wall(e + 2, ty) && v3Theme(e + 1, ty) === k) e++;
+      const zc = Math.max(zb, V.near * 0.5), s1 = V.f / zc, s0 = V.f / zt, xl = tx * T, xr = (e + 1) * T, yb = Yg(zc) - V.wall * s1, yt = Yg(zt) - V.wall * s0, c = v3Pal(k).wallTop; tx = e;
+      list.push({ raw: true, y: (ty + 1) * T - 0.5, f: () => { ctx.fillStyle = (ty & 1) ? c : lighten(c, 0.035); ctx.beginPath(); ctx.moveTo(X(xl, s1), yb + 0.4); ctx.lineTo(X(xr, s1), yb + 0.4); ctx.lineTo(X(xr, s0), yt); ctx.lineTo(X(xl, s0), yt); ctx.closePath(); ctx.fill(); } }); continue;
+    }
     const z1 = V.camY - (ty + 1) * T, z0 = z1 + T; if (z0 < V.near * 0.6 || z1 > V.far) continue;
     const zc = Math.max(z1, V.near * 0.5), s1 = V.f / zc, s0 = V.f / z0, xl = tx * T, xr = xl + T, a = X(xl, s1), b = X(xr, s1), c = X(xr, s0), d = X(xl, s0);
     if (Math.max(b, c) < -2 || Math.min(a, d) > W + 2) continue;
@@ -2602,8 +2856,15 @@ function v3Solids(V, list) {
   }
 }
 // Far-off ground fades into haze, so things do not pop in at the edge of sight.
-function v3Fog(V) { if (scene.map.room) return; ctx.fillStyle = V.fog; for (let i = 0; i < 14; i++) { ctx.globalAlpha = 1 - i / 14; ctx.fillRect(0, V.yF + i * 2 - 1, W, 2.05); } ctx.globalAlpha = 1; }
+function v3Fog(V) { if (scene.map.room) return;
+  const C = scene.map.castle; if (C && scene.player.y > C.y * TILE) { const d = Math.hypot(C.x * TILE - scene.player.x, C.y * TILE - scene.player.y) / TILE, x = W / 2 + clamp((C.x * TILE - scene.player.x) / TILE * 1.6, -W * 0.42, W * 0.42); V.castle = [x, V.yF + 3, clamp(90 / d, 0.6, 1.2)]; } ctx.fillStyle = V.fog; for (let i = 0; i < 14; i++) { ctx.globalAlpha = 1 - i / 14; ctx.fillRect(0, V.yF + i * 2 - 1, W, 2.05); } ctx.globalAlpha = 1; if (V.castle) { ctx.globalAlpha = 0.75; drawCastle(ctx, ...V.castle, time); ctx.globalAlpha = 1; } }
 
+function drawTrailObj(o, list) {
+  if (o.type === 'myth') { if (o.a > 0) list.push({ x: o.mx, y: o.my + 10, f: () => drawMyth(ctx, o.id, o.mx, o.my + 10, time, { def: mythDef(o.id), a: o.a, bow: o.bow || 0, face: o.face }) }); return; }
+  const g = scene.game, ex = o.type === 'camp' ? { cold: campCold(o) } : o.type === 'find' ? { def: findDef(o.id) } : o.type === 'cache' ? { open: !!w3got('caches')[o.id], locked: o.lock && !w3got('tunes')[o.lock] } : o.type === 'chime' ? { lit: o.lit, done: w3got('tunes')[o.set] } : o.type === 'flag' ? { next: g && g.list[g.next] === o, done: g && g.list.indexOf(o) >= 0 && g.list.indexOf(o) < g.next } : o.type === 'wayout' ? { rip: scene.map.pocket } : {};
+  if (o.type === 'dig') { at(o.px, o.py + 10, () => drawTrail(ctx, o, o.px, o.py, time, ex)); return; }
+  list.push({ x: o.px, y: o.py + 10, f: () => drawTrail(ctx, o, o.px, o.py, time, ex) });
+}
 function renderWorld(dt) {
   const p = scene.player, mw = scene.w * TILE, mh = scene.h * TILE, P = getStyle().palette;
   let cx = mw < W ? (mw - W) / 2 : clamp(p.x - W / 2, 0, mw - W), cy = mh < H ? (mh - H) / 2 : clamp(p.y - 12 - H / 2, 0, mh - H);
@@ -2652,6 +2913,8 @@ function renderWorld(dt) {
       } });
       continue;
     }
+    if (TRAIL_THINGS[o.type] || o.type === 'gwisp') { drawTrailObj(o, list); continue; }
+    if (o.type === 'npc' && o.traveler) { if (o.pr) list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, look: o.pr.look, mark: npcMark(o) }) }); continue; }
     if (o.type === 'npc') { const v = villageDef(o.village); if (v && o.pr) list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { person: o.pr, look: v.look, mark: npcMark(o) }) }); continue; }
     if (o.type === 'prof') { list.push({ x: o.px, y: o.py + 10, f: () => drawProf(o) }); continue; }
     if (o.type === 'boost' || o.type === 'weapon' || o.type === 'shard') { list.push({ x: o.px, y: o.py + 10, f: () => drawObject(ctx, o, o.px, o.py, time, { def: o.type === 'weapon' ? weaponDef(o.id) : boostDef(o.id) }) }); continue; }
@@ -2672,7 +2935,8 @@ function renderWorld(dt) {
   } });
   const lvl0 = scene.kind === 'level', blink = scene.invuln > 0 && Math.floor(time * 12) % 2;
   const inHand = lvl0 && !scene.power ? held() : null;
-  list.push({ x: p.x, y: p.y, f: () => { drawSpirit(ctx, curChar(), p.x, p.y, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }); if (inHand && !(inHand.shape === 'disc' && scene.shots.some(q => q.look === 'disc'))) drawHeld(ctx, inHand, p.x, p.y, p.dirX || 1, clamp(scene.slashT / 0.18, 0, 1), time); } });
+  const hopY = scene.hop ? Math.sin(Math.min(1, scene.hop.t) * Math.PI) * 15 : 0;
+  list.push({ x: p.x, y: p.y, f: () => { drawSpirit(ctx, curChar(), p.x, p.y - hopY, time, { moving: p.moving, dirX: p.dirX * 0.8, alpha: blink ? 0.35 : 1 }); if (inHand && !(inHand.shape === 'disc' && scene.shots.some(q => q.look === 'disc'))) drawHeld(ctx, inHand, p.x, p.y, p.dirX || 1, clamp(scene.slashT / 0.18, 0, 1), time); } });
   if (V3) v3Solids(V3, list);
   list.sort((a, b) => a.y - b.y); for (const e of list) e.raw ? e.f() : at(e.x, e.y, e.f);
 
@@ -2768,6 +3032,7 @@ function renderWorld(dt) {
     for (let i = 0; i < (G.on ? 50 : 24); i++) { const fx = ((i * 83.7 + dir * time * spd) % W + W) % W, fy = (i * 41.3 + Math.sin(time + i) * 4 + H) % H; ctx.moveTo(fx, fy); ctx.lineTo(fx - dir * len, fy); }
     ctx.stroke();
   }
+  if (scene.game) { const g = scene.game, t = Math.max(0, g.limit - g.t); ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(20,16,36,0.72)'; ctx.beginPath(); ctx.roundRect(W / 2 - 62, 40, 124, 24, 9); ctx.fill(); ctx.fillStyle = t < 5 ? '#ff9a8a' : '#fff'; ctx.fillText(`${g.next} of ${g.need}   ${t.toFixed(1)}`, W / 2, 57); }
   const dark = curChar().side === 'dark', lvl = scene.kind === 'level';
   const label = scene.near ? (scene.near.kind === 'site' && save.built[scene.near.o.area] ? 'Go' : scene.near.kind === 'portal' && lvl ? 'Leave' : A_LABEL[scene.near.kind]) : lvl ? (scene.power ? powerDef(scene.power.id).attack.name : held().move) : 'A';
   if ($('btnA').textContent !== label) $('btnA').textContent = label;

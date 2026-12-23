@@ -936,7 +936,7 @@
       "neutral": "Stew and a bed. Nothing fancy.",
       "hate": "Wipe your feet. Better yet, stay outside."
      },
-     "info": "Mirebridge is the other village in Twilight Marsh. They hate Lumi and like Morrow."
+     "info": "Mirebridge used to be just down the road. Now there is a tear where it stood. The ones who got out are staying with us."
     },
     {
      "id": "duskfen_shop",
@@ -1059,14 +1059,17 @@
     "hood": "droop",
     "badge": "reed",
     "eyes": "#c8f07a"
-   }
+   },
+   "lost": true,
+   "now": "duskfen",
+   "lostText": "Mirebridge was here. In the tear the reeds are saplings, then giants, then saplings again."
   },
   {
    "id": "oldstone",
    "name": "Oldstone",
    "biome": "ruins",
    "light": -40,
-   "dark": 5,
+   "dark": 35,
    "about": "Scavengers who blame the light for failing when the waters rose.",
    "inn": 8,
    "shop": [
@@ -1142,7 +1145,7 @@
       "neutral": "A bed is a bed. Coin first.",
       "hate": "You pay more and you sleep by the door."
      },
-     "info": "Drownbell is the other village in Sunken Ruins. They do not mind Lumi and like Morrow."
+     "info": "Drownbell used to be just down the road. Now there is a tear where it stood. The ones who got out are staying with us."
     },
     {
      "id": "oldstone_shop",
@@ -1265,7 +1268,10 @@
     "hood": "droop",
     "badge": "bell",
     "eyes": "#a8f0e6"
-   }
+   },
+   "lost": true,
+   "now": "oldstone",
+   "lostText": "Drownbell was here. Its bell rings in there. A minute passes. It rings again, exactly the same."
   },
   {
    "id": "lanternreach",
@@ -1353,7 +1359,7 @@
       "neutral": "Travellers welcome, more or less.",
       "hate": "I serve anyone. I do not have to smile."
      },
-     "info": "Underhollow is the other village in Deep Caves. They hate Lumi and like Morrow."
+     "info": "Underhollow used to be just down the road. Now there is a tear where it stood. The ones who got out are staying with us."
     },
     {
      "id": "lanternreach_shop",
@@ -1476,7 +1482,10 @@
     "hood": "ears",
     "badge": "bat",
     "eyes": "#e0b8ff"
-   }
+   },
+   "lost": true,
+   "now": "lanternreach",
+   "lostText": "Underhollow was here. In the tear you can see the street, and a bat asleep the right way up."
   },
   {
    "id": "emberford",
@@ -1569,7 +1578,7 @@
       "neutral": "Stew and a bed. Nothing fancy.",
       "hate": "Wipe your feet. Better yet, stay outside."
      },
-     "info": "Redmantle is the other village in Emberwall Canyon. They like Lumi and hate Morrow."
+     "info": "Redmantle used to be just down the road. Now there is a tear where it stood. The ones who got out are staying with us."
     },
     {
      "id": "emberford_shop",
@@ -1697,7 +1706,10 @@
     "hood": "tall",
     "badge": "sun",
     "eyes": "#fff0b0"
-   }
+   },
+   "lost": true,
+   "now": "emberford",
+   "lostText": "Redmantle was here. In the tear the cliff is falling, and has not moved."
   },
   {
    "id": "hearthhold",
@@ -1991,7 +2003,7 @@
       "neutral": "Travellers welcome, more or less.",
       "hate": "I serve anyone. I do not have to smile."
      },
-     "info": "Thunderhame is the other village in Thunder Mesa. They hate Lumi and do not mind Morrow."
+     "info": "Thunderhame used to be just down the road. Now there is a tear where it stood. The ones who got out are staying with us."
     },
     {
      "id": "stormrest_shop",
@@ -2114,7 +2126,10 @@
     "hood": "horns",
     "badge": "drum",
     "eyes": "#ffd6e6"
-   }
+   },
+   "lost": true,
+   "now": "stormrest",
+   "lostText": "Thunderhame was here. In the tear one roof has snow on it. The next one is in bloom."
   },
   {
    "id": "lastwell",
@@ -2990,102 +3005,178 @@
    ],
    "woods": [
     {
-     "x": 18,
-     "y": 18
+     "x": 25,
+     "y": 203
     },
     {
-     "x": 8,
-     "y": 16
+     "x": 59,
+     "y": 195
+    },
+    {
+     "x": 51,
+     "y": 221
+    },
+    {
+     "x": 76,
+     "y": 226
     }
    ],
    "ridge": [
     {
-     "x": 56,
-     "y": 16
+     "x": 62,
+     "y": 144
     },
     {
-     "x": 46,
-     "y": 18
+     "x": 53,
+     "y": 105
+    },
+    {
+     "x": 33,
+     "y": 88
+    },
+    {
+     "x": 45,
+     "y": 45
     }
    ],
    "lake": [
     {
-     "x": 95,
-     "y": 16
+     "x": 91,
+     "y": 35
     },
     {
-     "x": 85,
-     "y": 18
+     "x": 112,
+     "y": 52
+    },
+    {
+     "x": 127,
+     "y": 74
+    },
+    {
+     "x": 173,
+     "y": 73
     }
    ],
    "marsh": [
     {
-     "x": 133,
-     "y": 16
+     "x": 203,
+     "y": 41
     },
     {
-     "x": 121,
-     "y": 16
+     "x": 228,
+     "y": 34
+    },
+    {
+     "x": 232,
+     "y": 61
+    },
+    {
+     "x": 257,
+     "y": 64
     }
    ],
    "ruins": [
     {
-     "x": 170,
-     "y": 18
+     "x": 284,
+     "y": 34
     },
     {
-     "x": 179,
-     "y": 14
+     "x": 324,
+     "y": 33
+    },
+    {
+     "x": 311,
+     "y": 56
+    },
+    {
+     "x": 333,
+     "y": 72
     }
    ],
    "caves": [
     {
-     "x": 170,
-     "y": 52
+     "x": 379,
+     "y": 56
     },
     {
-     "x": 172,
-     "y": 42
+     "x": 418,
+     "y": 68
+    },
+    {
+     "x": 410,
+     "y": 94
+    },
+    {
+     "x": 406,
+     "y": 127
     }
    ],
    "canyon": [
     {
-     "x": 133,
-     "y": 50
+     "x": 410,
+     "y": 146
     },
     {
-     "x": 121,
-     "y": 50
+     "x": 401,
+     "y": 183
+    },
+    {
+     "x": 381,
+     "y": 215
     }
    ],
    "frost": [
     {
-     "x": 97,
-     "y": 50
+     "x": 374,
+     "y": 238
     },
     {
-     "x": 87,
-     "y": 52
+     "x": 344,
+     "y": 248
+    },
+    {
+     "x": 327,
+     "y": 225
+    },
+    {
+     "x": 302,
+     "y": 216
     }
    ],
    "mesa": [
     {
-     "x": 57,
-     "y": 50
+     "x": 286,
+     "y": 245
     },
     {
-     "x": 47,
-     "y": 52
+     "x": 260,
+     "y": 250
+    },
+    {
+     "x": 244,
+     "y": 226
+    },
+    {
+     "x": 232,
+     "y": 258
     }
    ],
    "dust": [
     {
-     "x": 19,
-     "y": 50
+     "x": 205,
+     "y": 264
     },
     {
-     "x": 9,
-     "y": 52
+     "x": 170,
+     "y": 250
+    },
+    {
+     "x": 157,
+     "y": 226
+    },
+    {
+     "x": 122,
+     "y": 223
     }
    ]
   },
@@ -3522,5 +3613,826 @@
     "text": "\"The edges of this one are not like the others. The small tears are soft at the edges. This one was cut...\""
    }
   ]
+ },
+ "travelers": [
+  {
+   "id": "marnie",
+   "name": "Marnie",
+   "job": "farmer",
+   "color": "#7fa04f",
+   "look": {
+    "cloak": "#7fa04f",
+    "trim": "#4a3a1c",
+    "hood": "round",
+    "badge": "leaf",
+    "eyes": "#eaffc0"
+   },
+   "lines": {
+    "light": "Oh! You glow. That will help me find my buttons.",
+    "dark": "Oh! I thought you were my own shadow, being lazy."
+   },
+   "tip": "Things hide in tall grass. So can you: bad guys lose sight of you in there."
+  },
+  {
+   "id": "tobin",
+   "name": "Tobin",
+   "job": "merchant",
+   "color": "#c9843f",
+   "look": {
+    "cloak": "#c9843f",
+    "trim": "#5a2f1c",
+    "hood": "brim",
+    "badge": "cross",
+    "eyes": "#ffe0a0"
+   },
+   "lines": {
+    "light": "Bright one! Mind my candles, they are shy.",
+    "dark": "Quiet one! You nearly stepped on my cart. I like you."
+   },
+   "tip": "See a mound of loose earth? Walk up and dig. People bury things when they are in a hurry."
+  },
+  {
+   "id": "hester",
+   "name": "Hester",
+   "job": "elder",
+   "color": "#8f7fae",
+   "look": {
+    "cloak": "#8f7fae",
+    "trim": "#3f2f55",
+    "hood": "droop",
+    "badge": "moon",
+    "eyes": "#e6d6ff"
+   },
+   "lines": {
+    "light": "I knew a light like you once. It asked fewer questions.",
+    "dark": "I knew a shadow like you once. It never knocked either."
+   },
+   "tip": "The sun stones answer Lumi. The moon stones answer Morrow. Wake the whole ring."
+  },
+  {
+   "id": "perrin",
+   "name": "Perrin",
+   "job": "guard",
+   "color": "#5f7f95",
+   "look": {
+    "cloak": "#5f7f95",
+    "trim": "#2a3a4a",
+    "hood": "flat",
+    "badge": "tower",
+    "eyes": "#dff0ff"
+   },
+   "lines": {
+    "light": "Halt! Oh, it is a small sun. Carry on.",
+    "dark": "Halt! Who goes... where did you go?"
+   },
+   "tip": "You can hop down a ledge, but not back up it. Not yet, anyway."
+  },
+  {
+   "id": "odell",
+   "name": "Odell",
+   "job": "merchant",
+   "color": "#b0524a",
+   "look": {
+    "cloak": "#b0524a",
+    "trim": "#f0d090",
+    "hood": "wrap",
+    "badge": "drop",
+    "eyes": "#ffe6b0"
+   },
+   "lines": {
+    "light": "Care for a game? I never cheat a light. They see too well.",
+    "dark": "Care for a game? I never cheat a shadow. They remember."
+   },
+   "tip": "Watch one cup and nothing else. Do not look at my face. It is a very good face.",
+   "game": "cups"
+  },
+  {
+   "id": "willa",
+   "name": "Willa",
+   "job": "farmer",
+   "color": "#4f9fae",
+   "look": {
+    "cloak": "#4f9fae",
+    "trim": "#e8f4f4",
+    "hood": "brim",
+    "badge": "fish",
+    "eyes": "#c8ffff"
+   },
+   "lines": {
+    "light": "Shh. You are lighting up all my fish.",
+    "dark": "Shh. Perfect. You are the best fishing company I ever had."
+   },
+   "tip": "Pull when the marker is in the pale part. Patience catches more than strength."
+  },
+  {
+   "id": "jessamy",
+   "name": "Jessamy",
+   "job": "child",
+   "color": "#e07fa0",
+   "look": {
+    "cloak": "#e07fa0",
+    "trim": "#7a2f4a",
+    "hood": "ears",
+    "badge": "bead",
+    "eyes": "#ffe0f0"
+   },
+   "lines": {
+    "light": "You are so SHINY. Can I hold you? Are you hot?",
+    "dark": "You are so SPOOKY. Do it again! Do the disappearing!"
+   },
+   "tip": "I saw something huge and beautiful near here. I ran at it and it left. I should have stood still."
+  },
+  {
+   "id": "corvane",
+   "name": "Corvane",
+   "job": "elder",
+   "color": "#5a4a6e",
+   "look": {
+    "cloak": "#5a4a6e",
+    "trim": "#c9a0e0",
+    "hood": "tall",
+    "badge": "moon",
+    "eyes": "#f0c8ff"
+   },
+   "lines": {
+    "light": "The marsh is polite to lights. It is only pretending.",
+    "dark": "The marsh likes you. That is not always good news."
+   },
+   "tip": "There used to be a road to Mirebridge right here. Now there is a hole where the town was."
+  },
+  {
+   "id": "ansel",
+   "name": "Ansel",
+   "job": "smith",
+   "color": "#8a6a4a",
+   "look": {
+    "cloak": "#8a6a4a",
+    "trim": "#d8b070",
+    "hood": "patch",
+    "badge": "gear",
+    "eyes": "#ffe8c0"
+   },
+   "lines": {
+    "light": "Can you hold still and be a lamp? No? Worth asking.",
+    "dark": "Can you fit in this pipe and tell me what is stuck? No? Worth asking."
+   },
+   "tip": "Four stones hum near here. Touch one, listen, then play the tune back to them."
+  },
+  {
+   "id": "bristol",
+   "name": "Bristol",
+   "job": "guard",
+   "color": "#40607a",
+   "look": {
+    "cloak": "#40607a",
+    "trim": "#a8c8d0",
+    "hood": "droop",
+    "badge": "bell",
+    "eyes": "#b0f0ff"
+   },
+   "lines": {
+    "light": "I keep watch for Drownbell. Nobody told me what to do once it was gone.",
+    "dark": "I keep watch for Drownbell. If you listen, you can still hear it. Always the same bell."
+   },
+   "tip": "Stand near the big tears if you like. Do not lean."
+  },
+  {
+   "id": "mica",
+   "name": "Mica",
+   "job": "smith",
+   "color": "#9a7a3a",
+   "look": {
+    "cloak": "#9a7a3a",
+    "trim": "#ffd060",
+    "hood": "helmet",
+    "badge": "lantern",
+    "eyes": "#fff0b0"
+   },
+   "lines": {
+    "light": "A lamp that walks! You are hired. How do you feel about coal?",
+    "dark": "You are very hard to see down here. Wear a bell, would you?"
+   },
+   "tip": "Some roads go through the rock instead of around it. Look for a door with a lamp over it."
+  },
+  {
+   "id": "quill",
+   "name": "Quill",
+   "job": "merchant",
+   "color": "#6a4a8a",
+   "look": {
+    "cloak": "#6a4a8a",
+    "trim": "#ffcf80",
+    "hood": "ears",
+    "badge": "bat",
+    "eyes": "#ffd0ff"
+   },
+   "lines": {
+    "light": "Not so bright, please. I am carrying bats.",
+    "dark": "Good evening. Or morning. I have not been outside in a while."
+   },
+   "tip": "Crowds of wisps like this place. Catch enough of them quickly and they leave something behind."
+  },
+  {
+   "id": "sorrel",
+   "name": "Sorrel",
+   "job": "farmer",
+   "color": "#c05a35",
+   "look": {
+    "cloak": "#c05a35",
+    "trim": "#4a2018",
+    "hood": "wrap",
+    "badge": "flame",
+    "eyes": "#ffd090"
+   },
+   "lines": {
+    "light": "Finally, some light that does not burn my feet.",
+    "dark": "Finally, some shade that walks around."
+   },
+   "tip": "A fire beside the road is for everyone. Sit down and you will wake up there if things go badly."
+  },
+  {
+   "id": "brannoch",
+   "name": "Brannoch",
+   "job": "guard",
+   "color": "#a83a30",
+   "look": {
+    "cloak": "#a83a30",
+    "trim": "#ffd070",
+    "hood": "tall",
+    "badge": "sun",
+    "eyes": "#fff0c0"
+   },
+   "lines": {
+    "light": "The sun-watchers of Redmantle would have loved you. Would love you. I am sure they are fine.",
+    "dark": "Redmantle never liked shadows. I think it would like one now."
+   },
+   "tip": "I was outside the walls when the tear came. The rocks just stopped, in the air."
+  },
+  {
+   "id": "ingrith",
+   "name": "Ingrith",
+   "job": "elder",
+   "color": "#d8e4ee",
+   "look": {
+    "cloak": "#d8e4ee",
+    "trim": "#7a4a35",
+    "hood": "fur",
+    "badge": "flake",
+    "eyes": "#80d0ff"
+   },
+   "lines": {
+    "light": "Warm light! Stand by my tea, would you?",
+    "dark": "Cold and quiet. You will like it up here."
+   },
+   "tip": "On snow, take short steps near the edge of anything."
+  },
+  {
+   "id": "halfdan",
+   "name": "Halfdan",
+   "job": "farmer",
+   "color": "#7a94aa",
+   "look": {
+    "cloak": "#7a94aa",
+    "trim": "#f0f4f8",
+    "hood": "fur",
+    "badge": "fish",
+    "eyes": "#d0f4ff"
+   },
+   "lines": {
+    "light": "You will melt my fishing hole. Stand over there. Farther. Thank you.",
+    "dark": "You may stay. You are the correct temperature."
+   },
+   "tip": "The biggest tracks here belong to something that leaves no smell. My dog refuses to discuss it."
+  },
+  {
+   "id": "roswen",
+   "name": "Roswen",
+   "job": "merchant",
+   "color": "#4a5f9a",
+   "look": {
+    "cloak": "#4a5f9a",
+    "trim": "#ffe070",
+    "hood": "brim",
+    "badge": "bolt",
+    "eyes": "#fffab0"
+   },
+   "lines": {
+    "light": "You are not lightning, are you? Good. I sell hats.",
+    "dark": "Keep low. Not that I need to tell you."
+   },
+   "tip": "Count after the flash. If you cannot get to two, move."
+  },
+  {
+   "id": "dunstan",
+   "name": "Dunstan",
+   "job": "smith",
+   "color": "#8a4a60",
+   "look": {
+    "cloak": "#8a4a60",
+    "trim": "#e0c090",
+    "hood": "horns",
+    "badge": "drum",
+    "eyes": "#ffe0f0"
+   },
+   "lines": {
+    "light": "I am looking for my drum. It floated off. With my house.",
+    "dark": "I am looking for my house. Tall, floats, plays drum music in the wind."
+   },
+   "tip": "Thunderhame is still up there. In pieces. You can hear the drums when the wind is right."
+  },
+  {
+   "id": "zafira",
+   "name": "Zafira",
+   "job": "merchant",
+   "color": "#d0a860",
+   "look": {
+    "cloak": "#d0a860",
+    "trim": "#2f7a94",
+    "hood": "wrap",
+    "badge": "drop",
+    "eyes": "#a0f0ff"
+   },
+   "lines": {
+    "light": "Shade costs two coins here. Light is free, sadly.",
+    "dark": "You ARE shade. How much for an hour?"
+   },
+   "tip": "The dunes move. The big one over there moved because something under it turned over."
+  },
+  {
+   "id": "obed",
+   "name": "Obed",
+   "job": "elder",
+   "color": "#4a4048",
+   "look": {
+    "cloak": "#4a4048",
+    "trim": "#c89a5a",
+    "hood": "wrap",
+    "badge": "cross",
+    "eyes": "#ffd8a0"
+   },
+   "lines": {
+    "light": "Four chains on that castle. I counted them every night. I do not sleep much.",
+    "dark": "Four chains on that castle. Something in there pulls at them."
+   },
+   "tip": "Nobody walks to the castle while the chains hold. I tried shouting. It did not help."
+  }
+ ],
+ "finds": [
+  {
+   "id": "print1",
+   "name": "The First Footprint",
+   "look": "print",
+   "color": "#6b4a2a",
+   "text": "A footprint as wide as a wagon. Flowers have grown up in it, and died, and grown again. The tear beside it is only days old."
+  },
+  {
+   "id": "oak",
+   "name": "The Singing Oak",
+   "look": "tree",
+   "color": "#5fa35a",
+   "text": "When the wind drops, this oak hums. It is always the same five notes, and it always stops before the last one."
+  },
+  {
+   "id": "lean",
+   "name": "The Leaning Stones",
+   "look": "stones",
+   "color": "#a39a84",
+   "text": "Five stones, one sun, and five shadows that all point different ways."
+  },
+  {
+   "id": "scope",
+   "name": "The Shepherd's Telescope",
+   "look": "scope",
+   "color": "#c98f3c",
+   "text": "It is aimed at the middle of the world. There is a castle in it. There was no castle last month."
+  },
+  {
+   "id": "kite",
+   "name": "A Kite in the Rocks",
+   "look": "kite",
+   "color": "#e0508a",
+   "text": "A child's kite. The string goes up into the sky and does not come down anywhere."
+  },
+  {
+   "id": "boat",
+   "name": "The Boat in the Grass",
+   "look": "boat",
+   "color": "#8a5a34",
+   "text": "A fishing boat, half a mile from any water. The nets are still dripping."
+  },
+  {
+   "id": "shell",
+   "name": "The Striped Shell",
+   "look": "shell",
+   "color": "#ffb9a0",
+   "text": "Hold it to your ear and you hear the sea. Hold it to the other ear and you hear someone calling a name."
+  },
+  {
+   "id": "door",
+   "name": "A Door with No House",
+   "look": "gate",
+   "color": "#7a5a8a",
+   "text": "The frame stands alone in the reeds. Someone has polished the handle this morning."
+  },
+  {
+   "id": "mural",
+   "name": "The Painted Wall",
+   "look": "mural",
+   "color": "#d8c8a0",
+   "text": "An old, old painting. Two small figures, one light and one dark, are holding up the sky between them."
+  },
+  {
+   "id": "bell",
+   "name": "The Cracked Bell",
+   "look": "bell",
+   "color": "#c9a24a",
+   "text": "It fell from a tower that is not here. It rings a little before you touch it."
+  },
+  {
+   "id": "drowned",
+   "name": "The Patient Statue",
+   "look": "statue",
+   "color": "#8fa8a8",
+   "text": "A stone woman looking out over water that dried up long ago. Her feet are wet."
+  },
+  {
+   "id": "cart",
+   "name": "The Warm Cart",
+   "look": "cart",
+   "color": "#8a6a3a",
+   "text": "A miner's cart full of lamps. They were blown out just now. There is nobody for miles."
+  },
+  {
+   "id": "ribs",
+   "name": "The Giant's Ribs",
+   "look": "ribs",
+   "color": "#e6dcc8",
+   "text": "You could hold a dance in here. Whatever it was, it lay down gently."
+  },
+  {
+   "id": "dial",
+   "name": "The Backward Sundial",
+   "look": "dial",
+   "color": "#c0a080",
+   "text": "The shadow creeps the wrong way around. If you wait long enough it is yesterday."
+  },
+  {
+   "id": "sign",
+   "name": "The Melted Signpost",
+   "look": "sign",
+   "color": "#b06a3a",
+   "text": "It used to point to Redmantle. Now it points up."
+  },
+  {
+   "id": "half",
+   "name": "Half a Bridge",
+   "look": "gate",
+   "color": "#b7a890",
+   "text": "Half a stone bridge that stops in the air. Now and then a pebble rolls onto it from the other half."
+  },
+  {
+   "id": "print2",
+   "name": "A Very Large Snow Angel",
+   "look": "print",
+   "color": "#8fb7d6",
+   "text": "Four legs, two wings and a tail. Somebody was having a lovely day."
+  },
+  {
+   "id": "harp",
+   "name": "The Wind Harp",
+   "look": "harp",
+   "color": "#d9b060",
+   "text": "Hunters strung it between two posts to tell them when a storm was coming. All the strings are pulling the same way."
+  },
+  {
+   "id": "glass",
+   "name": "The Glass Tree",
+   "look": "tree",
+   "color": "#a8e8ff",
+   "text": "Lightning struck the sand and this is what it left. There are tiny lights moving inside the trunk."
+  },
+  {
+   "id": "cage",
+   "name": "The Empty Cage",
+   "look": "cage",
+   "color": "#8b8a94",
+   "text": "One of the army's cages. The lock is broken. It was broken from the inside."
+  },
+  {
+   "id": "caravan",
+   "name": "The Stuck Caravan",
+   "look": "cart",
+   "color": "#c98a4a",
+   "text": "Three carts up to their axles in sand. The tea on the table is still hot. The newspaper is for next Tuesday."
+  },
+  {
+   "id": "hands",
+   "name": "Two Small Handprints",
+   "look": "mural",
+   "color": "#e8d0a0",
+   "text": "Pressed into the clay side by side, one pale and one dark. They are the same size as yours."
+  },
+  {
+   "id": "chain",
+   "name": "The Near End of a Chain",
+   "look": "chain",
+   "color": "#5a5a6a",
+   "text": "Each link is as long as a house. It is humming. On the far end is the castle, and the castle is pulling."
+  }
+ ],
+ "myths": [
+  {
+   "id": "lanternhorn",
+   "name": "Lanternhorn",
+   "land": "woods",
+   "color": "#c98f5a",
+   "accent": "#ffd76a",
+   "text": "A stag as tall as a house, with a small lamp burning on every point of its antlers. When it bows, they all lean toward you.",
+   "gift": {
+    "shard": 1
+   }
+  },
+  {
+   "id": "cloudback",
+   "name": "Cloudback",
+   "land": "ridge",
+   "color": "#d8d0c0",
+   "accent": "#8fcf7a",
+   "text": "An old, old ram that carries a cloud for a fleece. There is a meadow on its back, and it is raining there.",
+   "gift": {
+    "boost": "springroll",
+    "count": 2
+   }
+  },
+  {
+   "id": "glassfin",
+   "name": "Glassfin",
+   "land": "lake",
+   "color": "#a8e8f4",
+   "accent": "#ffffff",
+   "text": "A long swimmer, clear as a window. You can see the lake through it, and in there the lake is full of stars.",
+   "gift": {
+    "shard": 1
+   }
+  },
+  {
+   "id": "duskwing",
+   "name": "Duskwing",
+   "land": "marsh",
+   "color": "#8a5fae",
+   "accent": "#ffb070",
+   "text": "A moth with the evening on its wings. The left one is always a few minutes later than the right.",
+   "gift": {
+    "boost": "owlcookie",
+    "count": 2
+   }
+  },
+  {
+   "id": "bellwhale",
+   "name": "Bellwhale",
+   "land": "ruins",
+   "color": "#5f8fa8",
+   "accent": "#d8f4f0",
+   "text": "A small whale that swims through the air and hums like a bell. It has been looking for the sea. It does not seem worried.",
+   "gift": {
+    "boost": "shellpie",
+    "count": 2
+   }
+  },
+  {
+   "id": "hollowlight",
+   "name": "Hollowlight",
+   "land": "caves",
+   "color": "#7fd8e8",
+   "accent": "#e0a8ff",
+   "text": "A soft, slow lamp with ribbons for legs. The miners leave out saucers of oil for it, and never speak of it above ground.",
+   "gift": {
+    "shard": 1
+   }
+  },
+  {
+   "id": "ashplume",
+   "name": "Ashplume",
+   "land": "canyon",
+   "color": "#e0603a",
+   "accent": "#ffd36a",
+   "text": "It is a heap of ash until you are kind to it. Then it is a bird, all at once, and very pleased about it.",
+   "gift": {
+    "boost": "heartystew",
+    "count": 1
+   }
+  },
+  {
+   "id": "rimewolf",
+   "name": "Rimewolf",
+   "land": "frost",
+   "color": "#e8f4ff",
+   "accent": "#7fc4f0",
+   "text": "A white wolf that leaves no footprints. Snow falls wherever it looks, one flake at a time.",
+   "gift": {
+    "shard": 1
+   }
+  },
+  {
+   "id": "stormkoi",
+   "name": "Stormkoi",
+   "land": "mesa",
+   "color": "#f0a050",
+   "accent": "#fff27a",
+   "text": "A great carp that swims in thunderclouds. It turns over when it dreams, and that is what the thunder is.",
+   "gift": {
+    "boost": "flashpowder",
+    "count": 2
+   }
+  },
+  {
+   "id": "dunestrider",
+   "name": "Dunestrider",
+   "land": "dust",
+   "color": "#c9a070",
+   "accent": "#6fd6e0",
+   "text": "Legs like tent poles, and up at the top a sleepy face. It walks at night and carries the shade under its belly for later.",
+   "gift": {
+    "shard": 1
+   }
+  }
+ ],
+ "trailQuests": [
+  {
+   "id": "tq_oak",
+   "traveler": "marnie",
+   "name": "The Song in the Woods",
+   "text": "Something hums between Larkhollow and Mossgate. Find it and tell Marnie what it is.",
+   "kind": "seek",
+   "target": "oak",
+   "reward": {
+    "coins": 25,
+    "item": "sunberry",
+    "count": 2
+   }
+  },
+  {
+   "id": "tq_pack",
+   "traveler": "tobin",
+   "name": "A Parcel for the Ridge",
+   "text": "Carry Tobin's parcel to Perrin, on the high road past Greywatch.",
+   "kind": "carry",
+   "to": "perrin",
+   "reward": {
+    "coins": 40
+   }
+  },
+  {
+   "id": "tq_goats",
+   "traveler": "perrin",
+   "name": "Rocks That Walk",
+   "text": "Beat 3 Stonebacks on Echo Ridge.",
+   "kind": "defeat",
+   "target": "stoneback",
+   "n": 3,
+   "reward": {
+    "coins": 35
+   }
+  },
+  {
+   "id": "tq_child",
+   "traveler": "jessamy",
+   "name": "The Big Quiet Thing",
+   "text": "Jessamy scared off something wonderful on Echo Ridge. Find Cloudback, and stand still when it comes.",
+   "kind": "seek",
+   "target": "cloudback",
+   "reward": {
+    "coins": 30,
+    "item": "starfruit",
+    "count": 1
+   }
+  },
+  {
+   "id": "tq_fish",
+   "traveler": "willa",
+   "name": "One That Got Away",
+   "text": "Win the fishing game by Crystal Lake.",
+   "kind": "seek",
+   "target": "fish_lake",
+   "reward": {
+    "coins": 30,
+    "item": "tidemelon",
+    "count": 2
+   }
+  },
+  {
+   "id": "tq_marsh",
+   "traveler": "corvane",
+   "name": "Who Polishes the Handle",
+   "text": "There is a door standing in the reeds on the old Mirebridge road. Look at it for Corvane.",
+   "kind": "seek",
+   "target": "door",
+   "reward": {
+    "coins": 30
+   }
+  },
+  {
+   "id": "tq_whale",
+   "traveler": "bristol",
+   "name": "The Hum over the Ruins",
+   "text": "Bristol hears a bell that moves. Find out what it is.",
+   "kind": "seek",
+   "target": "bellwhale",
+   "reward": {
+    "coins": 45,
+    "item": "luckleaf",
+    "count": 2
+   }
+  },
+  {
+   "id": "tq_oil",
+   "traveler": "mica",
+   "name": "Oil for the Deep Road",
+   "text": "Carry a flask of lamp oil from Mica to Quill, farther down the Deep Caves road.",
+   "kind": "carry",
+   "to": "quill",
+   "reward": {
+    "coins": 45
+   }
+  },
+  {
+   "id": "tq_ash",
+   "traveler": "brannoch",
+   "name": "Kind to Ashes",
+   "text": "Brannoch buried a warm heap of ash and it moved. Find Ashplume in the canyon.",
+   "kind": "seek",
+   "target": "ashplume",
+   "reward": {
+    "coins": 50
+   }
+  },
+  {
+   "id": "tq_tea",
+   "traveler": "ingrith",
+   "name": "Tea for the Fisherman",
+   "text": "Carry Ingrith's hot tea to Halfdan on the far side of Frostcap Rim. Do not drink it.",
+   "kind": "carry",
+   "to": "halfdan",
+   "reward": {
+    "coins": 50,
+    "item": "brainroot",
+    "count": 2
+   }
+  },
+  {
+   "id": "tq_drum",
+   "traveler": "dunstan",
+   "name": "Listen for the Drum",
+   "text": "Dunstan wants to know what turns over up in the clouds. Find Stormkoi on Thunder Mesa.",
+   "kind": "seek",
+   "target": "stormkoi",
+   "reward": {
+    "coins": 60
+   }
+  },
+  {
+   "id": "tq_dune",
+   "traveler": "zafira",
+   "name": "What Is Under the Dune",
+   "text": "Find Dunestrider in Dust Hollow, and tell Zafira her tent is safe.",
+   "kind": "seek",
+   "target": "dunestrider",
+   "reward": {
+    "coins": 60,
+    "item": "starfruit",
+    "count": 2
+   }
+  }
+ ],
+ "games": {
+  "wisps": {
+   "name": "Catch the wisps",
+   "how": "Touch every wisp before the time runs out. They drift away from you, so cut them off.",
+   "count": 7,
+   "time": 26
+  },
+  "flags": {
+   "name": "Flag run",
+   "how": "Run through the flags in order before the time runs out. The next one shines.",
+   "time": 1.0
+  },
+  "cups": {
+   "name": "The three cups",
+   "how": "A coin goes under one cup. Watch it, then pick. Three rounds, each one quicker.",
+   "rounds": 3
+  },
+  "fish": {
+   "name": "Fishing",
+   "how": "Press when the marker is in the pale part. Three good pulls land a fish. Three misses and it gets away.",
+   "need": 3
+  }
+ },
+ "trailLines": {
+  "camp": "The fire is warm. Every heart is full, and if your spirit fades out here you will wake beside it.",
+  "campCold": "Only embers. The fire needs a little while to build up again. You will still wake here if your spirit fades.",
+  "crack": "A crack in the air, thin as a hair. Too thin to squeeze through. For now.",
+  "watching": "Something is watching you. Stand very still.",
+  "fled": "It is gone. Come back in a while, and let it come to you.",
+  "chains": "The road to the castle is shut. Four chains hold the castle, one for each of the King's captains. You cannot break them yet."
  }
 }

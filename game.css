@@ -108,3 +108,14 @@ body.touching #gearBar { left: calc(154px + env(safe-area-inset-left)); bottom: 
 .shardc { color: #d9a2ff; font-weight: bold; }
 
 #panel, #panel .body { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-accent) 60%, transparent) transparent; }
+
+/* the Map, Quests and Journal panel, and the trail games */
+.wmapBox { overflow: auto; max-height: 62vh; border-radius: 8px; border: 2px solid rgba(255,255,255,0.35); touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; margin-bottom: 6px; }
+.wmap { display: block; width: 100%; cursor: zoom-in; }
+.wmap.big { width: 1500px; max-width: none; cursor: zoom-out; }
+.jh { margin: 10px 0 4px; font-size: 14px; color: var(--ui-accent); }
+.mythRow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mythRow button { padding: 2px 1px 5px; font-size: 11px; line-height: 1.15; border-width: 1px; display: flex; flex-direction: column; align-items: center; }
+.mythRow canvas { width: 100%; max-width: 88px; }
+.chipBtn { font-size: 13px; padding: 4px 11px; border-width: 1px; }
+#panel .btns.three { grid-template-columns: 1fr 1fr 1fr; }
