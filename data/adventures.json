@@ -229,5 +229,21 @@
       "silver": 1900,
       "gold": 2600
     }
+  },
+  {
+    "id": "rift",
+    "name": "The First Tear",
+    "sections": [
+      "rift1"
+    ],
+    "requires": null,
+    "about": "A tear in the air, and another sky behind it. One long side-on level with checkpoints: moving platforms, swinging logs, falling cages, a puzzle for both spirits, and a rising flood.",
+    "parTime": 150,
+    "parSwitches": 6,
+    "ranks": {
+      "bronze": 350,
+      "silver": 600,
+      "gold": 800
+    }
   }
 ]

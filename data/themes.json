@@ -193,5 +193,22 @@
    "trunk": "#5a4a3a",
    "flower": "#e6d27a"
   }
+ },
+ "rift": {
+  "name": "Inside a tear",
+  "colors": {
+   "grass": "#3d2a66",
+   "grassAlt": "#382660",
+   "path": "#6a4f9a",
+   "water": "#2a5a7a",
+   "waterAlt": "#5fb8d8",
+   "wall": "#241545",
+   "wallTop": "#35205f",
+   "tree": "#8a5ad0",
+   "trunk": "#2a2030",
+   "flower": "#ff9f8a",
+   "sky": "#2a1650"
+  },
+  "backdrop": "beyond"
  }
 }

@@ -1,7 +1,8 @@
 // The game. Content (creatures, items, maps, races, styles) is read from the data folder,
 // which the Studio edits. Nothing about content is written into this file.
-import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten, drawAward, AWARD_COLORS, drawProfessor, drawBubble } from './draw.js';
+import { TILE, setStyle, setTheme, getStyle, drawTile, drawCreature, drawSpirit, drawItem, drawObject, darken, lighten, drawAward, setAir, AWARD_COLORS, drawProfessor, drawBubble } from './draw.js';
 import * as CR from './creature.js';
+import { setupTraps, updateTraps, landOnLift, resetTraps, drawFlood, drawStory, drawBackdrop, drawMoss, SCENES } from './rifts.js';
 import { input, initInput, readMove, endFrame } from './input.js';
 
 const W = 480, H = 270, $ = id => document.getElementById(id);
@@ -214,12 +215,14 @@ function enterMap(id, quiet, buddy, run) {
   setTheme((D.themes[m.theme] || {}).colors);
   for (const o of m.objects) {
     if (o.type === 'egg') { if (eggs <= 0) continue; eggs--; }
+    if (o.type === 'note' && storyNotes().includes(o.id)) continue; // a story note is read once; the Bag keeps it
     if (o.type === 'barrier' && save.best[o.needs]) continue; // the way is open once that adventure is finished
     if (o.type === 'keepsake' && (o.id in save.keeps || !keepDef(o.id))) continue;
     if (o.type === 'crystal' && (save.crystals[id + ':' + o.x + ',' + o.y] || save.hearts >= D.balance.hearts.maxExtra)) continue; // each heart crystal is found once // each keepsake is found once
     if (o.type === 'material' && Math.random() > ((D.balance.build || {}).materialChance ?? 1)) continue; // building materials are not always there
     scene.objs.push(makeObj(o));
   }
+  if (scene.side) setupTraps(scene);
   if (m.kind === 'garden') {
     for (const id in save.keeps) { const k = save.keeps[id]; if (k && keepDef(id) && (k.map || 'garden') === scene.id) scene.objs.push(makeObj({ type: 'keep', id, x: k.x, y: k.y })); }
     while (eggs-- > 0) spawnEgg();
@@ -400,6 +403,11 @@ function hurt(src) {
     toast(`${name} knocked you out. Back to the start of this room with full hearts (−${cost} points).`, 4200);
     return true;
   }
+  if (scene.hearts <= 0 && scene.check && scene.run) { // out of hearts past a checkpoint: try again from there
+    const cost = D.balance.score.bossRetry; scene.run.score = Math.max(0, scene.run.score - cost); scene.run.retries++;
+    scene.hps = scene.hps.map(() => scene.maxHearts); toCheck(); updateHud(); toast(`Back to your checkpoint with full hearts (−${cost} points).`, 3200);
+    return false;
+  }
   if (scene.hearts <= 0) {
     leaveToGarden();
     toast(scene.map.world || scene.map.room || scene.kind === 'garden' ? 'Your spirit faded and woke up safe.' : 'Your spirit faded and drifted home. You kept what you found, but the run was not scored.', 4500);
@@ -431,9 +439,18 @@ function lightLamp(o) {
   o.lit = true; chime([784, 988, 1319]); burst(o.px, o.py - 4, D.characters[0].glow, 12);
   if (!scene.lampSaid) { scene.lampSaid = true; toast('The lamp wakes up, and something opens.'); }
 }
+// Back to the last checkpoint, or the last solid ground if there is none yet. Traps start over.
+function toCheck() { const p = scene.player, c = scene.check || scene.safe; p.x = c.x; p.y = c.y; p.vy = 0; scene.safe = { x: c.x, y: c.y }; scene.invuln = Math.max(scene.invuln, 1.2); resetTraps(scene); }
+// What the moving obstacles need to know. hit: a trap touched you; the shield and a dash get you through. True if the level ended.
+const trapKit = () => ({ scene, p: scene.player, solid: sideSolidAt, sideHit, beep, chime, burst, toast, back: toCheck, note: notePanel,
+  hit: (x, always) => {
+    if (!always && scene.shieldT > 0) { if (!(scene.clinkT > time)) { scene.clinkT = time + 0.4; beep(990, 0.05, 'sine', 0.05); burst(scene.player.x, scene.player.y - 9, curChar().glow, 6); } return false; }
+    return !always && scene.invuln > 0 ? false : hurt(null);
+  } });
 // Returns true if the level ended (out of hearts).
 function updateSide(dt, sp) {
-  const SD = D.balance.side, p = scene.player, light = curChar().side === 'light';
+  const SD = D.balance.side, p = scene.player, light = curChar().side === 'light', at0 = scene;
+  if (updateTraps(dt, trapKit()) || scene !== at0) return true;
   p.moving = !!input.x;
   if (!input.x && !input.y) { p.fx = p.dirX || 1; p.fy = 0; } // with nothing held you aim straight ahead
   if (input.jPressed) scene.jumpBuf = 0.12; else if (scene.jumpBuf > 0) scene.jumpBuf -= dt;
@@ -442,9 +459,10 @@ function updateSide(dt, sp) {
     p.vy = Math.max(-SD.updraft, p.vy - SD.gravity * 2.4 * dt);
     if (Math.random() < 0.3) scene.parts.push({ x: p.x + (Math.random() - 0.5) * 12, y: p.y, vx: 0, vy: -50, life: 0.4, color: '#ffffff', kind: 'spark', float: true });
   }
-  if (scene.jumpBuf > 0 && scene.coyote > 0) { p.vy = -SD.jump; scene.jumpBuf = 0; scene.coyote = 0; scene.hoverT = 0; beep(520, 0.06, 'triangle', 0.04); }
-  const nx = p.x + input.x * sp * dt; if (!sideHit(nx, p.y)) p.x = nx;
-  const ny = p.y + p.vy * dt; scene.onGround = false;
+  if (scene.jumpBuf > 0 && scene.coyote > 0) { p.vy = -SD.jump; scene.carry = scene.ride ? scene.ride.vx || 0 : 0; scene.jumpBuf = 0; scene.coyote = 0; scene.hoverT = 0; beep(520, 0.06, 'triangle', 0.04); }
+  if (scene.onGround && !(p.vy < 0)) scene.carry = 0; // a jump off a moving platform keeps its speed
+  const nx = p.x + (input.x * sp + (scene.carry || 0)) * dt; if (!sideHit(nx, p.y)) p.x = nx;
+  const ny = p.y + p.vy * dt, feet = p.y; scene.onGround = false;
   if (sideHit(p.x, ny)) {
     if (p.vy > 0) {
       p.y = Math.floor(ny / TILE) * TILE - 0.01; scene.onGround = true; const fy = Math.floor((p.y + 4) / TILE);
@@ -452,7 +470,8 @@ function updateSide(dt, sp) {
       if (tileAt(Math.floor(p.x / TILE), fy) === 'm') { p.vy = -SD.bounce; scene.onGround = false; scene.airDash = true; scene.coyote = 0; chime([392, 784]); burst(p.x, p.y, '#e0508a', 6); }
       else p.vy = 0;
     } else p.vy = 0;
-  } else p.y = ny;
+    scene.ride = null;
+  } else { p.y = ny; if (landOnLift(scene, p, feet)) scene.onGround = true; }
   for (const c of scene.crumbs) { // crumbling floor: falls away, then grows back
     c.t -= dt;
     if (!c.gone && c.t <= 0) { c.gone = true; c.t = SD.crumbleBack; scene.tiles[c.y][c.x] = '.'; burst((c.x + 0.5) * TILE, (c.y + 0.3) * TILE, getStyle().palette.wall, 8); beep(140, 0.1, 'square', 0.04); }
@@ -2241,6 +2260,31 @@ function controlsPanel() {
     ['Extras, when you have them'], [t ? '<i style="color:#7fe08a">●</i> Green' : 'V', 'Your creature\'s element, like water or wind'], [t ? '<i style="color:#e6a8ff">●</i> Purple' : 'R', 'The special move of a power item']];
   openPanel('Controls', `<div class="keys">${rows.map(r => r.length === 1 ? `<h3>${r[0]}</h3>` : `<kbd>${r[0]}</kbd><span>${r[1]}</span>`).join('')}</div>`, [{ label: 'Back to the Bag', fn: bagPanel }, { label: 'Close' }]);
 }
+// ---------- the story: short pages with a moving picture, always skippable ----------
+const STORY = () => (D.world.story || {});
+function storyNotes() { return ((save.story = save.story || {}).notes = save.story.notes || []); }
+function storyPages(title, pages, done, i = 0) {
+  if (!pages.length) return done && done();
+  const pg = pages[i], body = document.createElement('div'), k = document.createElement('canvas'), g = k.getContext('2d'), tx = document.createElement('p');
+  k.width = 960; k.height = 400; k.className = 'storyPic'; g.scale(2, 2); tx.className = 'storyText'; tx.textContent = pg.text; body.append(k, tx);
+  const A = { spirit: (n, x, y, s, t, dir = 0) => { const c = D.characters[n % D.characters.length]; g.save(); g.translate(x, y); g.scale(s, s); drawSpirit(g, c, 0, 0, t, { moving: !!dir, dirX: dir }); g.restore(); },
+    egg: (x, y, s, t) => drawCreature(g, { stage: 'egg', body: D.creatures.base.color }, x, y, s, t, { wobble: 1 }) };
+  const t0 = performance.now(), paint = () => { drawStory(g, pg.scene in SCENES ? pg.scene : 'tear', (performance.now() - t0) / 1000, 480, 200, A); if (k.isConnected && !wrap.hidden) requestAnimationFrame(paint); };
+  const end = () => { closePanel(); if (done) done(); }, last = i === pages.length - 1;
+  openPanel(title, body, [{ label: last ? 'Begin' : 'Next', fn: () => last ? end() : storyPages(title, pages, done, i + 1) }, ...(last ? [] : [{ label: 'Skip', fn: end }])]);
+  paint();
+}
+function storyOpening(done) { storyPages(STORY().title || 'The story', STORY().opening || [], () => { (save.story = save.story || {}).seen = true; persist(); if (done) done(); }); }
+function notePanel(id) {
+  const n = (STORY().notes || []).find(q => q.id === id); if (!n) return;
+  if (!storyNotes().includes(id)) { storyNotes().push(id); persist(); } chime([523, 659]);
+  const b = document.createElement('p'); b.className = 'storyText'; b.textContent = n.text; openPanel(n.name, b, [{ label: 'Keep going', wide: true }]);
+}
+function storyPanel() {
+  const got = (STORY().notes || []).filter(n => storyNotes().includes(n.id));
+  openPanel('The story so far', got.length ? 'Notes you have found. Pick one to read it again.' : 'You have not found any notes yet. Look for pages inside the tears.', [
+    { label: 'Watch the opening again', wide: true, fn: () => storyOpening() }, ...got.map(n => ({ label: n.name, fn: () => notePanel(n.id) })), { label: 'Back', wide: true, fn: bagPanel }]);
+}
 function bagPanel() {
   const body = document.createElement('div');
   const sec = (title) => { const h = document.createElement('div'); h.className = 'dim'; h.textContent = title; body.append(h); const d = document.createElement('div'); d.className = 'chips'; body.append(d); return d; };
@@ -2265,6 +2309,7 @@ function bagPanel() {
     { label: 'Close' },
     { label: `Keepsakes<small>${nk} of ${(D.items.keepsakes || []).length} owned</small>`, fn: keepsPanel },
     { label: 'Controls', fn: controlsPanel },
+    { label: 'The story so far', fn: storyPanel },
     { label: `Sound: ${soundOn ? 'on' : 'off'}`, fn: () => { soundOn = !soundOn; bagPanel(); } },
     { label: 'Start over', wide: true, fn: () => openPanel('Start over?', 'This erases your creatures, bag and medals on this device.', [
       { label: 'Erase everything', fn: () => { localStorage.removeItem(SAVE_KEY); save = loadSave(); closePanel(); enterMap('garden'); } }, { label: 'Cancel', fn: bagPanel }]) }]);
@@ -2450,11 +2495,13 @@ function renderWorld(dt) {
   cx = Math.round(cx * res) / res; cy = Math.round(cy * res) / res;
   const V3 = v3Begin(p); // the open world and the garden are drawn as a tilted 3D view
   ctx.fillStyle = darken(P.wall, 0.6); ctx.fillRect(0, 0, W, H);
+  const sky = scene.side && (D.themes[scene.map.theme] || {}).backdrop === 'beyond'; setAir(sky); if (sky) drawBackdrop(ctx, W, H, cx, cy, time);
   ctx.save(); if (!V3) ctx.translate(-cx, -cy);
   const x0 = Math.max(0, Math.floor(cx / TILE)), x1 = Math.min(scene.w - 1, Math.floor((cx + W) / TILE)), y0 = Math.max(0, Math.floor(cy / TILE)), y1 = Math.min(scene.h - 1, Math.floor((cy + H) / TILE));
   if (V3) v3Ground(V3);
   else if (scene.zt) { let cur = null; for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) { const k = scene.zt[ty][tx]; if (k !== cur) { cur = k; setTheme((D.themes[k] || {}).colors); } drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, false); } setTheme((D.themes[scene.zt[clamp(Math.floor(p.y / TILE), 0, scene.h - 1)][clamp(Math.floor(p.x / TILE), 0, scene.w - 1)]] || {}).colors); }
   else for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) drawTile(ctx, scene.tiles[ty][tx], tx, ty, time, scene.side);
+  if (sky) drawMoss(ctx, tileAt, x0, y0, x1, y1);
   const list = [];
   for (const o of scene.objs) {
     if (o.gone) continue;
@@ -2537,6 +2584,7 @@ function renderWorld(dt) {
 
   if (scene.side) {
     for (const k of scene.rocks) { ctx.fillStyle = '#8b8f9c'; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#b9bdc9'; ctx.beginPath(); ctx.arc(k.x - 1, k.y - 1, k.r * 0.4, 0, 6.283); ctx.fill(); }
+    drawFlood(ctx, scene, tileAt, time);
     // darkness: the light spirit sees far, the shadow spirit only a step
     const SD = D.balance.side, R = (curChar().side === 'light' ? SD.lightRadius : SD.darkRadius) * (scene.glowT > 0 ? 1.4 : 1), lamps = scene.objs.filter(o => o.type === 'lamp' && o.lit), H2 = TILE / 2;
     ctx.fillStyle = '#05040a';
@@ -2679,7 +2727,8 @@ async function start() {
   save = loadSave(); owedKeepsakes();
   initInput(panelKey);
   enterMap('garden', true);
-  if (!save.creatures.length && save.eggs) toast(input.touch ? 'Move with the stick. Walk to a blue egg and press A.' : 'Move with the arrow keys. Walk to a blue egg and press Space.', 5000);
+  const hello = () => { if (!save.creatures.length && save.eggs) toast(input.touch ? 'Move with the stick. Walk to a blue egg and press A.' : 'Move with the arrow keys. Walk to a blue egg and press Space.', 5000); };
+  if ((STORY().opening || []).length && !(save.story || {}).seen) storyOpening(hello); else hello();
   addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   watchStudio();

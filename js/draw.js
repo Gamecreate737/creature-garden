@@ -1,5 +1,6 @@
 // Shared drawing code. The game and the Studio both use this file,
 // so anything you see in the Studio preview is exactly what the game draws.
+import { drawRip, drawOpening, drawTrap, TRAPS } from './rifts.js';
 export const TILE = 24;
 
 let S = { outline: 1, outlineColor: '#1a1a2a', shade: true, round: 0.4, palette: {} };
@@ -47,19 +48,22 @@ function star(ctx, x, y, r, n = 5, inner = 0.45) {
 }
 
 // ---------- ground tiles ----------
+// Inside a tear the back wall is left out, so the other world's sky shows through.
+let airClear = false;
+export function setAir(clear) { airClear = clear; }
 export function drawTile(ctx, ch, tx, ty, t = 0, side = false) {
   const P = S.palette, x = tx * TILE, y = ty * TILE, h = hash(tx, ty), T = TILE;
   const fill = c => { ctx.fillStyle = c; ctx.fillRect(x, y, T + 0.6, T + 0.6); };
   if (side && 'bncm'.includes(ch)) {
-    fill(darken(P.wall, 0.55));
+    if (!airClear) fill(darken(P.wall, 0.55));
     if (ch === 'b' || ch === 'n') { const c = ch === 'b' ? P.gateLight : P.gateShadow; ctx.globalAlpha = 0.55 + Math.sin(t * 3 + tx) * 0.15; ctx.fillStyle = c; ctx.fillRect(x, y, T + 0.6, 7); ctx.globalAlpha = 0.9; ctx.fillStyle = lighten(c, 0.5); ctx.fillRect(x, y, T + 0.6, 2); ctx.globalAlpha = 0.18; ctx.fillStyle = c; ctx.fillRect(x, y + 7, T + 0.6, T - 7); ctx.globalAlpha = 1; }
     else if (ch === 'c') { ctx.fillStyle = lighten(P.wall, 0.25); ctx.fillRect(x, y, T + 0.6, 10); ctx.strokeStyle = darken(P.wall, 0.5); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 5, y); ctx.lineTo(x + 9, y + 6); ctx.lineTo(x + 6, y + 10); ctx.moveTo(x + 16, y); ctx.lineTo(x + 14, y + 5); ctx.lineTo(x + 19, y + 10); ctx.stroke(); ctx.fillStyle = darken(P.wall, 0.2); for (let i = 0; i < 3; i++) ctx.fillRect(x + 3 + i * 8, y + 10, 3, 2 + (i % 2) * 2); }
     else { ctx.fillStyle = '#e9d9b0'; ctx.fillRect(x + 9, y + 10, 6, T - 10); ctx.fillStyle = '#e0508a'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + 10, 12, 9 + Math.sin(t * 5 + tx) * 0.8, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); stroke(ctx, 0.8); ctx.fillStyle = '#fff'; circ(ctx, x + 7, y + 6, 1.8); ctx.fill(); circ(ctx, x + 14, y + 4, 2.2); ctx.fill(); circ(ctx, x + 19, y + 7, 1.4); ctx.fill(); }
     return;
   }
   if (side && '.,rdu^'.includes(ch)) { // side-view levels: open tiles are air in front of a back wall
-    fill(darken(P.wall, 0.55));
-    if (h > 0.78) { ctx.fillStyle = darken(P.wall, 0.62); ctx.fillRect(x + 3 + h * 8, y + 5 + hash(ty, tx) * 10, 7, 3); }
+    if (!airClear) fill(darken(P.wall, 0.55));
+    if (h > 0.78 && !airClear) { ctx.fillStyle = darken(P.wall, 0.62); ctx.fillRect(x + 3 + h * 8, y + 5 + hash(ty, tx) * 10, 7, 3); }
     if (ch === 'r') { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x, y, T + 0.6, T + 0.6); }
     if (ch === 'u') { ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const yy = y + (((i * 9 + h * 20 - t * 40) % T) + T) % T; ctx.beginPath(); ctx.moveTo(x + 5 + i * 7, yy); ctx.lineTo(x + 5 + i * 7, Math.max(y, yy - 6)); ctx.stroke(); } }
     if (ch === '^') { ctx.fillStyle = lighten(P.wall, 0.45); for (let i = 0; i < 3; i++) { poly(ctx, [x + i * 8, y + T, x + 4 + i * 8, y + T - 12, x + 8 + i * 8, y + T]); ctx.fill(); stroke(ctx, 0.7); } }
@@ -510,6 +514,7 @@ function drawBadge(ctx, b, x, y, trim, cloak) {
   }
 }
 export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
+  if (TRAPS[o.type]) return drawTrap(ctx, o, x, y, t);
   const P = S.palette;
   switch (o.type) {
     case 'house': case 'inn': {
@@ -634,15 +639,8 @@ export function drawObject(ctx, o, x, y, t = 0, extra = {}) {
       if (extra.mark) { ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(extra.mark, x + 0.8, y - 19.2 + bob); ctx.fillStyle = extra.mark === '?' ? '#8fe6ff' : '#ffd84a'; ctx.fillText(extra.mark, x, y - 20 + bob); }
       break;
     }
-    case 'entrance':
-    case 'portal': {
-      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 11, 3); ctx.fill();
-      ctx.fillStyle = P.wall; ctx.beginPath(); ctx.arc(x, y + 2, 11.5, Math.PI, 0); ctx.lineTo(x + 11.5, y + 11); ctx.lineTo(x - 11.5, y + 11); ctx.closePath(); ctx.fill(); stroke(ctx);
-      ctx.fillStyle = darken(P.portal, 0.55); ctx.beginPath(); ctx.arc(x, y + 3, 8, Math.PI, 0); ctx.lineTo(x + 8, y + 11); ctx.lineTo(x - 8, y + 11); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = P.portal; ctx.lineWidth = 1.5;
-      for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.9 - i * 0.25; ctx.beginPath(); ctx.arc(x, y + 4, 2 + i * 2.2, t * 2.5 + i * 2, t * 2.5 + i * 2 + 3.6); ctx.stroke(); }
-      ctx.globalAlpha = 1; break;
-    }
+    case 'entrance': drawOpening(ctx, o.look, x, y, t); break;
+    case 'portal': drawRip(ctx, x, y, t); break;
     case 'raceGate': {
       ctx.fillStyle = 'rgba(0,0,0,0.2)'; ell(ctx, x, y + 10, 11, 3); ctx.fill();
       ctx.fillStyle = P.trunk; rr(ctx, x - 11, y - 10, 3, 21, 1); ctx.fill(); stroke(ctx); rr(ctx, x + 8, y - 10, 3, 21, 1); ctx.fill(); stroke(ctx);

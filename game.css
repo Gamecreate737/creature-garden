@@ -49,11 +49,11 @@ button:disabled { opacity: 0.45; }
 .chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.1); border-radius: 10px; padding: 3px 8px; font-size: 13px; }
 
 /* Thumb buttons: an even fan around the big one. Each button always keeps its own place.
-   Inner ring, used most: shield or dash (left), switch (corner), jump (above). Outer ring, now and then: creature's element, power item. */
+   Inner ring, used most: shield or dash (left), jump (corner, right next to it), switch (above). Outer ring, now and then: creature's element, power item. */
 #btnA { --r: 18px; --b: 18px; --s: 78px; font-size: 15px; border-width: 3px; border-color: var(--ui-accent); }
 #btnC { --r: 123px; --b: 27px; --s: 60px; border-color: #8fe6ff; }
-#btnB { --r: 95px; --b: 95px; --s: 60px; border-color: rgba(255,255,255,0.75); }
-#btnJ { --r: 27px; --b: 123px; --s: 60px; border-color: #ffb27a; }
+#btnB { --r: 27px; --b: 123px; --s: 60px; border-color: rgba(255,255,255,0.75); }
+#btnJ { --r: 95px; --b: 95px; --s: 60px; border-color: #ffb27a; }
 #btnD { --r: 173px; --b: 89px; --s: 56px; border-color: #7fe08a; }
 #btnE { --r: 89px; --b: 173px; --s: 56px; border-color: #e6a8ff; }
 #btnC, #btnB, #btnJ { font-size: 12px; }
@@ -87,3 +87,7 @@ button:disabled { opacity: 0.45; }
 .keys h3 { grid-column: 1 / -1; margin: 2px 0 0; line-height: 1.2; font-size: 13px; color: var(--ui-accent); }
 .keys h3:first-child { margin-top: 0; }
 .keys kbd { font: inherit; font-weight: 700; font-size: 12px; text-align: center; min-width: 74px; padding: 1px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.45); background: rgba(255,255,255,0.1); }
+
+/* story pages */
+.storyPic { display: block; width: 100%; max-width: min(460px, 92vh); margin: 0 auto 8px; border-radius: 10px; }
+.storyText { margin: 0 auto; max-width: 46ch; line-height: 1.4; }

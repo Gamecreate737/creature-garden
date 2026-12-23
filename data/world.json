@@ -3160,5 +3160,42 @@
     }
    }
   ]
+ },
+ "story": {
+  "title": "The tears in the sky",
+  "opening": [
+   {
+    "scene": "garden",
+    "text": "Lumi and Morrow have kept the garden for longer than anyone remembers. Every blue egg that turned up found a home here."
+   },
+   {
+    "scene": "tear",
+    "text": "Then one night the sky tore open. Through the tear was another place, with another sky, and time there ran wrong."
+   },
+   {
+    "scene": "arrive",
+    "text": "Creatures came through, small and frightened. Other things came through behind them, and those were not frightened at all."
+   },
+   {
+    "scene": "march",
+    "text": "Now soldiers walk the roads with cages. Nobody knows who sent them, only that they want every creature they can find."
+   },
+   {
+    "scene": "quest",
+    "text": "Someone has to keep the creatures safe, and find out why the world is tearing. The first tear is just outside the garden gate."
+   }
+  ],
+  "notes": [
+   {
+    "id": "tear1",
+    "name": "A page with no writer",
+    "text": "\"The first tears were tiny. You could cover one with your hand. If you held your ear to it, it sounded like someone calling.\""
+   },
+   {
+    "id": "tear2",
+    "name": "A page torn in half",
+    "text": "\"The edges of this one are not like the others. The small tears are soft at the edges. This one was cut...\""
+   }
+  ]
  }
 }
